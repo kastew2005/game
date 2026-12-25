@@ -1,0 +1,36 @@
+{
+  "name": "ПЕРЕКУП · уличный мастер",
+  "short_name": "ПЕРЕКУП",
+  "description": "Симулятор перекупщика и мастера по ремонту электронных сигарет: барахолка, находки, диагностика, стол ремонта, продажи и репутация.",
+  "id": "perekup-vape-street",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#0a0f1c",
+  "theme_color": "#0a0f1c",
+  "lang": "ru",
+  "dir": "ltr",
+  "categories": ["games", "simulation", "strategy"],
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Стол ремонта",
+      "short_name": "Стол",
+      "url": "./?tab=bench",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Продажи",
+      "short_name": "Продажи",
+      "url": "./?tab=sales",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

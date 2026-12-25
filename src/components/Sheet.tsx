@@ -1,0 +1,99 @@
+import { AnimatePresence, motion, useDragControls } from 'framer-motion';
+import clsx from 'clsx';
+import { sfx } from '../fx/audio';
+import { useUi } from '../ui/uiStore';
+import { Portal } from './Portal';
+
+/* ============================================================
+   SHEET. Нижная модалка с пружинным входом и свайпом вниз
+   для закрытия (жест поддерживает и мышь, и палец).
+   ============================================================ */
+
+export function Sheet({
+  open,
+  onClose,
+  title,
+  children,
+  tone = 'default',
+}: {
+  open: boolean;
+  onClose: () => void;
+  title?: string;
+  children: React.ReactNode;
+  tone?: 'default' | 'bad' | 'gold';
+}) {
+  const controls = useDragControls();
+  const reduced = useUi((s) => s.reducedMotion);
+  return (
+    <Portal>
+    <AnimatePresence>
+      {open && (
+        <motion.div className="fixed inset-0 z-[68] flex items-end justify-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          <motion.div
+            className="absolute inset-0 bg-black/65 backdrop-blur-[3px]"
+            onClick={onClose}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          />
+          <motion.div
+            initial={{ y: '102%' }}
+            animate={{ y: 0 }}
+            exit={{ y: reduced ? 0 : '102%', opacity: reduced ? 0 : 1 }}
+            transition={{ type: 'spring', stiffness: 340, damping: 34, mass: 0.9 }}
+            drag={reduced ? false : 'y'}
+            dragListener={false}
+            dragControls={controls}
+            dragConstraints={{ top: 0, bottom: 0 }}
+            dragElastic={{ top: 0, bottom: 0.5 }}
+            onDragEnd={(_, info) => {
+              if (info.offset.y > 90 || info.velocity.y > 700) {
+                sfx.play('back');
+                onClose();
+              }
+            }}
+            className={clsx(
+              'pb-safe relative w-full max-w-[520px] rounded-t-[26px] border-t bg-night-800/95 p-4 pt-2 shadow-[0_-24px_60px_-20px_rgba(0,0,0,.95)] backdrop-blur-xl',
+              tone === 'bad' ? 'border-blood/40' : tone === 'gold' ? 'border-amber/40' : 'border-white/10',
+            )}
+          >
+            <div
+              className="mx-auto mb-3 h-1.5 w-12 cursor-grab rounded-full bg-white/20 active:cursor-grabbing"
+              onPointerDown={(e) => controls.start(e)}
+            />
+            {title && <div className="mb-2 text-[15px] font-extrabold">{title}</div>}
+            <div className="scroll-y max-h-[72vh]" style={{ paddingBottom: 'calc(8px + env(safe-area-inset-bottom))' }}>
+              {children}
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+    </Portal>
+  );
+}
+
+/** центральное модальное окно (события, выбор) */
+export function Modal({ open, onClose, children, icon }: { open: boolean; onClose: () => void; children: React.ReactNode; icon?: string }) {
+  return (
+    <Portal>
+    <AnimatePresence>
+      {open && (
+        <motion.div className="fixed inset-0 z-[69] grid place-items-center p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
+          <motion.div
+            initial={{ scale: 0.82, y: 24, opacity: 0 }}
+            animate={{ scale: 1, y: 0, opacity: 1 }}
+            exit={{ scale: 0.9, y: 10, opacity: 0 }}
+            transition={{ type: 'spring', stiffness: 380, damping: 26 }}
+            className="panel relative w-full max-w-[430px] p-4"
+          >
+            {icon && <div className="mb-1 text-3xl">{icon}</div>}
+            {children}
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+    </Portal>
+  );
+}
