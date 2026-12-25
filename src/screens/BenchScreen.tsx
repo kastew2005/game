@@ -1,0 +1,290 @@
+import { useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import clsx from 'clsx';
+import { model } from '../game/data/devices';
+import { FAULT_BY_ID, STEP_COST, STEP_ICON, STEP_LABEL, PART_ICON } from '../game/data/faults';
+import { SUPPLY_BY_ID } from '../game/data/meta';
+import { conditionOf, fairPrice } from '../game/economy';
+import { stepQuality, stepRisk } from '../game/repair';
+import { useGame } from '../game/store';
+import { useUi } from '../ui/uiStore';
+import { DeviceArt } from '../components/DeviceArt';
+import { MiniGame } from '../components/Minigames';
+import { RingStat, StatBar } from '../components/StatBar';
+import { partKeys } from '../game/data/faults';
+import { haptic } from '../fx/haptics';
+import { sfx } from '../fx/audio';
+import type { PartKey, RepairStepId } from '../game/types';
+
+const STEPS: RepairStepId[] = ['wipe', 'case', 'coil', 'battery', 'board', 'fill', 'test'];
+
+export function BenchScreen() {
+  const benchUid = useUi((s) => s.benchUid);
+  const setBench = useUi((s) => s.setBench);
+  const inventory = useGame((s) => s.inventory);
+  const donors = useGame((s) => s.donors);
+  const supplies = useGame((s) => s.supplies);
+  const ap = useGame((s) => s.ap);
+  const doStep = useGame((s) => s.doStep);
+  const diagnose = useGame((s) => s.diagnose);
+  const frank = useGame((s) => s.frankenstein);
+  const [game, setGame] = useState<RepairStepId | null>(null);
+  const [explode, setExplode] = useState(0.25);
+  const [focus, setFocus] = useState<PartKey | null>(null);
+  const [pair, setPair] = useState<string[]>([]);
+
+  const listings = useGame((s) => s.listings);
+  const device = useGame((s) => {
+    const free = s.inventory.filter((d) => !s.listings.some((l) => l.uid === d.uid));
+    return free.find((d) => d.uid === benchUid) ?? free[0];
+  });
+  const gstate = useGame.getState();
+
+  if (!inventory.length && !donors.length) {
+    return (
+      <div className="grid h-full place-items-center px-8 text-center">
+        <div>
+          <div className="mb-2 text-4xl">🪫</div>
+          <div className="text-[15px] font-black">Стол пустой</div>
+          <p className="mt-1 text-[12px] opacity-60">Иди в район, подбери что-нибудь на лавочке или возьми лот — покажу, как его оживить.</p>
+          <button onClick={() => useUi.getState().setTab('city')} className="mt-4 rounded-2xl bg-ice/90 px-5 py-2.5 text-sm font-black text-ink tap-pop">
+            В район
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const m = device ? model(device.modelId) : null;
+  const skill = gstate.skills;
+
+  const pickStep = (step: RepairStepId) => {
+    if (!device) return;
+    const cfg = STEP_COST[step];
+    if (cfg.supply && (supplies[cfg.supply] ?? 0) < cfg.qty) {
+      useUi.getState().toast({ icon: '📭', title: 'Нет расходников', text: `${SUPPLY_BY_ID[cfg.supply]?.label}: нужно ${cfg.qty}. Загляни в магазин.`, tone: 'bad' });
+      sfx.play('error');
+      return;
+    }
+    if (ap < cfg.ap) {
+      useUi.getState().toast({ icon: '⌛', title: 'Слот закончился', text: 'Отдохни или продавай то, что есть.', tone: 'bad' });
+      return;
+    }
+    haptic('medium');
+    setFocus(step === 'battery' ? 'battery' : step === 'board' ? 'board' : step === 'coil' ? 'coil' : step === 'case' || step === 'wipe' ? 'case' : step === 'fill' ? 'liquid' : null);
+    setGame(step);
+  };
+
+  return (
+    <div className="scroll-y h-full px-3 pb-[110px] pt-2">
+      <div className="mb-2 flex items-end justify-between">
+        <h2 className="text-[19px] font-black leading-none">Стол ремонта</h2>
+        <span className="chip">⌛ {ap} действий</span>
+      </div>
+
+      {/* выбор устройства */}
+      <div className="no-scrollbar -mx-3 mb-3 flex gap-2 overflow-x-auto px-3">
+        {inventory.filter((d) => !listings.some((l) => l.uid === d.uid)).map((d) => (
+          <button
+            key={d.uid}
+            onClick={() => {
+              setBench(d.uid);
+              sfx.play('tap');
+              haptic('light');
+            }}
+            className={clsx(
+              'flex w-[92px] shrink-0 flex-col items-center gap-1 rounded-2xl border p-2 tap-pop',
+              device?.uid === d.uid ? 'border-ice/60 bg-ice/12' : 'border-white/10 bg-white/5',
+            )}
+          >
+            <div className="h-12 w-9">
+              <DeviceArt device={d} className="h-full w-full" />
+            </div>
+            <div className="w-full truncate text-[10px] font-bold opacity-80">{model(d.modelId).name}</div>
+            <div className={clsx('font-mono text-[11px] font-black', d.condition > 65 ? 'text-mint' : d.condition > 35 ? 'text-amber' : 'text-blood')}>{d.condition}%</div>
+          </button>
+        ))}
+      </div>
+
+      {device && m && (
+        <div className="panel relative overflow-hidden p-3">
+          {/* лампа стола */}
+          <div className="pointer-events-none absolute -top-16 left-1/2 h-40 w-64 -translate-x-1/2 rounded-full bg-ice/12 blur-2xl" />
+          <div className="relative flex gap-3">
+            <div className="relative h-[210px] w-[120px] shrink-0" style={{ perspective: 700 }}>
+              <DeviceArt device={device} explode={explode} highlight={focus} className="h-full w-full" steam={game === 'test'} />
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="text-[14px] font-extrabold leading-tight">
+                {m.brand} {m.name}
+              </div>
+              <div className="mt-0.5 text-[11px] opacity-60">{device.serial}</div>
+              <div className="mt-2 flex items-center gap-3">
+                <RingStat value={conditionOf(device)} size={48} label="состояние" />
+                <div className="text-[11px] opacity-70">
+                  <div>рынок: <b className="font-mono">{Math.round(fairPrice(device, gstate))} Br</b></div>
+                  <div>скрытых косяков: <b className="text-amber">{device.faults.filter((f) => !device.known.includes(f)).length}</b></div>
+                </div>
+              </div>
+              <div className="mt-2">
+                <div className="mb-1 flex items-center justify-between text-[10px] uppercase tracking-wide opacity-55">
+                  <span>разбор корпуса</span>
+                  <span>{Math.round(explode * 100)}%</span>
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  value={explode * 100}
+                  onChange={(e) => setExplode(Number(e.target.value) / 100)}
+                  className="w-full accent-[#b57cff]"
+                  style={{ touchAction: 'none' }}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-2 grid gap-1">
+            {partKeys().map((p) => (
+              <StatBar key={p} part={p} value={device.stats[p]} unknown={!device.diagnosed && (p === 'battery' || p === 'board')} compact />
+            ))}
+          </div>
+
+          {!device.diagnosed && (
+            <button onClick={() => diagnose(device.uid)} className="mt-2 w-full rounded-2xl border border-ice/50 bg-ice/12 py-2.5 text-[13px] font-black text-ice tap-pop">
+              🔍 Прогнать диагностику
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* этапы */}
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        {STEPS.map((step) => {
+          const cfg = STEP_COST[step];
+          const have = cfg.supply ? supplies[cfg.supply] ?? 0 : 1;
+          const risk = device ? stepRisk(gstate, device, step) : 0;
+          const curable = device ? device.faults.filter((f) => FAULT_BY_ID[f]?.fix === step).length : 0;
+          const predicted = device ? stepQuality(gstate, step, 62) : 0;
+          return (
+            <motion.button
+              key={step}
+              whileTap={{ scale: 0.95 }}
+              onClick={() => pickStep(step)}
+              className={clsx(
+                'panel-flat relative overflow-hidden p-2.5 text-left tap-pop',
+                !have && 'opacity-45',
+              )}
+            >
+              <div className="flex items-center gap-1.5">
+                <span className="text-lg">{STEP_ICON[step]}</span>
+                <span className="text-[12.5px] font-extrabold leading-tight">{STEP_LABEL[step]}</span>
+              </div>
+              <div className="mt-1 flex items-center gap-1 text-[10.5px] opacity-70">
+                <span className="font-mono">{cfg.supply ? `${cfg.qty}× ${SUPPLY_BY_ID[cfg.supply]?.label.split(' ')[0]}` : '—'}</span>
+                <span>·</span>
+                <span>⌛{cfg.ap}</span>
+                {risk > 0.12 && (
+                  <>
+                    <span>·</span>
+                    <span className="text-blood">риск {Math.round(risk * 100)}%</span>
+                  </>
+                )}
+              </div>
+              <div className="mt-1 flex items-center gap-1">
+                {curable > 0 && <span className="chip text-amber">лечит {curable}</span>}
+                <span className="chip text-mint">≈{predicted}%</span>
+              </div>
+              {step === 'battery' && risk > 0.2 && <span className="scan pointer-events-none absolute inset-x-0 top-0 h-6 bg-gradient-to-b from-amber/25 to-transparent" />}
+            </motion.button>
+          );
+        })}
+      </div>
+
+      {/* франкенштейн */}
+      {donors.length >= 2 && (
+        <div className="panel mt-3 p-3">
+          <div className="flex items-center gap-2">
+            <span className="text-lg">🧟</span>
+            <div className="text-[13px] font-extrabold">Сборка из доноров</div>
+            <span className="ml-auto text-[10.5px] opacity-60">2 донора → 1 живой гибрид</span>
+          </div>
+          <div className="no-scrollbar mt-2 flex gap-2 overflow-x-auto">
+            {donors.map((d) => (
+              <button
+                key={d.uid}
+                onClick={() => {
+                  sfx.play('tick');
+                  setPair((p) => (p.includes(d.uid) ? p.filter((x) => x !== d.uid) : [...p, d.uid].slice(-2)));
+                }}
+                className={clsx(
+                  'flex w-[76px] shrink-0 flex-col items-center rounded-2xl border p-1.5 tap-pop',
+                  pair.includes(d.uid) ? 'border-grape/70 bg-grape/15' : 'border-white/10 bg-white/5',
+                )}
+              >
+                <div className="h-11 w-8">
+                  <DeviceArt device={d} className="h-full w-full" />
+                </div>
+                <div className="mt-0.5 w-full truncate text-center text-[9.5px] opacity-70">{model(d.modelId).name}</div>
+                <div className="font-mono text-[10px]">{conditionOf(d)}%</div>
+              </button>
+            ))}
+          </div>
+          <button
+            disabled={pair.length !== 2}
+            onClick={() => {
+              frank(pair[0], pair[1]);
+              setPair([]);
+            }}
+            className={clsx('mt-2 w-full rounded-2xl py-3 text-sm font-black tap-pop', pair.length === 2 ? 'bg-grape/90 text-ink glow-mint' : 'bg-white/8 opacity-50')}
+          >
+            Собрать ({pair.length}/2) · ⌛2
+          </button>
+        </div>
+      )}
+
+      {/* мини-игра */}
+      <AnimatePresence>
+        {game && device && (
+          <motion.div className="fixed inset-0 z-[67] flex items-end justify-center p-2" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setGame(null)} />
+            <div className="relative w-full max-w-[520px] pb-safe">
+              <MiniGame
+                step={game}
+                skill={skill[game === 'battery' || game === 'board' ? 'solder' : game === 'test' ? 'diag' : 'hands']}
+                onCancel={() => setGame(null)}
+                onDone={(quality) => {
+                  const step = game;
+                  setGame(null);
+                  doStep(device.uid, step, quality);
+                  setFocus(null);
+                }}
+              />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {device && device.faults.length === 0 && conditionOf(device) > 85 && (
+        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="panel mt-3 flex items-center gap-2 border-mint/40 p-3 glow-mint">
+          <span className="text-xl">✨</span>
+          <span className="text-[12.5px]">
+            <b className="text-mint">Готово.</b> Аппарат как с полки — неси на продажу, пока не остыл.
+          </span>
+          <button onClick={() => (useUi.getState().setSell(device.uid), useUi.getState().setTab('sales'))} className="ml-auto rounded-xl bg-mint/90 px-3 py-2 text-[12px] font-black text-ink tap-pop">
+            Продать
+          </button>
+        </motion.div>
+      )}
+
+      <div className="mt-3 flex items-center gap-1 text-[10.5px] opacity-45">
+        {partKeys().map((p) => (
+          <span key={p} className="chip">
+            {PART_ICON[p]}
+          </span>
+        ))}
+        <span className="ml-auto">{STEP_ICON.battery} паяй на коврике — меньше КЗ</span>
+      </div>
+    </div>
+  );
+}
