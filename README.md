@@ -34,6 +34,44 @@ npm run preview        # http://localhost:4173 — раздача собранн
 
 ---
 
+## Запуск с GitHub
+
+### 1. GitHub Pages (постоянный адрес,HTTPS, настоящий офлайн-режим)
+
+В репозитории лежит [`.github/workflows/pages.yml`](.github/workflows/pages.yml): он делает
+`npm ci → npm test → npm run build` и выкладывает `dist/` на Pages.
+
+1. **Settings → Pages → Build and deployment → Source: `GitHub Actions`**
+   (без этого Pages пытается отдать исходники и страница пустая).
+2. Смержить ветку с воркфлоу в `main` — сборка запустится сама. Либо **Actions → «Pages · собрать PWA»
+   → Run workflow** и выбрать любую ветку, где есть этот файл.
+3. Открыть **https://kastew2005.github.io/game/**.
+
+Почему всё уже готово для подпапки `/game/`: в `vite.config.ts` стоит `base: './'`, а в
+`manifest.webmanifest` и `sw.js` — относительные `start_url: './'` / `scope: './'`.
+HTTPS с Pages обязателен: на `http://` браузер не зарегистрирует service worker, и установка
+в приложение не предложится.
+
+Деплой на другой домен/поддомен — так же: `npm run build`, а содержимое `dist/` отдать статикой.
+
+### 2. Локально с клонированного репозитория
+
+```bash
+git clone https://github.com/kastew2005/game.git
+cd game
+npm install
+npm run dev        # http://localhost:5173 — открыть с телефона по тому же Wi-Fi
+npm run build && npm run preview   # http://localhost:4173 — прод-сборка с service worker
+```
+
+### 3. Быстрая проверка на телефоне
+
+Собрать `dist/`, залить куда угодно с HTTPS (Pages, Vercel, Netlify) → открыть на телефоне →
+«Установить» из баннера в игре (Android) или «Поделиться → На экран Домой» (iOS).
+Дальше игра запускается без интернета: shell отдаётся из кэша, все ассеты и звуки уже внутри бандла.
+
+---
+
 ## Архитектура
 
 ```
