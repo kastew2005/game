@@ -210,6 +210,7 @@ export interface GameState {
 
   skills: SkillTree;
   xp: number;
+  rank: number;
   bench: string[];
   supplies: Record<string, number>;
   inventory: Device[];

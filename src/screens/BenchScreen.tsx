@@ -10,6 +10,7 @@ import { useGame } from '../game/store';
 import { useUi } from '../ui/uiStore';
 import { DeviceArt } from '../components/DeviceArt';
 import { MiniGame } from '../components/Minigames';
+import { Portal } from '../components/Portal';
 import { RingStat, StatBar } from '../components/StatBar';
 import { partKeys } from '../game/data/faults';
 import { haptic } from '../fx/haptics';
@@ -246,6 +247,7 @@ export function BenchScreen() {
       {/* мини-игра */}
       <AnimatePresence>
         {game && device && (
+          <Portal>
           <motion.div className="fixed inset-0 z-[67] flex items-end justify-center p-2" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setGame(null)} />
             <div className="relative w-full max-w-[520px] pb-safe">
@@ -262,6 +264,7 @@ export function BenchScreen() {
               />
             </div>
           </motion.div>
+          </Portal>
         )}
       </AnimatePresence>
 

@@ -233,6 +233,26 @@ if (s.finds.length) {
   check('buyBench: куплен мультиметр', useGame.getState().bench.length === benchBefore + 1);
 }
 
+// --- 12b. короб-опт ---
+{
+  useGame.setState({ ap: 9 });
+  const before = useGame.getState().inventory.length;
+  useGame.getState().buyCrate('garage');
+  const after = useGame.getState();
+  check('buyCrate: короб добавил устройства', after.inventory.length > before, `${before} → ${after.inventory.length}`);
+  check('buyCrate: деньги списались', after.money < 5000, `${Math.round(after.money)} Br`);
+}
+
+// --- 12c. ранги ---
+{
+  useGame.setState({ money: 2000, rep: 85, rank: 0 });
+  useGame.getState().buySupply('wipes', 1); // bump() → checkRank()
+  check('rank: повышен при капитале и репутации', useGame.getState().rank >= 3, `rank=${useGame.getState().rank}`);
+  useGame.setState({ money: 10, rep: 2 });
+  useGame.getState().buySupply('wipes', 1);
+  check('rank: не падает назад (без деградации)', useGame.getState().rank >= 3, `rank=${useGame.getState().rank}`);
+}
+
 // --- 13. ёмкость инвентаря ---
 {
   const st = useGame.getState();

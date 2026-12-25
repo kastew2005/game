@@ -8,8 +8,9 @@ import { conditionOf, fairPrice } from './economy';
 import { buildFrankenstein, applyStep, runDiagnose, stepApCost, stepConsumption } from './repair';
 import { buyerOffer, haggle, sellerFloor } from './trade';
 import { applyRep, repDecay, repTier } from './reputation';
+import { nextRank, rankOf, RANKS } from './ranks';
 import { makeBuyer, makeDevice, makeFind, makeLot, makeRandomEvent, starterDevice } from './generator';
-import { makeRng, clamp, randInt, uid, type Rng } from './rng';
+import { makeRng, clamp, rand, randInt, uid, type Rng } from './rng';
 import { loadState, persist, STATE_VERSION, wipeSave } from './save';
 import { sfx } from '../fx/audio';
 import { haptic } from '../fx/haptics';
@@ -38,6 +39,7 @@ export function freshState(): GameState {
     season: 0,
     skills: { diag: 0, solder: 0, hands: 0, trade: 0, charm: 0 },
     xp: 0,
+    rank: 0,
     bench: [],
     supplies: { ...SUPPLY_START },
     inventory: [start],
@@ -78,6 +80,7 @@ export interface GameStore extends GameState {
   toDonor: (devUid: string) => void;
   scrapDevice: (devUid: string) => void;
   frankenstein: (aUid: string, bUid: string) => void;
+  buyCrate: (locationId: string) => void;
   /* ---Продажи--- */
   postListing: (devUid: string, price: number, channel: Channel, claim: Listing['claim']) => void;
   pullOffers: (listingId: string) => void;
@@ -114,6 +117,23 @@ export const useGame = create<GameStore>((zustandSet, zustandGet) => {
     }));
     if (money) ui.delta('money', money);
     if (rep) ui.delta('rep', rep);
+    checkRank();
+  };
+
+  /** ранг района: капитал + репутация. Повышение — праздник с конфетти */
+  const checkRank = () => {
+    const s = get();
+    const r = rankOf(s);
+    if (r > s.rank) {
+      set({ rank: r });
+      const rank = RANKS[r];
+      ui.celebrate({
+        title: `${rank.icon} ${rank.name}`,
+        text: rank.blurb,
+        reward: r === RANKS.length - 1 ? 'Ты собрал всю улицу вокруг себя.' : `Открыт следующий уровень: ${nextRank(r)?.name ?? '—'}`,
+      });
+      log(`Ранг повышен: ${rank.name}`);
+    }
   };
 
   const grantXp = (n: number) => {
@@ -246,6 +266,7 @@ export const useGame = create<GameStore>((zustandSet, zustandGet) => {
       sfx.play('whoosh');
     }
     checkAchievements();
+    checkRank();
   };
 
   const weatherLabel = (w: string) =>
@@ -583,6 +604,55 @@ export const useGame = create<GameStore>((zustandSet, zustandGet) => {
       checkAchievements();
     },
 
+    buyCrate: (locationId) => {
+      const s = get();
+      const loc = LOCATIONS.find((l) => l.id === locationId);
+      if (!loc) return;
+      if (s.day < loc.unlockDay || s.rep < loc.unlockRep) {
+        ui.toast({ icon: '🔒', title: 'Туда не пускают', text: 'Нужны день и репутация повыше.', tone: 'bad' });
+        return;
+      }
+      const price = Math.round(38 + s.rep * 0.7 + s.day * 4);
+      if (price > s.money) {
+        ui.toast({ icon: '💸', title: 'Не тянет', text: `Короб стоит ${price} Br, в кассе ${Math.round(s.money)} Br.`, tone: 'bad' });
+        sfx.play('error');
+        return;
+      }
+      if (s.ap < 1) {
+        ui.toast({ icon: '⌛', title: 'Нет времени', text: 'Распаковка — 1 действие.', tone: 'bad' });
+        return;
+      }
+      const room = s.capacity() - s.inventory.length;
+      if (room < 2) {
+        ui.toast({ icon: '🎒', title: 'Мало места', text: 'Короб — это три аппарата. Освободи сумку.', tone: 'bad' });
+        return;
+      }
+      bump(-price);
+      const out: Device[] = [];
+      for (let i = 0; i < Math.min(3, room); i++) {
+        const d = makeDevice(rng, {
+          source: 'wholesale',
+          wear: rand(rng, 0.25, 0.9),
+          day: s.day,
+          fakeBias: 14,
+        });
+        d.acquiredPrice = Math.round(price / 3);
+        if (addDevice(d)) out.push(d);
+      }
+      sfx.play('build');
+      ui.burst('confetti', 24);
+      haptic('success');
+      log(`Вскрыл короб на ${price} Br: ${out.map((d) => model(d.modelId).name).join(', ')}`);
+      ui.toast({
+        icon: '📦',
+        title: `Короб за ${price} Br`,
+        text: out.map((d) => `${model(d.modelId).name} (${d.condition}%)`).join(' · ') || 'Пусто',
+        tone: 'gold',
+      });
+      get().spendAp(1);
+      checkAchievements();
+    },
+
     postListing: (devUid, price, channel, claim) => {
       const s = get();
       const d = findDevice(devUid);
@@ -774,7 +844,7 @@ export const useGame = create<GameStore>((zustandSet, zustandGet) => {
       if (lvl >= MAX_SKILL) return;
       const cost = skillCost(lvl);
       if (cost > s.money) {
-        ui.toast({ icon: '💸', title: 'Не хватает опыта и денег', text: `${cost} Br за курс.`, tone: 'bad' });
+        ui.toast({ icon: '💸', title: 'Не хватает денег', text: `Курс стоит ${cost} Br.`, tone: 'bad' });
         sfx.play('error');
         return;
       }

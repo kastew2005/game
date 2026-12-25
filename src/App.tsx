@@ -231,6 +231,7 @@ export default function App() {
         <Toasts />
         <InstallBanner />
         <InspectSheet />
+        <RankCelebration />
         <EventModal open={eventOpen} onClose={() => setEventOpen(false)} />
 
         <Modal open={nightAsk} onClose={() => setNightAsk(false)} icon="🌙">
@@ -257,6 +258,38 @@ export default function App() {
         </Modal>
       </div>
     </LayoutGroup>
+  );
+}
+
+/* ---------------- повышение ранга: конфетти + карточка ---------------- */
+
+function RankCelebration() {
+  const c = useUi((s) => s.celebration);
+  const clear = useUi((s) => s.clearCelebration);
+  useEffect(() => {
+    if (!c) return;
+    sfx.play('chime');
+    haptic('success');
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    field.spawn('confetti', w * 0.3, h * 0.35, 26);
+    field.spawn('confetti', w * 0.7, h * 0.3, 26);
+    const t = setTimeout(clear, 6000);
+    return () => clearTimeout(t);
+  }, [c, clear]);
+
+  return (
+    <Modal open={!!c} onClose={clear} icon="🏅">
+      <div className="text-center">
+        <div className="text-[11px] uppercase tracking-[0.28em] opacity-55">новый ранг</div>
+        <h3 className="mt-1 text-[22px] font-black neon-text">{c?.title}</h3>
+        <p className="mt-1 text-[13px] opacity-75">{c?.text}</p>
+        {c?.reward && <p className="mt-2 text-[12px] text-mint">{c.reward}</p>}
+        <button onClick={clear} className="mt-4 w-full rounded-2xl bg-mint/90 py-3 text-sm font-black text-ink glow-mint tap-pop">
+          Работаю дальше
+        </button>
+      </div>
+    </Modal>
   );
 }
 

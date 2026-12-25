@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import clsx from 'clsx';
 import { ACHIEVEMENTS, BENCH, MAX_SKILL, SKILLS, skillCost, SUPPLIES } from '../game/data/meta';
 import { MODELS, RARITY_COLOR, CLASS_SHORT } from '../game/data/devices';
+import { RANKS } from '../game/ranks';
 import { useGame } from '../game/store';
 import { useUi } from '../ui/uiStore';
 import { exportSave, importSave } from '../game/save';
@@ -22,6 +23,7 @@ export function ShopScreen() {
   const bench = useGame((s) => s.bench);
   const skills = useGame((s) => s.skills);
   const xp = useGame((s) => s.xp);
+  const rankIdx = useGame((s) => s.rank);
   const stats = useGame((s) => s.stats);
   const achievements = useGame((s) => s.achievements);
   const collection = useGame((s) => s.collection);
@@ -43,6 +45,33 @@ export function ShopScreen() {
           {Math.round(money)} Br в кассе · опыт {xp} · сделок {stats.sold} · лучшим был {Math.round(stats.best)} Br
         </p>
       </div>
+
+      {/* ранги */}
+      <Section title="🏅 Ранг на районе">
+        <div className="grid gap-1.5">
+          {RANKS.map((r, i) => {
+            const now = i === rankIdx;
+            const done = i < rankIdx;
+            return (
+              <div
+                key={r.name}
+                className={clsx('flex items-center gap-2 rounded-2xl border px-3 py-2', now ? 'border-amber/50 bg-amber/12' : done ? 'border-mint/30 bg-mint/8' : 'border-white/8 bg-white/4 opacity-55')}
+              >
+                <span className="text-lg">{r.icon}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[12.5px] font-extrabold">{r.name}</span>
+                  <span className="block text-[10.5px] opacity-65">{r.blurb}</span>
+                </span>
+                <span className="text-right font-mono text-[10.5px] opacity-80">
+                  {r.money} Br
+                  <br />
+                  {r.rep}★
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </Section>
 
       {/* расходники */}
       <Section title="🧰 Расходники">

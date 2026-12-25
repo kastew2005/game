@@ -21,7 +21,7 @@ export function FxCanvas() {
   useEffect(() => {
     field.setQuality(reduced ? 0 : 1);
   }, [reduced]);
-  return <canvas ref={ref} className="pointer-events-none fixed inset-0 z-[60]" aria-hidden />;
+  return <canvas ref={ref} className="pointer-events-none fixed inset-0 z-[74]" aria-hidden />;
 }
 
 /* ---------------- тосты ---------------- */
@@ -37,7 +37,7 @@ export function Toasts() {
   const toasts = useUi((s) => s.toasts);
   const drop = useUi((s) => s.dropToast);
   return (
-    <div className="pt-safe pointer-events-none fixed inset-x-0 top-0 z-[70] flex flex-col items-center gap-1.5 px-3">
+    <div className="pt-safe pointer-events-none fixed inset-x-0 top-0 z-[76] flex flex-col items-center gap-1.5 px-3">
       <div className="h-[86px]" />
       <AnimatePresence initial={false}>
         {toasts.map((t) => (
@@ -137,7 +137,7 @@ export function FlashLayer() {
         animate={{ opacity: 0 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.45 }}
-        className="pointer-events-none fixed inset-0 z-[55]"
+        className="pointer-events-none fixed inset-0 z-[73]"
         style={{ background: flash.color }}
       />
     </AnimatePresence>

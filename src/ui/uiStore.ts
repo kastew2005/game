@@ -45,6 +45,9 @@ interface UiState {
   shakeScreen: (power: number) => void;
   setFlash: (color: string) => void;
   burst: (kind: BurstKind, count?: number, at?: 'pointer' | 'center' | 'top' | 'bottom') => void;
+  celebration: { title: string; text: string; reward?: string } | null;
+  celebrate: (c: { title: string; text: string; reward?: string }) => void;
+  clearCelebration: () => void;
   setInspect: (uid: string | null) => void;
   setBench: (uid: string | null) => void;
   setSell: (uid: string | null) => void;
@@ -107,6 +110,9 @@ export const useUi = create<UiState>((set, get) => ({
     field.spawn(kind, pos.x, pos.y, count);
   },
 
+  celebration: null,
+  celebrate: (c) => set({ celebration: c }),
+  clearCelebration: () => set({ celebration: null }),
   setInspect: (uid) => set({ inspectUid: uid }),
   setBench: (uid) => set({ benchUid: uid }),
   setSell: (uid) => set({ sellUid: uid }),
@@ -129,6 +135,7 @@ export const ui = {
   shake: (power: number) => useUi.getState().shakeScreen(power),
   flash: (color: string) => useUi.getState().setFlash(color),
   burst: (kind: BurstKind, count = 16) => useUi.getState().burst(kind, count, 'top'),
+  celebrate: (c: { title: string; text: string; reward?: string }) => useUi.getState().celebrate(c),
 };
 
 if (typeof window !== 'undefined') {

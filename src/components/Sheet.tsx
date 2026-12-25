@@ -2,6 +2,7 @@ import { AnimatePresence, motion, useDragControls } from 'framer-motion';
 import clsx from 'clsx';
 import { sfx } from '../fx/audio';
 import { useUi } from '../ui/uiStore';
+import { Portal } from './Portal';
 
 /* ============================================================
    SHEET. Нижная модалка с пружинным входом и свайпом вниз
@@ -24,6 +25,7 @@ export function Sheet({
   const controls = useDragControls();
   const reduced = useUi((s) => s.reducedMotion);
   return (
+    <Portal>
     <AnimatePresence>
       {open && (
         <motion.div className="fixed inset-0 z-[68] flex items-end justify-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
@@ -67,12 +69,14 @@ export function Sheet({
         </motion.div>
       )}
     </AnimatePresence>
+    </Portal>
   );
 }
 
 /** центральное модальное окно (события, выбор) */
 export function Modal({ open, onClose, children, icon }: { open: boolean; onClose: () => void; children: React.ReactNode; icon?: string }) {
   return (
+    <Portal>
     <AnimatePresence>
       {open && (
         <motion.div className="fixed inset-0 z-[69] grid place-items-center p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
@@ -90,5 +94,6 @@ export function Modal({ open, onClose, children, icon }: { open: boolean; onClos
         </motion.div>
       )}
     </AnimatePresence>
+    </Portal>
   );
 }

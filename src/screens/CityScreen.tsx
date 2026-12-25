@@ -97,6 +97,29 @@ export function CityScreen() {
         })}
       </div>
 
+      {/* оптовая точка: короб-микс */}
+      {(() => {
+        const ws = [...LOCATIONS].reverse().find((l) => l.lots > 1.5 && day >= l.unlockDay && rep >= l.unlockRep);
+        if (!ws) return null;
+        const price = Math.round(38 + rep * 0.7 + day * 4);
+        return (
+          <motion.button
+            layout
+            whileTap={{ scale: 0.97 }}
+            onClick={() => useGame.getState().buyCrate(ws.id)}
+            className="panel mt-3 flex w-full items-center gap-3 overflow-hidden p-3 text-left"
+            style={{ background: `linear-gradient(120deg, ${ws.scene[0]}, ${ws.scene[1]})` }}
+          >
+            <span className="text-2xl">📦</span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[13px] font-extrabold">{ws.name}: короб «микс 3 шт»</span>
+              <span className="block text-[11px] opacity-65">Как повезёт: три аппарата, часто мёртвые, иногда золото</span>
+            </span>
+            <span className="font-mono text-[15px] font-black text-amber">{price} Br</span>
+          </motion.button>
+        );
+      })()}
+
       {/* барахолка */}
       <div className="mt-4 mb-2 flex items-center justify-between">
         <h3 className="text-[15px] font-black">Лоты и объявления</h3>

@@ -3,7 +3,8 @@ import clsx from 'clsx';
 import { useGame } from '../game/store';
 import { useCountUp, useDeltaPulse } from '../hooks/useCountUp';
 import { repTier } from '../game/reputation';
-import { SLOT_CONFIG, SLOT_ICON, SLOT_LABEL, WEATHER_INFO } from '../game/data/world';
+import { RANKS } from '../game/ranks';
+import { SLOT_CONFIG, SLOT_ICON, WEATHER_INFO } from '../game/data/world';
 import { useUi } from '../ui/uiStore';
 import { usePwaState } from '../pwa/pwa';
 
@@ -22,6 +23,7 @@ export function TopBar() {
   const shownRep = useCountUp(rep, { duration: 500 });
   const pulse = useDeltaPulse(money);
   const tier = repTier(rep);
+  const rank = RANKS[useGame((s) => s.rank)] ?? RANKS[0];
 
   return (
     <div className="pt-safe pl-safe pr-safe relative z-30">
@@ -50,14 +52,16 @@ export function TopBar() {
           </div>
 
           <div className="flex flex-col items-end gap-1">
-            <div className="flex items-center gap-1.5">
-              <span className="chip">{SLOT_ICON[slot]} День {day} · {SLOT_LABEL[slot]}</span>
-              <span className={clsx('chip', online ? 'text-mint' : 'text-amber')}>
-                {online ? '📶' : '✈️ офлайн'}
+            <div className="flex max-w-[172px] items-center justify-end gap-1.5">
+              <span className="chip max-w-[110px] truncate" title={`Ранг: ${rank.name}`}>
+                {rank.icon} {rank.name}
               </span>
+              <span className={clsx('chip shrink-0', online ? '' : 'text-amber')}>{online ? WEATHER_INFO[weather]?.icon : '✈️'}</span>
             </div>
-            <div className="flex items-center gap-1.5">
-              <span className="chip">{WEATHER_INFO[weather]?.icon} {WEATHER_INFO[weather]?.label}</span>
+            <div className="flex items-center justify-end gap-1.5">
+              <span className="chip">
+                {SLOT_ICON[slot]} День {day}
+              </span>
               <span className={clsx('chip', inv >= cap ? 'text-blood' : '')}>🎒 {inv}/{cap}</span>
               <div className="flex items-center gap-1 pl-1">
                 {[...Array(SLOT_CONFIG[slot].ap)].map((_, i) => (
