@@ -101,7 +101,7 @@ export function CityScreen() {
                       <div className="flex items-center justify-between"><span className="text-[9px] font-black tracking-[.16em] opacity-60">0{index + 1} · {isLocked ? 'ЗАКРЫТО' : 'ДОСТУПНО'}</span><span>{isLocked ? '🔒' : active ? '◉' : '↗'}</span></div>
                       <div className="mt-4 text-[12px] font-black leading-tight">{loc.name}</div>
                       <div className="mt-1 text-[10px] leading-snug opacity-65">{loc.sub}</div>
-                      <div className="mt-auto pt-2 text-[9px] font-bold text-white/65">{isLocked ? `Открытие: день ${loc.unlockDay} · ${loc.unlockRep}★` : `⌛ ${loc.ap} действия · ${profile.district === 'ПРОМЗОНА' ? 'доноры' : loc.lots > 1.2 ? 'много лотов' : 'поиск'}`}</div>
+                      <div className="mt-auto pt-2 text-[9px] font-bold text-white/65">{isLocked ? `Открытие: день ${loc.unlockDay} · ${loc.unlockRep}★` : `⌛ ${loc.ap} действия · ${profiles[loc.id]?.district === 'ПРОМЗОНА' ? 'доноры' : loc.lots > 1.2 ? 'много лотов' : 'поиск'}`}</div>
                     </div>
                   </motion.button>
                 );
@@ -133,7 +133,7 @@ export function CityScreen() {
                     </div>
                   </div>
                   <div className="mt-3 grid grid-cols-2 gap-2">
-                    <div className="rounded-xl bg-white/[.04] p-2.5"><div className="text-[9px] text-white/45">Шанс находок</div><div className="mt-1 text-[13px] font-black text-emerald-200">{Math.round(selected.finds * 100)}%</div><div className="mt-1 h-1 overflow-hidden rounded-full bg-white/10"><div className="h-full bg-emerald-300" style={{ width: `${meter(selected.finds, 1.5)}%` }} /></div></div>
+                    <div className="rounded-xl bg-white/[.04] p-2.5"><div className="text-[9px] text-white/45">Индекс находок</div><div className="mt-1 text-[13px] font-black text-emerald-200">{Math.round(selected.finds * 100)}%</div><div className="mt-1 h-1 overflow-hidden rounded-full bg-white/10"><div className="h-full bg-emerald-300" style={{ width: `${meter(selected.finds, 1.5)}%` }} /></div></div>
                     <div className="rounded-xl bg-white/[.04] p-2.5"><div className="text-[9px] text-white/45">Торговая активность</div><div className="mt-1 text-[13px] font-black text-ice">{selected.lots.toFixed(1)}×</div><div className="mt-1 h-1 overflow-hidden rounded-full bg-white/10"><div className="h-full bg-sky-300" style={{ width: `${meter(selected.lots, 2.5)}%` }} /></div></div>
                   </div>
                   {isOpen ? <button onClick={() => search(selected.id)} className="mt-3 w-full rounded-xl bg-gradient-to-r from-sky-300 to-emerald-300 py-3 text-[12px] font-black text-slate-950 shadow-lg shadow-sky-950/30 tap-pop">🚶 Отправиться на поиск · {selected.ap} AP</button> : <div className="mt-3 rounded-xl border border-amber/20 bg-amber/5 p-3 text-center text-[10.5px] font-bold text-amber">🔒 Нужно: день {selected.unlockDay} и репутация {selected.unlockRep}★</div>}
