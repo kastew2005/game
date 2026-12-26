@@ -328,7 +328,7 @@ function BoardGame({ onDone, onCancel, skill }: GameProps) {
   );
 }
 
-/* ---------------- 5. Заправка: контроль уровня ---------------- */
+/* ---------------- 5. Заправка: анимированная заливка ---------------- */
 
 function FillGame({ onDone, onCancel }: GameProps) {
   const [level, setLevel] = useState(0);
@@ -386,11 +386,11 @@ function FillGame({ onDone, onCancel }: GameProps) {
   const inBand = level >= 74 && level <= 90;
 
   return (
-    <Frame step="fill" hint="Включи подачу, останови её и подтверди уровень жидкости." progress={Math.min(100, level)} onCancel={onCancel}>
+    <Frame step="fill" hint="Наклони флакон, останови поток и зафиксируй уровень." progress={Math.min(100, level)} onCancel={onCancel}>
       <div className="rounded-2xl border border-white/10 p-3" style={{ background: 'radial-gradient(60% 70% at 50% 80%, #1b2b45, #080d18)' }}>
-        <div className="mb-3 flex items-center justify-between gap-2">
+        <div className="mb-2 flex items-center justify-between gap-2">
           <div>
-            <div className="text-[10px] font-black uppercase tracking-wider text-white/45">Уровень заполнения</div>
+            <div className="text-[10px] font-black uppercase tracking-wider text-white/45">Уровень жидкости</div>
             <div className={clsx('font-mono text-2xl font-black', inBand ? 'text-mint' : level > 90 ? 'text-amber' : 'text-white')}>
               {Math.round(Math.min(100, level))}%
             </div>
@@ -400,13 +400,56 @@ function FillGame({ onDone, onCancel }: GameProps) {
           </div>
         </div>
 
-        <div className="relative mx-auto h-48 w-28 overflow-hidden rounded-[22px] border-2 border-white/20 bg-slate-200/[.04] shadow-inner">
-          <div className="absolute inset-x-0 bottom-0 transition-[height] duration-75" style={{ height: '90%', background: 'linear-gradient(180deg,rgba(95,208,168,.10),rgba(95,208,168,.18))' }} />
-          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-amber to-amber/45 transition-[height] duration-75" style={{ height: `${Math.min(100, level)}%` }} />
-          <div className="absolute inset-x-0 border-y border-mint/60 bg-mint/20" style={{ bottom: '10%', height: '16%' }} />
-          <div className="absolute inset-x-0 bottom-[26%] border-t border-dashed border-mint/70" />
-          <div className="absolute inset-x-0 bottom-2 text-center text-[9px] font-black text-white/65">БАК</div>
-          {pouring && <div className="absolute -top-1 left-1/2 h-8 w-1 -translate-x-1/2 rounded-full bg-amber shadow-[0_0_14px_rgba(255,179,71,.8)]" />}
+        <div className="relative mx-auto h-64 max-w-[260px] overflow-hidden rounded-2xl border border-white/10" style={{ background: 'linear-gradient(180deg,rgba(8,15,29,.35),rgba(17,30,51,.7))' }}>
+          {/* Флакон жидкости */}
+          <motion.div
+            className="absolute left-[38%] top-3 z-20"
+            animate={{ rotate: pouring ? -38 : 0, x: pouring ? -10 : 0, y: pouring ? 5 : 0 }}
+            transition={{ type: 'spring', stiffness: 180, damping: 18 }}
+            style={{ transformOrigin: '85% 85%' }}
+          >
+            <div className="relative h-[86px] w-[48px] rounded-xl border border-white/30 bg-gradient-to-br from-slate-200/35 via-slate-400/20 to-slate-900/70 shadow-xl">
+              <div className="absolute -top-3 left-[16px] h-4 w-4 rounded-t-md border border-white/30 bg-slate-300/50" />
+              <div className="absolute -top-5 left-[18px] h-3 w-3 rounded-sm bg-slate-200/70" />
+              <div className="absolute inset-x-1 top-7 rounded-md border border-white/15 bg-amber/15 py-2 text-center text-[8px] font-black tracking-widest text-amber">LIQUID</div>
+              <div className="absolute bottom-1 left-1/2 h-1 w-5 -translate-x-1/2 rounded-full bg-white/30" />
+            </div>
+          </motion.div>
+
+          {/* Поток и капли появляются только во время заливки */}
+          {pouring && (
+            <>
+              <motion.div
+                className="absolute left-[49%] top-[54px] z-10 w-[3px] rounded-full bg-gradient-to-b from-amber/70 via-amber to-amber/50 shadow-[0_0_10px_rgba(255,179,71,.7)]"
+                animate={{ height: [78, 88, 78], opacity: [0.75, 1, 0.75] }}
+                transition={{ duration: 0.45, repeat: Infinity, ease: 'easeInOut' }}
+              />
+              {[0, 1, 2].map((i) => (
+                <motion.div
+                  key={i}
+                  className="absolute left-[48.5%] top-[120px] z-20 h-2 w-2 rounded-full bg-amber shadow-[0_0_8px_rgba(255,179,71,.8)]"
+                  animate={{ y: [0, 28, 56], opacity: [0, 1, 0] }}
+                  transition={{ duration: 0.65, delay: i * 0.2, repeat: Infinity, ease: 'linear' }}
+                />
+              ))}
+            </>
+          )}
+
+          {/* Прозрачный резервуар */}
+          <div className="absolute bottom-3 left-1/2 z-10 h-28 w-[86px] -translate-x-1/2 overflow-hidden rounded-b-[22px] rounded-t-lg border-2 border-white/35 bg-slate-200/[.06] shadow-[inset_0_0_18px_rgba(255,255,255,.08)]">
+            <div className="absolute inset-x-0 bottom-0 h-[90%] bg-mint/[.08]" />
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-amber via-amber/85 to-amber/55 transition-[height] duration-75" style={{ height: `${Math.min(100, level)}%` }}>
+              <motion.div
+                className="absolute -top-1 left-0 h-2 w-full rounded-[50%] bg-amber/90"
+                animate={pouring ? { scaleY: [0.75, 1.2, 0.75], x: [-2, 2, -2] } : { scaleY: 1, x: 0 }}
+                transition={{ duration: 0.8, repeat: pouring ? Infinity : 0, ease: 'easeInOut' }}
+              />
+            </div>
+            <div className="absolute inset-x-0 border-t border-dashed border-mint/80" style={{ bottom: '10%', height: '16%' }} />
+            <div className="absolute inset-x-0 bottom-[10%] h-[16%] bg-mint/10" />
+            <div className="absolute inset-x-0 bottom-2 text-center text-[8px] font-black tracking-widest text-white/65">TANK</div>
+          </div>
+          <div className="absolute bottom-1 right-2 text-[8px] font-bold text-white/35">РЕЗЕРВУАР</div>
         </div>
 
         <div className="mt-3 grid grid-cols-2 gap-2">
@@ -416,7 +459,7 @@ function FillGame({ onDone, onCancel }: GameProps) {
             disabled={done.current}
             className={clsx('rounded-xl py-3 text-[12px] font-black tap-pop', pouring ? 'border border-amber/40 bg-amber/15 text-amber' : 'bg-ice/90 text-ink')}
           >
-            {pouring ? 'Ⅱ  Остановить' : '▶  Начать заливку'}
+            {pouring ? 'Ⅱ  Остановить поток' : '▶  Наклонить флакон'}
           </button>
           <button
             type="button"
@@ -428,7 +471,7 @@ function FillGame({ onDone, onCancel }: GameProps) {
           </button>
         </div>
         <div className="mt-2 text-center text-[10px] leading-relaxed text-white/50">
-          Цель — зелёная зона <b className="text-mint">74–90%</b>. Заправку можно остановить в любой момент, затем нажми «Зафиксировать».
+          Зелёная отметка — цель <b className="text-mint">74–90%</b>. Флакон наклоняется автоматически. Останови поток и подтверди результат.
         </div>
       </div>
     </Frame>
