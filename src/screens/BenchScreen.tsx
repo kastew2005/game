@@ -185,6 +185,44 @@ export function BenchScreen() {
               🔍 Прогнать диагностику
             </button>
           )}
+          <div className="mt-3 rounded-xl border border-white/[.08] bg-black/25 p-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-black">Карта неисправностей</span>
+              <span className={clsx('rounded-full px-2 py-1 text-[8px] font-black', device.diagnosed ? 'bg-mint/10 text-mint' : 'bg-amber/10 text-amber')}>
+                {device.diagnosed ? 'ДИАГНОСТИКА ПРОВЕДЕНА' : 'ПРЕДВАРИТЕЛЬНЫЙ ОСМОТР'}
+              </span>
+            </div>
+            {device.faults.some((id) => device.known.includes(id)) ? (
+              <div className="mt-2 grid gap-1.5">
+                {device.faults.filter((id) => device.known.includes(id)).map((id) => {
+                  const fault = FAULT_BY_ID[id];
+                  if (!fault) return null;
+                  return (
+                    <div key={id} className="flex items-center gap-2 rounded-lg border border-white/[.05] bg-white/[.035] px-2 py-1.5">
+                      <span>{PART_ICON[fault.part]}</span>
+                      <span className="min-w-0 flex-1 text-[10px] font-semibold">{fault.label}</span>
+                      <span className="text-right text-[8px] font-bold text-ice/75">{STEP_LABEL[fault.fix]}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="mt-2 rounded-lg bg-white/[.035] px-2 py-2 text-[10px] text-white/50">
+                Подтверждённых неисправностей пока нет. Проведи диагностику, чтобы раскрыть скрытые дефекты.
+              </div>
+            )}
+            {device.faults.some((id) => !device.known.includes(id)) && (
+              <div className="mt-2 flex items-center gap-2 rounded-lg border border-amber/15 bg-amber/[.06] px-2 py-1.5 text-[9px] text-amber/90">
+                <span>⚠</span>
+                <span>Есть скрытые дефекты: {device.faults.filter((id) => !device.known.includes(id)).length}. Не спеши с дорогим ремонтом.</span>
+              </div>
+            )}
+            {device.faults.includes('swollen') && (
+              <div className="mt-2 rounded-lg border border-blood/25 bg-blood/[.08] px-2 py-2 text-[9px] font-bold text-blood">
+                Опасный дефект аккумулятора. Сначала устрани проблему батареи — не рискуй остальными узлами.
+              </div>
+            )}
+          </div>
         </div>
       )}
 
@@ -295,6 +333,7 @@ export function BenchScreen() {
               key={step}
               whileTap={{ scale: 0.95 }}
               onClick={() => pickStep(step)}
+              disabled={!have || ap < cfg.ap}
               className={clsx(
                 'relative overflow-hidden rounded-[20px] border border-white/10 bg-gradient-to-br from-slate-900/95 to-slate-950/80 p-3 text-left shadow-[0_10px_24px_-20px_rgba(0,0,0,.95)] tap-pop',
                 !have && 'opacity-45',
@@ -317,6 +356,9 @@ export function BenchScreen() {
               </div>
               <div className="mt-2 flex items-center gap-1">
                 {curable > 0 && <span className="chip text-amber">лечит {curable}</span>}
+                {!have && <span className="chip text-blood">нет материалов</span>}
+                {have && ap < cfg.ap && <span className="chip text-blood">нужно {cfg.ap} хода</span>}
+                {have && ap >= cfg.ap && <span className="chip text-mint">готово</span>}
                 <span className="chip text-mint">≈{predicted}%</span>
               </div>
               {step === 'battery' && risk > 0.2 && <span className="scan pointer-events-none absolute inset-x-0 top-0 h-6 bg-gradient-to-b from-amber/25 to-transparent" />}
