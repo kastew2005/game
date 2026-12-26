@@ -71,6 +71,7 @@ export function SalesScreen() {
           + Выставить
         </button>
       </div>
+      </div>
 
       {/* спрос */}
       <div className="mb-3 rounded-[22px] border border-white/10 bg-gradient-to-br from-slate-900/95 to-slate-950/85 p-3.5 shadow-[0_14px_32px_-24px_rgba(0,0,0,.95)]">
