@@ -208,10 +208,10 @@ export default function App() {
               <motion.div
                 key={tab}
                 custom={swipe}
-                initial={reduced ? { opacity: 0 } : { opacity: 0, x: swipe === 0 ? 26 : swipe * 62, scale: 0.98 }}
-                animate={{ opacity: 1, x: 0, scale: 1 }}
-                exit={reduced ? { opacity: 0 } : { opacity: 0, x: swipe === 0 ? -26 : swipe * -62, scale: 0.98 }}
-                transition={{ type: 'spring', stiffness: 340, damping: 32, mass: 0.9 }}
+                initial={reduced ? { opacity: 0 } : { opacity: 0, x: swipe === 0 ? 14 : swipe * 30, y: 8, scale: 0.99 }}
+                animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+                exit={reduced ? { opacity: 0 } : { opacity: 0, x: swipe === 0 ? -12 : swipe * -28, y: -4, scale: 0.995 }}
+                transition={{ type: 'spring', stiffness: 310, damping: 32, mass: 0.82 }}
                 className="h-full"
               >
                 <Screen />
@@ -235,7 +235,7 @@ export default function App() {
             После сна начнётся новый день: обновятся предложения и клиенты, а часть временных событий завершится.
           </p>
           <div className="mt-3 flex gap-2">
-            <button onClick={() => setNightAsk(false)} className="flex-1 rounded-2xl border border-white/15 py-3 text-sm font-bold tap-pop">
+            <button onClick={() => setNightAsk(false)} className="menu-secondary flex-1 rounded-xl py-3 text-sm font-bold tap-pop">
               Остаться в игре
             </button>
             <button
