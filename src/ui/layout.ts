@@ -9,12 +9,12 @@ export interface TabDef {
 
 /** нижняя панель под большой палец */
 export const TABS: TabDef[] = [
-  { id: 'city', label: 'Город', icon: '🏙️', hint: 'Поиск и закупка' },
-  { id: 'bench', label: 'Стол', icon: '🔧', hint: 'Диагностика и ремонт' },
-  { id: 'inv', label: 'Склад', icon: '🎒', hint: 'Инвентарь и доноры' },
-  { id: 'sales', label: 'Продажи', icon: '💵', hint: 'Объявления и клиенты' },
-  { id: 'shop', label: 'Прокачка', icon: '🛠️', hint: 'Магазин, навыки, сейв' },
-  { id: 'business', label: 'Дело', icon: '🏪', hint: 'Бизнес, задания, торги и люди' },
+  { id: 'city', label: 'Район', icon: '🗺️', hint: 'Локации, поиск и находки' },
+  { id: 'bench', label: 'Ремонт', icon: '🧰', hint: 'Осмотр, диагностика и ремонт' },
+  { id: 'inv', label: 'Склад', icon: '📦', hint: 'Устройства, запчасти и доноры' },
+  { id: 'sales', label: 'Рынок', icon: '🤝', hint: 'Объявления, покупатели и сделки' },
+  { id: 'shop', label: 'Магазин', icon: '🛒', hint: 'Расходники, инструменты и навыки' },
+  { id: 'business', label: 'Бизнес', icon: '🏪', hint: 'Мастерская, бренд и контакты' },
 ];
 
 export const tabFromParam = (raw: string | null): Tab | null => {

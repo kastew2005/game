@@ -28,7 +28,11 @@ export type SfxName =
   | 'close'
   | 'repair'
   | 'snap'
-  | 'purchase';
+  | 'purchase'
+  | 'confirm'
+  | 'cancel'
+  | 'notification'
+  | 'cash';
 
 class AudioEngine {
   private ctx: AudioContext | null = null;
@@ -197,6 +201,22 @@ class AudioEngine {
         this.tone(660, 0.09, 'triangle', 0.2);
         this.tone(880, 0.11, 'triangle', 0.18, undefined, 0.07);
         this.tone(1320, 0.16, 'sine', 0.16, undefined, 0.14);
+        break;
+      case 'confirm':
+        this.tone(440, 0.07, 'triangle', 0.16);
+        this.tone(660, 0.12, 'triangle', 0.19, undefined, 0.055);
+        break;
+      case 'cancel':
+        this.tone(390, 0.09, 'sine', 0.13, 250);
+        break;
+      case 'notification':
+        this.tone(880, 0.12, 'sine', 0.17);
+        this.tone(1175, 0.16, 'sine', 0.14, undefined, 0.1);
+        break;
+      case 'cash':
+        this.hiss(0.08, 3600, 1.8, 0.12);
+        this.tone(1046, 0.1, 'triangle', 0.22, undefined, 0.035);
+        this.tone(1568, 0.15, 'sine', 0.18, undefined, 0.1);
         break;
     }
   }

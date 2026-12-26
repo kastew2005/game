@@ -53,10 +53,10 @@ export function SalesScreen() {
 
   return (
     <div className="scroll-y h-full px-3 pb-[110px] pt-2">
-      <div className="relative mb-3 overflow-hidden rounded-[26px] border border-white/10 bg-slate-950/85 p-3.5 shadow-[0_20px_44px_-26px_rgba(0,0,0,.98)]">
+      <div className="screen-hero mb-3 p-4">
         <div className="pointer-events-none absolute -right-8 -top-10 h-36 w-36 rounded-full bg-emerald-300/10 blur-3xl" />
         <div className="relative flex items-end justify-between gap-2">
-          <div><div className="mb-1 text-[9px] font-black uppercase tracking-[.22em] text-emerald-200/55">Торговая площадка · сделки</div><h2 className="text-[23px] font-black tracking-tight">Продажи</h2><p className="mt-1 text-[11px] text-white/55">Спрос меняется каждый слот. Лови клиента и держи маржу.</p></div>
+          <div><div className="mb-1 text-[9px] font-black uppercase tracking-[.22em] text-emerald-200/55">БАРАХОЛКА · ПОКУПАТЕЛИ И СДЕЛКИ</div><h2 className="text-[23px] font-black tracking-tight">Продажи</h2><p className="mt-1 text-[11px] text-white/55">Выставляй устройства, сравнивай предложения и выбирай выгодную цену.</p></div>
         <button
           onClick={() => {
             if (!inventory.filter((d) => !listings.some((l) => l.uid === d.uid)).length) {
@@ -68,13 +68,13 @@ export function SalesScreen() {
           }}
           className="rounded-2xl bg-mint/90 px-4 py-2.5 text-sm font-black text-ink glow-mint tap-pop"
         >
-          + Объявление
+          + Выставить
         </button>
       </div>
 
       {/* спрос */}
       <div className="mb-3 rounded-[22px] border border-white/10 bg-gradient-to-br from-slate-900/95 to-slate-950/85 p-3.5 shadow-[0_14px_32px_-24px_rgba(0,0,0,.95)]">
-        <div className="mb-1.5 text-[12px] font-black opacity-80">Спрос на улице</div>
+        <div className="mb-1.5 text-[12px] font-black opacity-80">Что сейчас покупают</div>
         <div className="grid grid-cols-3 gap-2">
           {demand.map((d) => (
             <div key={d.class} className="text-center">
@@ -89,7 +89,7 @@ export function SalesScreen() {
       </div>
 
       {/* живые клиенты */}
-      <h3 className="mb-2 flex items-center gap-2 text-[14px] font-black">Клиенты сейчас ({buyers.length})</h3>
+      <h3 className="mb-2 flex items-center gap-2 text-[14px] font-black">Покупатели рядом ({buyers.length})</h3>
       <div className="space-y-2">
         <AnimatePresence initial={false}>
           {buyers.map((b) => {
