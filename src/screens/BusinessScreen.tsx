@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useGame } from '../game/store';
@@ -15,6 +15,30 @@ type BusinessSave = {
   lastTalkDay: Record<string, number>;
   relationshipRewards?: string[];
 };
+
+type AuctionRecord = {
+  id: string;
+  lotId: string;
+  startBid: number;
+  currentBid: number;
+  leader: string;
+  bids: number;
+  endsAt: number;
+  status: 'active' | 'won' | 'lost' | 'cancelled';
+  resultText?: string;
+};
+
+const AUCTION_KEY = 'perekup:auctions:v1';
+const NPC_BIDDERS = ['Димон', 'Лёха-Барахолка', 'Каспер', 'Марина'];
+function readAuctions(createdAt: number): AuctionRecord[] {
+  try {
+    const raw = localStorage.getItem(AUCTION_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as { version?: number; createdAt?: number; auctions?: AuctionRecord[] };
+    if (parsed.version === 1 && parsed.createdAt === createdAt && Array.isArray(parsed.auctions)) return parsed.auctions;
+  } catch { /* повреждённый аукционный сейв не затрагивает основной прогресс */ }
+  return [];
+}
 
 const SAVE_KEY = 'perekup:business:v1';
 const UPGRADES = [
@@ -54,6 +78,7 @@ function Section({ title, icon, children }: { title: string; icon: string; child
 
 export function BusinessScreen() {
   const day = useGame((s) => s.day);
+  const slot = useGame((s) => s.slot);
   const money = useGame((s) => s.money);
   const rep = useGame((s) => s.rep);
   const createdAt = useGame((s) => s.createdAt);
@@ -62,6 +87,9 @@ export function BusinessScreen() {
   const lots = useGame((s) => s.lots);
   const [save, setSave] = useState<BusinessSave>(() => readSave(createdAt, day));
   const [notice, setNotice] = useState('');
+  const [auctions, setAuctions] = useState<AuctionRecord[]>(() => readAuctions(createdAt));
+  const auctionClock = useRef(-1);
+  const clock = (day - 1) * 4 + slot;
   const pending = Math.max(0, day - save.lastIncomeDay) * (UPGRADES[save.level - 1]?.income ?? 0);
   const next = UPGRADES[save.level];
   const availableLots = lots.filter((lot) => !lot.gone).slice(0, 4);
@@ -73,6 +101,50 @@ export function BusinessScreen() {
   useEffect(() => {
     if (save.createdAt !== createdAt) setSave(freshSave(createdAt, day));
   }, [createdAt, day, save.createdAt]);
+
+  useEffect(() => {
+    localStorage.setItem(AUCTION_KEY, JSON.stringify({ version: 1, createdAt, auctions }));
+  }, [createdAt, auctions]);
+
+  useEffect(() => {
+    if (save.createdAt !== createdAt) setAuctions([]);
+  }, [createdAt, save.createdAt]);
+
+  useEffect(() => {
+    if (auctionClock.current === clock) return;
+    auctionClock.current = clock;
+    let changed = false;
+    const nextAuctions = auctions.map((auction) => {
+      if (auction.status !== 'active') return auction;
+      const state = useGame.getState();
+      const lot = state.lots.find((item) => item.id === auction.lotId);
+      if (!lot || lot.gone) {
+        changed = true;
+        return { ...auction, status: 'cancelled' as const, resultText: 'Лот исчез с барахолки. Торги отменены.' };
+      }
+      if (clock >= auction.endsAt) {
+        changed = true;
+        if (auction.leader === 'Ты') {
+          if (state.money < auction.currentBid || state.inventory.length >= state.capacity()) {
+            return { ...auction, status: 'cancelled' as const, resultText: state.money < auction.currentBid ? 'Торги завершены, но денег на оплату уже не хватает. Лот остался у продавца.' : 'Торги завершены, но инвентарь заполнен. Лот остался у продавца.' };
+          }
+          state.buyLot(auction.lotId, auction.currentBid);
+          return { ...auction, status: 'won' as const, resultText: `Ты выиграл торги за ${Math.round(auction.currentBid)} Br.` };
+        }
+        useGame.setState((current) => ({ lots: current.lots.map((item) => item.id === auction.lotId ? { ...item, gone: true } : item) }));
+        return { ...auction, status: 'lost' as const, resultText: `Лот забрал участник «${auction.leader}» за ${Math.round(auction.currentBid)} Br.` };
+      }
+      if (Math.random() < 0.42) {
+        const candidates = NPC_BIDDERS.filter((name) => name !== auction.leader);
+        const bidder = candidates[Math.floor(Math.random() * candidates.length)] ?? 'Участник района';
+        const increment = Math.max(3, Math.ceil(auction.currentBid * (0.05 + Math.random() * 0.08)));
+        changed = true;
+        return { ...auction, currentBid: auction.currentBid + increment, leader: bidder, bids: auction.bids + 1 };
+      }
+      return auction;
+    });
+    if (changed) setAuctions(nextAuctions);
+  }, [clock]);
 
   const quests = useMemo(() => QUESTS.map((q) => ({
     ...q, done: q.goal({ stats, rep }), progressValue: q.progress({ stats, rep }),
@@ -164,11 +236,23 @@ export function BusinessScreen() {
       </Section>
 
       <Section title="Аукцион района" icon="🔨">
-        <p className="mb-2 text-[10.5px] opacity-55">Лоты из текущей барахолки. Можно предложить цену или забрать сразу.</p>
+        <p className="mb-2 text-[10.5px] opacity-55">Запускай торги по лотам барахолки. Участники района перебивают ставки по мере смены игровых слотов. Деньги списываются только при победе.</p>
         <div className="grid gap-2">
-          {availableLots.map((lot) => <div key={lot.id} className="business-card flex items-center gap-3 p-3"><div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/5 text-xl">📦</div><div className="min-w-0 flex-1"><div className="truncate text-[11.5px] font-extrabold">{model(lot.device.modelId).brand} {model(lot.device.modelId).name}</div><div className="text-[10px] opacity-55">{lot.seller.name} · заявлено {lot.claimedCondition}%</div><div className="mt-1 font-mono text-[13px] font-black text-amber">{Math.round(lot.ask)} Br</div></div><div className="flex shrink-0 flex-col gap-1"><button onClick={() => bid(lot, 0.78)} className="rounded-lg border border-white/10 px-2 py-1.5 text-[9px] font-bold">Ставка −22%</button><button onClick={() => useGame.getState().buyLot(lot.id, lot.ask)} className="rounded-lg bg-emerald-300 px-2 py-1.5 text-[9px] font-black text-slate-950">Купить</button></div></div>)}
-          {!availableLots.length && <div className="business-card p-4 text-center text-[11px] opacity-60">Сейчас тихо. Новые лоты появятся после смены времени или поиска в районе.</div>}
+          {availableLots.filter((lot) => !auctions.some((auction) => auction.lotId === lot.id && auction.status === 'active')).map((lot) => <div key={lot.id} className="business-card flex items-center gap-3 p-3"><div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/5 text-xl">📦</div><div className="min-w-0 flex-1"><div className="truncate text-[11.5px] font-extrabold">{model(lot.device.modelId).brand} {model(lot.device.modelId).name}</div><div className="text-[10px] opacity-55">{lot.seller.name} · состояние заявлено {lot.claimedCondition}%</div><div className="font-mono text-[12px] font-black text-amber">Старт: {Math.max(1, Math.floor(lot.ask * 0.6))} Br</div></div><button onClick={() => setAuctions((items) => [...items, { id: `auction-${lot.id}-${clock}`, lotId: lot.id, startBid: Math.max(1, Math.floor(lot.ask * 0.6)), currentBid: Math.max(1, Math.floor(lot.ask * 0.6)), leader: 'Стартовая цена', bids: 0, endsAt: clock + 3, status: 'active' }])} className="rounded-xl bg-gradient-to-r from-sky-300 to-emerald-300 px-3 py-2 text-[10px] font-black text-slate-950">На торги</button></div>)}
+          {auctions.filter((auction) => auction.status === 'active').map((auction) => {
+            const lot = lots.find((item) => item.id === auction.lotId);
+            const remaining = Math.max(0, auction.endsAt - clock);
+            const nextBid = auction.currentBid + Math.max(3, Math.ceil(auction.currentBid * 0.08));
+            return <div key={auction.id} className="business-card overflow-hidden p-3">
+              <div className="flex items-start gap-2"><div className="min-w-0 flex-1"><div className="text-[11.5px] font-extrabold">{lot ? `${model(lot.device.modelId).brand} ${model(lot.device.modelId).name}` : 'Лот района'}</div><div className="mt-0.5 text-[9px] opacity-55">{lot?.seller.name ?? 'Продавец'} · {auction.bids} ставок</div></div><span className="rounded-full border border-amber/20 bg-amber/10 px-2 py-1 text-[9px] font-black text-amber">⏳ {remaining} сл.</span></div>
+              <div className="mt-3 grid grid-cols-2 gap-2"><div className="rounded-xl bg-white/[.04] p-2"><div className="text-[9px] opacity-50">Текущая ставка</div><div className="mt-0.5 font-mono text-[17px] font-black text-amber">{Math.round(auction.currentBid)} Br</div></div><div className="rounded-xl bg-white/[.04] p-2"><div className="text-[9px] opacity-50">Лидер торгов</div><div className="mt-1 truncate text-[12px] font-black">{auction.leader}</div></div></div>
+              <button disabled={money < nextBid} onClick={() => setAuctions((items) => items.map((item) => item.id === auction.id ? { ...item, currentBid: nextBid, leader: 'Ты', bids: item.bids + 1 } : item))} className="mt-2 w-full rounded-xl border border-sky-300/20 bg-sky-300/10 py-2.5 text-[10px] font-black text-sky-100 disabled:opacity-30">Перебить ставку · {Math.round(nextBid)} Br</button>
+              <div className="mt-1 text-center text-[9px] opacity-40">Осталось игровых слотов: {remaining}. Ставка спишется только при победе.</div>
+            </div>;
+          })}
+          {!availableLots.length && !auctions.some((auction) => auction.status === 'active') && <div className="business-card p-4 text-center text-[11px] opacity-60">Пока нет лотов для торгов. Загляни на барахолку или исследуй район.</div>}
         </div>
+        {auctions.some((auction) => auction.status !== 'active') && <div className="mt-3"><div className="mb-2 text-[10px] font-black uppercase tracking-wider opacity-50">История торгов</div><div className="grid gap-1.5">{auctions.filter((auction) => auction.status !== 'active').slice(-5).reverse().map((auction) => <div key={auction.id} className="rounded-xl border border-white/5 bg-white/[.025] px-3 py-2 text-[10px]"><div className="font-bold">{auction.status === 'won' ? '🏆 Победа' : auction.status === 'lost' ? '🔨 Перебили' : 'Отмена'}</div><div className="mt-0.5 opacity-60">{auction.resultText}</div></div>)}</div></div>}
       </Section>
 
       <Section title="Знакомые района" icon="🤝">
