@@ -15,6 +15,7 @@ import type { RepairStepId } from '../game/types';
 
 export interface GameProps {
   skill: number; // 0..6
+  liquidInfo?: { brand: string; name: string; color: string; flavor: string; bottleMl: number; capacityMl: number };
   onDone: (quality: number) => void;
   onCancel: () => void;
 }
@@ -330,7 +331,7 @@ function BoardGame({ onDone, onCancel, skill }: GameProps) {
 
 /* ---------------- 5. Заправка: анимированная заливка ---------------- */
 
-function FillGame({ onDone, onCancel }: GameProps) {
+function FillGame({ onDone, onCancel, liquidInfo }: GameProps) {
   const [level, setLevel] = useState(0);
   const [pouring, setPouring] = useState(false);
   const done = useRef(false);
@@ -411,7 +412,7 @@ function FillGame({ onDone, onCancel }: GameProps) {
             <div className="relative h-[86px] w-[48px] rounded-xl border border-white/30 bg-gradient-to-br from-slate-200/35 via-slate-400/20 to-slate-900/70 shadow-xl">
               <div className="absolute -top-3 left-[16px] h-4 w-4 rounded-t-md border border-white/30 bg-slate-300/50" />
               <div className="absolute -top-5 left-[18px] h-3 w-3 rounded-sm bg-slate-200/70" />
-              <div className="absolute inset-x-1 top-7 rounded-md border border-white/15 bg-amber/15 py-2 text-center text-[8px] font-black tracking-widest text-amber">LIQUID</div>
+              <div className="absolute inset-x-1 top-7 rounded-md border border-white/15 py-2 text-center text-[7px] font-black tracking-wide" style={{ background: liquidInfo?.color ?? '#4cc2ff', color: '#07111f' }}>{liquidInfo?.name ?? 'LIQUID'}</div>
               <div className="absolute bottom-1 left-1/2 h-1 w-5 -translate-x-1/2 rounded-full bg-white/30" />
             </div>
           </motion.div>
@@ -420,14 +421,14 @@ function FillGame({ onDone, onCancel }: GameProps) {
           {pouring && (
             <>
               <motion.div
-                className="absolute left-[49%] top-[54px] z-10 w-[3px] rounded-full bg-gradient-to-b from-amber/70 via-amber to-amber/50 shadow-[0_0_10px_rgba(255,179,71,.7)]"
+                className="absolute left-[49%] top-[54px] z-10 w-[3px] rounded-full shadow-lg" style={{ background: liquidInfo?.color ?? '#4cc2ff' }}
                 animate={{ height: [78, 88, 78], opacity: [0.75, 1, 0.75] }}
                 transition={{ duration: 0.45, repeat: Infinity, ease: 'easeInOut' }}
               />
               {[0, 1, 2].map((i) => (
                 <motion.div
                   key={i}
-                  className="absolute left-[48.5%] top-[120px] z-20 h-2 w-2 rounded-full bg-amber shadow-[0_0_8px_rgba(255,179,71,.8)]"
+                  className="absolute left-[48.5%] top-[120px] z-20 h-2 w-2 rounded-full shadow-lg" style={{ background: liquidInfo?.color ?? '#4cc2ff' }}
                   animate={{ y: [0, 28, 56], opacity: [0, 1, 0] }}
                   transition={{ duration: 0.65, delay: i * 0.2, repeat: Infinity, ease: 'linear' }}
                 />
@@ -440,7 +441,7 @@ function FillGame({ onDone, onCancel }: GameProps) {
             <div className="absolute inset-x-0 bottom-0 h-[90%] bg-mint/[.08]" />
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-amber via-amber/85 to-amber/55 transition-[height] duration-75" style={{ height: `${Math.min(100, level)}%` }}>
               <motion.div
-                className="absolute -top-1 left-0 h-2 w-full rounded-[50%] bg-amber/90"
+                className="absolute -top-1 left-0 h-2 w-full rounded-[50%]" style={{ background: liquidInfo?.color ?? '#4cc2ff' }}
                 animate={pouring ? { scaleY: [0.75, 1.2, 0.75], x: [-2, 2, -2] } : { scaleY: 1, x: 0 }}
                 transition={{ duration: 0.8, repeat: pouring ? Infinity : 0, ease: 'easeInOut' }}
               />
@@ -608,8 +609,8 @@ function TestGame({ onDone, onCancel }: GameProps) {
 
 /* ---------------- диспетчер ---------------- */
 
-export function MiniGame({ step, skill, onDone, onCancel }: { step: RepairStepId } & GameProps) {
-  const props: GameProps = { skill, onDone, onCancel };
+export function MiniGame({ step, skill, onDone, onCancel, liquidInfo }: { step: RepairStepId } & GameProps) {
+  const props: GameProps = { skill, onDone, onCancel, liquidInfo };
   const reduced = useUi((s) => s.reducedMotion);
   // при reduced-motion — простое «кольцо-момент»: ловишь зону тапом один раз
   if (reduced) return <SimpleTapGame step={step} onDone={onDone} onCancel={onCancel} />;
