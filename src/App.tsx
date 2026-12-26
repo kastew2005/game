@@ -180,10 +180,10 @@ export default function App() {
         <Scene slot={slot} weather={weather} day={day} />
 
         <div className="relative z-20 flex h-full flex-col">
-          <TopBar />
+          <div className="shrink-0"><TopBar /></div>
 
           {/* действие времени: отдельная команда, показатели уже находятся в HUD */}
-          <div className="flex items-center justify-end px-3 pt-2">
+          <div className="time-advance-row flex shrink-0 items-center justify-end px-3 pt-2">
             <button
               onClick={() => {
                 if (slot === 3 || ap === 0) {
@@ -203,7 +203,7 @@ export default function App() {
             </button>
           </div>
 
-          <main className="scroll-y relative flex-1">
+          <main className="app-main scroll-y relative min-h-0 flex-1">
             <AnimatePresence mode="wait" custom={swipe}>
               <motion.div
                 key={tab}
@@ -212,7 +212,7 @@ export default function App() {
                 animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
                 exit={reduced ? { opacity: 0 } : { opacity: 0, x: swipe === 0 ? -12 : swipe * -28, y: -4, scale: 0.995 }}
                 transition={{ type: 'spring', stiffness: 310, damping: 32, mass: 0.82 }}
-                className="h-full"
+                className="min-h-full"
               >
                 <Screen />
               </motion.div>
