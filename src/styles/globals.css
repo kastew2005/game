@@ -670,3 +670,120 @@ body {
   background: rgba(255,255,255,.045);
   color: rgba(255,255,255,.82);
 }
+
+
+/* DEVICE & PRODUCT CARDS · новая предметная иерархия */
+.device-card {
+  border-color: rgba(255,255,255,.105);
+  background:
+    radial-gradient(ellipse at 92% 0%, rgba(255,190,92,.075), transparent 42%),
+    linear-gradient(155deg, rgba(22,29,40,.98), rgba(7,11,18,.985) 72%);
+  box-shadow: 0 15px 34px -24px rgba(0,0,0,.98), inset 0 1px rgba(255,255,255,.065);
+  transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.device-card:focus-visible {
+  outline: 2px solid rgba(255,205,135,.8);
+  outline-offset: 3px;
+}
+.device-card:hover {
+  border-color: rgba(255,190,92,.28);
+  box-shadow: 0 18px 38px -22px rgba(0,0,0,.98), 0 0 24px -16px rgba(255,190,92,.35), inset 0 1px rgba(255,255,255,.08);
+}
+.device-card-glow {
+  filter: blur(38px);
+  opacity: .8;
+}
+.device-art-stage {
+  background:
+    radial-gradient(ellipse at 50% 48%, var(--device-glow, rgba(255,190,92,.14)), transparent 68%),
+    linear-gradient(145deg, rgba(255,255,255,.045), rgba(0,0,0,.32));
+}
+.device-art-stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, rgba(255,255,255,.07), transparent 32%, transparent 72%, rgba(255,255,255,.025));
+}
+.device-spec-chip {
+  max-width: 100%;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.075);
+  border-radius: 6px;
+  padding: 3px 6px;
+  color: rgba(226,235,248,.58);
+  background: rgba(255,255,255,.035);
+  font-size: 8px;
+  font-weight: 750;
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.device-rarity { white-space: nowrap; }
+.buyer-market-card, .listing-market-card {
+  border-color: rgba(255,255,255,.105);
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(255,190,92,.075), transparent 44%),
+    linear-gradient(145deg, rgba(20,27,38,.98), rgba(7,11,18,.98));
+  box-shadow: 0 13px 30px -23px rgba(0,0,0,.98), inset 0 1px rgba(255,255,255,.055);
+}
+.buyer-avatar {
+  border: 1px solid rgba(255,255,255,.11);
+  background: radial-gradient(circle at 35% 20%, rgba(255,205,135,.17), rgba(255,255,255,.035) 68%);
+  box-shadow: inset 0 1px rgba(255,255,255,.08);
+}
+.buyer-budget {
+  border: 1px solid rgba(110,231,183,.17);
+  background: rgba(16,185,129,.075);
+  color: rgba(226,255,242,.7);
+}
+.market-tag {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 7px;
+  padding: 4px 7px;
+  background: rgba(255,255,255,.045);
+  color: rgba(230,238,250,.68);
+  font-size: 9px;
+  font-weight: 750;
+}
+.device-listing-visual {
+  background:
+    radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--listing-glow, #ffbd62) 20%, transparent), transparent 72%),
+    linear-gradient(145deg, rgba(255,255,255,.06), rgba(0,0,0,.3));
+}
+.offer-row {
+  border: 1px solid rgba(255,255,255,.065);
+  background: linear-gradient(100deg, rgba(255,255,255,.055), rgba(255,255,255,.025));
+}
+.pick-device-row {
+  border-color: rgba(255,255,255,.09);
+  background: linear-gradient(110deg, rgba(19,27,39,.94), rgba(8,13,22,.94));
+}
+.supply-product-card {
+  border-color: rgba(255,255,255,.1);
+  background:
+    radial-gradient(ellipse at 90% 0%, rgba(255,190,92,.07), transparent 52%),
+    linear-gradient(150deg, rgba(20,27,38,.98), rgba(7,11,18,.98));
+  box-shadow: 0 12px 28px -22px rgba(0,0,0,.98), inset 0 1px rgba(255,255,255,.055);
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.supply-product-card:active { transform: scale(.985); }
+.supply-product-card:hover { border-color: rgba(255,190,92,.25); }
+.supply-icon {
+  border: 1px solid rgba(255,255,255,.09);
+  background: linear-gradient(145deg, rgba(255,255,255,.08), rgba(255,255,255,.025));
+}
+.liquid-product-art {
+  background:
+    radial-gradient(ellipse at 50% 55%, color-mix(in srgb, var(--liquid-color, #68d7ff) 28%, transparent), transparent 65%),
+    linear-gradient(145deg, rgba(255,255,255,.045), rgba(0,0,0,.3));
+}
+.liquid-bottle {
+  box-shadow: 0 8px 18px -8px rgba(0,0,0,.85), inset 1px 0 rgba(255,255,255,.28), inset -2px 0 rgba(0,0,0,.18);
+}
+@media (prefers-reduced-motion: reduce) {
+  .device-card, .supply-product-card { transition: none !important; }
+}
