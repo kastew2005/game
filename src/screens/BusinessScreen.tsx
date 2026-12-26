@@ -113,6 +113,7 @@ export function BusinessScreen() {
   const [brandQuality, setBrandQuality] = useState<'standard' | 'premium'>('standard');
   const [auctions, setAuctions] = useState<AuctionRecord[]>(() => readAuctions(createdAt));
   const auctionClock = useRef(-1);
+  const fulfilledBrandOrders = useRef(new Set<string>());
   const clock = (day - 1) * 4 + slot;
   const pending = Math.max(0, day - save.lastIncomeDay) * (UPGRADES[save.level - 1]?.income ?? 0);
   const next = UPGRADES[save.level];
@@ -163,7 +164,7 @@ export function BusinessScreen() {
       const names = ['Артём', 'Вика', 'Максим', 'Саша', 'Илья', 'Даша', 'Егор', 'Лера'];
       const firstDay = Math.max((currentBrand.lastOrderDay ?? day - 1) + 1, day - 6);
       for (let orderDay = firstDay; orderDay <= day; orderDay++) {
-        const dailyCount = Math.min(3, 1 + Math.floor(rep / 35) + ((currentBrand.marketingUntilDay ?? 0) >= orderDay ? 1 : 0));
+        const dailyCount = Math.min(5, brandDailyDemand);
         for (let index = 0; index < dailyCount; index++) {
           const id = 'brand-' + orderDay + '-' + index;
           if (orders.some((order) => order.id === id)) continue;
@@ -241,11 +242,9 @@ export function BusinessScreen() {
   };
 
   const fulfillBrandOrder = (orderId: string) => {
-    const current = useGame.getState();
-    const currentSave = readSave(current.createdAt, current.day);
-    const currentBrand = currentSave.brand;
-    const order = currentBrand?.orders?.find((item) => item.id === orderId && item.status === 'new');
-    if (!currentBrand || !order || (currentBrand.stock ?? 0) < order.quantity) return;
+    const order = brand?.orders?.find((item) => item.id === orderId && item.status === 'new');
+    if (!brand || !order || fulfilledBrandOrders.current.has(orderId) || (brand.stock ?? 0) < order.quantity) return;
+    fulfilledBrandOrders.current.add(orderId);
     const revenue = order.quantity * order.unitPrice;
     setSave((s) => ({ ...s, brand: s.brand ? { ...s.brand, stock: Math.max(0, (s.brand.stock ?? 0) - order.quantity), sold: (s.brand.sold ?? 0) + order.quantity, orders: (s.brand.orders ?? []).map((item) => item.id === orderId ? { ...item, status: 'delivered' } : item) } : undefined }));
     useGame.setState((s) => ({ money: s.money + revenue, stats: { ...s.stats, earned: s.stats.earned + revenue } }));
