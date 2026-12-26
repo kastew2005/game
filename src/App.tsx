@@ -14,8 +14,7 @@ import { Sheet, Modal } from './components/Sheet';
 import { CityScreen } from './screens/CityScreen';
 import { BenchScreen } from './screens/BenchScreen';
 import { InventoryScreen } from './screens/InventoryScreen';
-import { SalesScreen } from './screens/SalesScreen';
-import { ShopScreen } from './screens/ShopScreen';
+import { TradeScreen } from './screens/TradeScreen';
 import { BusinessScreen } from './screens/BusinessScreen';
 
 import { sfx } from './fx/audio';
@@ -32,8 +31,8 @@ const SCREENS = {
   city: CityScreen,
   bench: BenchScreen,
   inv: InventoryScreen,
-  sales: SalesScreen,
-  shop: ShopScreen,
+  sales: TradeScreen,
+  shop: TradeScreen,
   business: BusinessScreen,
 } as const;
 
