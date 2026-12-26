@@ -17,7 +17,7 @@ import { InventoryScreen } from './screens/InventoryScreen';
 import { SalesScreen } from './screens/SalesScreen';
 import { ShopScreen } from './screens/ShopScreen';
 import { BusinessScreen } from './screens/BusinessScreen';
-import { SLOT_CONFIG, SLOT_ICON, SLOT_LABEL } from './game/data/world';
+
 import { sfx } from './fx/audio';
 import { haptic, setHaptics } from './fx/haptics';
 import { field } from './fx/particles';
@@ -182,31 +182,24 @@ export default function App() {
         <div className="relative z-20 flex h-full flex-col">
           <TopBar />
 
-          {/* панель времени: сколько действий осталось, куда идёт день */}
-          <div className="pl-safe pr-safe flex items-center gap-2 px-2 pt-2">
-            <div className="panel-flat flex flex-1 items-center gap-2 px-3 py-2">
-              <span className="text-base">{SLOT_ICON[slot]}</span>
-              <span className="text-[11.5px] font-bold opacity-75">{SLOT_LABEL[slot]}</span>
-              <span className="ml-auto font-mono text-[11px] opacity-60">
-                {ap}/{SLOT_CONFIG[slot].ap}
-              </span>
-              <div className="flex gap-1">
-                {[...Array(SLOT_CONFIG[slot].ap)].map((_, i) => (
-                  <span key={i} className={clsx('h-1.5 w-4 rounded-full transition-colors', i < ap ? 'bg-mint' : 'bg-white/15')} />
-                ))}
-              </div>
-            </div>
+          {/* действие времени: отдельная команда, показатели уже находятся в HUD */}
+          <div className="flex items-center justify-end px-3 pt-2">
             <button
               onClick={() => {
-                if (slot === 3 || ap === 0) setNightAsk(true);
-                else {
+                if (slot === 3 || ap === 0) {
+                  sfx.play('notification');
+                  setNightAsk(true);
+                } else {
                   useGame.getState().spendAp(99);
-                  sfx.play('whoosh');
+                  sfx.play('confirm');
+                  haptic('light');
                 }
               }}
-              className="rounded-2xl border border-white/12 bg-white/8 px-3 py-2.5 text-[12px] font-black tap-pop"
+              className="time-advance-btn inline-flex min-h-10 items-center gap-2 rounded-xl px-3.5 py-2 text-[11px] font-extrabold tracking-wide tap-pop"
+              aria-label={slot === 3 || ap === 0 ? 'Завершить день' : 'Перейти к следующему периоду'}
             >
-              {slot === 3 ? '😴 Спать' : '⏭ Дальше'}
+              <span>{slot === 3 || ap === 0 ? '🌙' : '⏭'}</span>
+              <span>{slot === 3 || ap === 0 ? 'Завершить день' : 'Следующий период'}</span>
             </button>
           </div>
 
@@ -215,10 +208,10 @@ export default function App() {
               <motion.div
                 key={tab}
                 custom={swipe}
-                initial={reduced ? { opacity: 0 } : { opacity: 0, x: swipe === 0 ? 26 : swipe * 62, scale: 0.98 }}
-                animate={{ opacity: 1, x: 0, scale: 1 }}
-                exit={reduced ? { opacity: 0 } : { opacity: 0, x: swipe === 0 ? -26 : swipe * -62, scale: 0.98 }}
-                transition={{ type: 'spring', stiffness: 340, damping: 32, mass: 0.9 }}
+                initial={reduced ? { opacity: 0 } : { opacity: 0, x: swipe === 0 ? 14 : swipe * 30, y: 8, scale: 0.99 }}
+                animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+                exit={reduced ? { opacity: 0 } : { opacity: 0, x: swipe === 0 ? -12 : swipe * -28, y: -4, scale: 0.995 }}
+                transition={{ type: 'spring', stiffness: 310, damping: 32, mass: 0.82 }}
                 className="h-full"
               >
                 <Screen />
@@ -237,13 +230,13 @@ export default function App() {
         <EventModal open={eventOpen} onClose={() => setEventOpen(false)} />
 
         <Modal open={nightAsk} onClose={() => setNightAsk(false)} icon="🌙">
-          <h3 className="text-[16px] font-black">День {day} закрыт?</h3>
+          <h3 className="text-[16px] font-black">Завершить день {day}?</h3>
           <p className="mt-1 text-[12.5px] opacity-70">
-            Ночь: лоты протухнут, придут новые клиенты, оферты по объявлениям пошевелится. Репутация чуть остынет, если день был скучный.
+            После сна начнётся новый день: обновятся предложения и клиенты, а часть временных событий завершится.
           </p>
           <div className="mt-3 flex gap-2">
-            <button onClick={() => setNightAsk(false)} className="flex-1 rounded-2xl border border-white/15 py-3 text-sm font-bold tap-pop">
-              Ещё рано
+            <button onClick={() => setNightAsk(false)} className="menu-secondary flex-1 rounded-xl py-3 text-sm font-bold tap-pop">
+              Остаться в игре
             </button>
             <button
               onClick={() => {
