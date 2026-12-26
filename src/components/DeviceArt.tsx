@@ -131,6 +131,24 @@ function DeviceArtBase({ device, explode = 0, highlight = null, className, steam
         </g>
       )}
 
+      {/* Индивидуальные заводские элементы: модель узнаётся не только по цвету. */}
+      {m.id === 'blin-bar-900' && <g><path d="M45 55 H75 M45 61 H75 M45 67 H75" stroke="#fff" strokeOpacity=".22" strokeWidth="1.5" /><rect x="53" y="119" width="14" height="24" rx="6" fill="#fff" opacity=".1" /></g>}
+      {m.id === 'hvost-mellon' && <g><path d="M45 48 Q60 57 75 48" fill="none" stroke="#fff" strokeWidth="2" opacity=".5" /><path d="M48 157 L72 157" stroke="#fff" strokeWidth="2" opacity=".35" /></g>}
+      {m.id === 'hurricane-5k' && <g><path d="M43 73 L77 73 M43 78 L77 78" stroke="#fff" strokeOpacity=".22" /><rect x="47" y="121" width="26" height="13" rx="4" fill="#07111f" opacity=".45" /><text x="60" y="130" textAnchor="middle" fontSize="6" fill="#dff7ff">5000</text></g>}
+      {m.id === 'snezhok-12k' && <g><path d="M44 38 L76 38" stroke="#fff" strokeWidth="2" opacity=".6" /><circle cx="49" cy="139" r="3" fill="#fff" opacity=".65" /><circle cx="71" cy="139" r="3" fill="#fff" opacity=".65" /><path d="M47 151 Q60 158 73 151" fill="none" stroke={accent} strokeWidth="3" /></g>}
+      {m.id === 'edinyachka-cccp' && <g><path d="M44 44 H76 V160 H44Z" fill="none" stroke={metal} strokeWidth="2" /><circle cx="60" cy="99" r="13" fill="none" stroke={metal} strokeWidth="2" /><path d="M60 88 L63 98 L60 110 L57 98Z" fill={metal} /><circle cx="60" cy="99" r="3" fill="#ffb347" /><path d="M48 169 H72" stroke={metal} strokeWidth="3" /></g>}
+      {m.id === 'podik-mini' && <g><path d="M43 93 Q60 99 77 93" fill="none" stroke="#fff" strokeWidth="2" opacity=".35" /><rect x="47" y="158" width="26" height="7" rx="3" fill="#fff" opacity=".12" /></g>}
+      {m.id === 'oblaiko-2' && <g><path d="M43 105 Q60 111 77 105" fill="none" stroke="#fff" strokeWidth="2" opacity=".45" /><circle cx="60" cy="160" r="8" fill="none" stroke={accent} strokeWidth="2" opacity=".8" /></g>}
+      {m.id === 'druzi-aaa' && <g><rect x="46" y="88" width="28" height="62" rx="7" fill="#111827" opacity=".32" stroke={metal} strokeWidth="1.5" /><path d="M51 94 V143 M69 94 V143" stroke="#fff" strokeOpacity=".3" strokeWidth="2" /><text x="60" y="124" textAnchor="middle" fontSize="7" fill="#fff">AA</text></g>}
+      {m.id === 'meshline-pro' && <g><path d="M45 84 H75 V91 H45Z" fill={metal} opacity=".7" /><path d="M48 158 H72" stroke={metal} strokeWidth="3" /><circle cx="60" cy="165" r="4" fill={accent} /></g>}
+      {m.id === 'blink-pod-x' && <g><rect x="45" y="91" width="30" height="16" rx="4" fill={screen} stroke={accent} strokeWidth="1.5" /><path d="M49 99 H71" stroke="#baf4ff" strokeWidth="2" /><path d="M45 159 Q60 169 75 159" fill="none" stroke={accent} strokeWidth="3" filter={glowFilter} /></g>}
+      {m.id === 'zeus-pod-2019' && <g><path d="M45 82 L75 82 L72 89 H48Z" fill={metal} /><circle cx="60" cy="160" r="10" fill="none" stroke={metal} strokeWidth="2" /><path d="M60 152 V168 M52 160 H68" stroke={metal} strokeWidth="1.5" /></g>}
+      {m.id === 'garazh-60w' && <g><path d="M34 76 L86 76" stroke={metal} strokeWidth="3" /><path d="M36 162 H84" stroke="#fff" strokeOpacity=".18" strokeWidth="3" /><rect x="35" y="119" width="7" height="26" rx="3" fill={dark} /></g>}
+      {m.id === 'torpedo-80' && <g><path d="M45 73 Q60 65 75 73 V181 Q60 189 45 181Z" fill="none" stroke={metal} strokeWidth="2.5" /><path d="M48 82 H72 M48 171 H72" stroke={metal} strokeWidth="3" /><circle cx="60" cy="135" r="8" fill="none" stroke={accent} strokeWidth="2" /></g>}
+      {m.id === 'voltmax-220' && <g><path d="M34 84 H86" stroke={metal} strokeWidth="3" /><rect x="35" y="120" width="50" height="9" rx="3" fill="#050b13" opacity=".7" /><path d="M40 124 H80" stroke={accent} strokeWidth="2" /><circle cx="39" cy="148" r="3" fill={metal} /><circle cx="81" cy="148" r="3" fill={metal} /></g>}
+      {m.id === 'kubtanka-150' && <g><path d="M32 79 L88 79 L84 88 H36Z" fill={metal} opacity=".85" /><path d="M34 166 L86 166" stroke={accent} strokeWidth="3" /><rect x="36" y="137" width="48" height="8" rx="3" fill="#fff" opacity=".1" /></g>}
+      {m.id === 'monolith-300' && <g><path d="M30 74 L90 74 L90 180 Q90 194 76 194 H44 Q30 194 30 180Z" fill="none" stroke={metal} strokeWidth="2" /><rect x="38" y="83" width="44" height="5" rx="2" fill={accent} /><path d="M39 162 H81" stroke={metal} strokeWidth="3" /><circle cx="60" cy="143" r="8" fill="none" stroke={metal} strokeWidth="2" /><path d="M60 136 V150 M53 143 H67" stroke={accent} strokeWidth="2" /></g>}
+
       {dirt && <g opacity=".18" fill="#080d18"><circle cx="39" cy="105" r="4" /><circle cx="78" cy="145" r="5" /><circle cx="48" cy="173" r="3" /></g>}
       {crack && <path d="M37 84 l8 17 -5 12 10 15 -4 13" fill="none" stroke="#080d18" strokeWidth="2.2" strokeLinecap="round" opacity=".82" />}
       {swollen && <path d="M35 145 Q60 137 85 145" fill="none" stroke="#ff647c" strokeWidth="3" opacity=".85" />}
