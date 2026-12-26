@@ -78,7 +78,7 @@ export function BenchScreen() {
   };
 
   return (
-    <div className="scroll-y h-full px-3 pb-[110px] pt-2">
+    <div className="scroll-y h-full bg-[#05080f] px-3 pb-[110px] pt-2 text-[#e8eefc]">
       <div className="relative mb-3 overflow-hidden rounded-[24px] border border-white/10 bg-slate-950/80 p-3.5 shadow-[0_14px_34px_-24px_rgba(0,0,0,.95)]">
         <div className="pointer-events-none absolute -right-8 -top-12 h-32 w-32 rounded-full bg-violet-300/10 blur-3xl" />
         <div className="relative flex items-end justify-between gap-2">
