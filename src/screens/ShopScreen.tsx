@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import clsx from 'clsx';
-import { ACHIEVEMENTS, BENCH, MAX_SKILL, SKILLS, skillCost, SUPPLIES } from '../game/data/meta';
+import { ACHIEVEMENTS, BENCH, MAX_SKILL, SKILLS, skillCost, SUPPLIES, LIQUIDS } from '../game/data/meta';
 import { MODELS, RARITY_COLOR, CLASS_SHORT } from '../game/data/devices';
 import { RANKS } from '../game/ranks';
 import { useGame } from '../game/store';
@@ -20,6 +20,8 @@ export function ShopScreen() {
   const rep = useGame((s) => s.rep);
   const day = useGame((s) => s.day);
   const supplies = useGame((s) => s.supplies);
+  const liquids = useGame((s) => s.liquids ?? {});
+  const buyLiquid = useGame((s) => s.buyLiquid);
   const bench = useGame((s) => s.bench);
   const skills = useGame((s) => s.skills);
   const xp = useGame((s) => s.xp);
@@ -102,6 +104,10 @@ export function ShopScreen() {
             <div className="rounded-xl bg-white/[.04] p-2"><div className="text-[9px] text-white/40">Единиц на складе</div><div className="font-mono text-[15px] font-black">{SUPPLIES.reduce((sum, item) => sum + (supplies[item.id] ?? 0), 0)}</div></div>
             <div className="rounded-xl bg-white/[.04] p-2"><div className="text-[9px] text-white/40">Стоимость закупки</div><div className="font-mono text-[15px] font-black text-mint">{SUPPLIES.reduce((sum, item) => sum + (supplies[item.id] ?? 0) * item.price, 0)} Br</div></div>
           </div>
+        </div>
+        <div className="mb-3 rounded-2xl border border-cyan-200/15 bg-cyan-300/[.04] p-3">
+          <div className="mb-2 text-[12px] font-black">🧴 Ассортимент жидкостей</div>
+          <div className="grid gap-2">{LIQUIDS.map((item) => <div key={item.id} className="flex items-center gap-2 rounded-xl border border-white/8 bg-black/25 p-2.5"><span className="h-9 w-9 shrink-0 rounded-xl" style={{ background: item.color }} /><div className="min-w-0 flex-1"><div className="text-[11px] font-black">{item.brand} · {item.name}</div><div className="text-[9px] text-white/50">{item.flavor} · {item.volumeMl} мл · качество {item.quality}%</div><div className="text-[9px] text-mint">Остаток: {liquids[item.id] ?? 0}</div></div><button type="button" onClick={() => buyLiquid(item.id, supplyPack)} className="rounded-xl bg-cyan-200/10 px-3 py-2 text-[10px] font-black text-cyan-100">{item.price * supplyPack} Br<br/>×{supplyPack}</button></div>)}</div>
         </div>
         <div className="grid grid-cols-2 gap-2">
           {SUPPLIES.map((s) => {
