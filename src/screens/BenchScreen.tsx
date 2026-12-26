@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import clsx from 'clsx';
 import { model } from '../game/data/devices';
 import { FAULT_BY_ID, STEP_COST, STEP_ICON, STEP_LABEL, PART_ICON } from '../game/data/faults';
-import { SUPPLY_BY_ID } from '../game/data/meta';
+import { SUPPLY_BY_ID, LIQUIDS, LIQUID_BY_ID } from '../game/data/meta';
 import { conditionOf, fairPrice } from '../game/economy';
 import { stepQuality, stepRisk } from '../game/repair';
 import { useGame } from '../game/store';
@@ -25,6 +25,9 @@ export function BenchScreen() {
   const inventory = useGame((s) => s.inventory);
   const donors = useGame((s) => s.donors);
   const supplies = useGame((s) => s.supplies);
+  const liquids = useGame((s) => s.liquids ?? {});
+  const selectedLiquidId = useGame((s) => s.selectedLiquidId ?? 'classic');
+  const selectLiquid = useGame((s) => s.selectLiquid);
   const ap = useGame((s) => s.ap);
   const doStep = useGame((s) => s.doStep);
   const diagnose = useGame((s) => s.diagnose);
@@ -62,7 +65,8 @@ export function BenchScreen() {
   const pickStep = (step: RepairStepId) => {
     if (!device) return;
     const cfg = STEP_COST[step];
-    if (cfg.supply && (supplies[cfg.supply] ?? 0) < cfg.qty) {
+    if (step === 'fill' && (liquids[selectedLiquidId] ?? 0) < 1) { useUi.getState().toast({ icon: '🧴', title: 'Нет выбранной жидкости', text: 'Выбери флакон с остатком или закупи его в магазине.', tone: 'bad' }); sfx.play('error'); return; }
+    if (step !== 'fill' && cfg.supply && (supplies[cfg.supply] ?? 0) < cfg.qty) {
       useUi.getState().toast({ icon: '📭', title: 'Нет расходников', text: `${SUPPLY_BY_ID[cfg.supply]?.label}: нужно ${cfg.qty}. Загляни в магазин.`, tone: 'bad' });
       sfx.play('error');
       return;
@@ -260,6 +264,8 @@ export function BenchScreen() {
         </div>
       </section>
 
+      <section className="mt-3 rounded-[22px] border border-cyan-200/15 bg-slate-950/80 p-3"><div className="mb-2 text-[13px] font-black">🧴 Жидкость для следующей заправки</div><div className="grid gap-1.5">{LIQUIDS.map((item) => { const count = liquids[item.id] ?? 0; const active = selectedLiquidId === item.id; return <button key={item.id} type="button" disabled={count < 1} onClick={() => selectLiquid(item.id)} className={clsx('flex items-center gap-2 rounded-xl border p-2 text-left disabled:opacity-35', active ? 'border-cyan-200/50 bg-cyan-200/10' : 'border-white/10 bg-black/20')}><span className="h-8 w-8 rounded-lg" style={{ background: item.color }} /><span className="min-w-0 flex-1"><b className="block text-[10px]">{item.brand} · {item.name}</b><span className="text-[9px] text-white/45">{item.volumeMl} мл · качество {item.quality}%</span></span><b className="font-mono text-[12px]">{count}</b>{active && <span>✓</span>}</button>; })}</div><div className="mt-2 text-[9px] text-white/45">Заправка расходует один флакон выбранной позиции.</div></section>
+
       {/* этапы */}
       <div className="mt-3 grid grid-cols-2 gap-2">
         {STEPS.map((step) => {
@@ -283,7 +289,7 @@ export function BenchScreen() {
                 <span className="text-[12.5px] font-extrabold leading-tight">{STEP_LABEL[step]}</span>
               </div>
               <div className="mt-1 flex items-center gap-1 text-[10.5px] opacity-70">
-                <span className="font-mono">{cfg.supply ? `${cfg.qty}× ${SUPPLY_BY_ID[cfg.supply]?.label.split(' ')[0]}` : '—'}</span>
+                <span className="font-mono">{step === 'fill' ? `1× ${LIQUID_BY_ID[selectedLiquidId]?.name ?? 'жидкость'}` : cfg.supply ? `${cfg.qty}× ${SUPPLY_BY_ID[cfg.supply]?.label.split(' ')[0]}` : '—'}</span>
                 <span>·</span>
                 <span>⌛{cfg.ap}</span>
                 {risk > 0.12 && (
