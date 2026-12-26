@@ -53,11 +53,10 @@ export function SalesScreen() {
 
   return (
     <div className="scroll-y h-full px-3 pb-[110px] pt-2">
-      <div className="mb-2 flex items-end justify-between">
-        <div>
-          <h2 className="text-[19px] font-black leading-none">Продажи</h2>
-          <p className="mt-1 text-[12px] opacity-60">Спрос меняется каждый слот. Торгуйся и не пали брак.</p>
-        </div>
+      <div className="relative mb-3 overflow-hidden rounded-[26px] border border-white/10 bg-slate-950/85 p-3.5 shadow-[0_20px_44px_-26px_rgba(0,0,0,.98)]">
+        <div className="pointer-events-none absolute -right-8 -top-10 h-36 w-36 rounded-full bg-emerald-300/10 blur-3xl" />
+        <div className="relative flex items-end justify-between gap-2">
+          <div><div className="mb-1 text-[9px] font-black uppercase tracking-[.22em] text-emerald-200/55">Торговая площадка · сделки</div><h2 className="text-[23px] font-black tracking-tight">Продажи</h2><p className="mt-1 text-[11px] text-white/55">Спрос меняется каждый слот. Лови клиента и держи маржу.</p></div>
         <button
           onClick={() => {
             if (!inventory.filter((d) => !listings.some((l) => l.uid === d.uid)).length) {
@@ -74,7 +73,7 @@ export function SalesScreen() {
       </div>
 
       {/* спрос */}
-      <div className="panel mb-3 p-3">
+      <div className="mb-3 rounded-[22px] border border-white/10 bg-gradient-to-br from-slate-900/95 to-slate-950/85 p-3.5 shadow-[0_14px_32px_-24px_rgba(0,0,0,.95)]">
         <div className="mb-1.5 text-[12px] font-black opacity-80">Спрос на улице</div>
         <div className="grid grid-cols-3 gap-2">
           {demand.map((d) => (
@@ -90,7 +89,7 @@ export function SalesScreen() {
       </div>
 
       {/* живые клиенты */}
-      <h3 className="mb-1.5 text-[14px] font-black">Клиенты сейчас ({buyers.length})</h3>
+      <h3 className="mb-2 flex items-center gap-2 text-[14px] font-black">Клиенты сейчас ({buyers.length})</h3>
       <div className="space-y-2">
         <AnimatePresence initial={false}>
           {buyers.map((b) => {
@@ -103,7 +102,7 @@ export function SalesScreen() {
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: 22, scale: 0.95 }}
                 transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-                className="panel p-3"
+                className="overflow-hidden rounded-[22px] border border-white/10 bg-gradient-to-br from-slate-900/95 to-slate-950/85 p-3.5 shadow-[0_14px_32px_-24px_rgba(0,0,0,.95)]"
               >
                 <div className="flex items-center gap-2">
                   <span className="text-2xl">{b.avatar}</span>
@@ -136,11 +135,11 @@ export function SalesScreen() {
             );
           })}
         </AnimatePresence>
-        {!buyers.length && <div className="panel-flat p-3 text-[12px] opacity-60">Сейчас никто не подошёл. Подними репутацию или выставь объявление.</div>}
+        {!buyers.length && <div className="rounded-[18px] border border-white/10 bg-white/[.035] p-3 text-[12px] text-white/60">Сейчас никто не подошёл. Подними репутацию или выставь объявление.</div>}
       </div>
 
       {/* объявления */}
-      <h3 className="mb-1.5 mt-4 text-[14px] font-black">Мои объявления ({listings.length})</h3>
+      <h3 className="mb-2 mt-4 flex items-center gap-2 text-[14px] font-black">Мои объявления ({listings.length})</h3>
       <div className="space-y-2">
         <AnimatePresence initial={false}>
           {listings.map((l) => {
@@ -149,7 +148,7 @@ export function SalesScreen() {
             const m = model(d.modelId);
             const fair = fairPrice(d, gstate);
             return (
-              <motion.div key={l.id} layout initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.94 }} className="panel p-3">
+              <motion.div key={l.id} layout initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.94 }} className="overflow-hidden rounded-[22px] border border-white/10 bg-gradient-to-br from-slate-900/95 to-slate-950/85 p-3.5 shadow-[0_14px_32px_-24px_rgba(0,0,0,.95)]">
                 <div className="flex items-center gap-2">
                   <div className="h-14 w-10 shrink-0">
                     <DeviceArt device={d} className="h-full w-full" />

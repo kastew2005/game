@@ -39,11 +39,18 @@ export function ShopScreen() {
 
   return (
     <div className="scroll-y h-full px-3 pb-[110px] pt-2">
-      <div className="mb-2">
-        <h2 className="text-[19px] font-black leading-none">Магазин и прокачка</h2>
-        <p className="mt-1 text-[12px] opacity-60">
-          {Math.round(money)} Br в кассе · опыт {xp} · сделок {stats.sold} · лучшим был {Math.round(stats.best)} Br
-        </p>
+      <div className="relative mb-3 overflow-hidden rounded-[26px] border border-white/10 bg-slate-950/85 p-4 shadow-[0_20px_44px_-26px_rgba(0,0,0,.98)]">
+        <div className="pointer-events-none absolute -right-8 -top-10 h-36 w-36 rounded-full bg-amber-300/10 blur-3xl" />
+        <div className="relative">
+          <div className="flex items-center justify-between gap-2"><span className="text-[9px] font-black uppercase tracking-[.22em] text-amber-200/60">Торговый центр · развитие</span><span className="rounded-full border border-white/10 bg-white/[.04] px-2 py-1 text-[9px] font-bold text-white/55">ДЕНЬ {day}</span></div>
+          <h2 className="mt-2 text-[23px] font-black tracking-tight">Магазин и прокачка</h2>
+          <p className="mt-1 text-[11px] text-white/55">Инструменты, навыки и новые возможности для дела.</p>
+          <div className="mt-4 grid grid-cols-3 gap-2">
+            <div className="rounded-2xl border border-white/[.06] bg-black/25 p-2"><div className="text-[9px] uppercase text-white/45">Касса</div><div className="mt-1 font-mono text-[15px] font-black">{Math.round(money)} Br</div></div>
+            <div className="rounded-2xl border border-white/[.06] bg-black/25 p-2"><div className="text-[9px] uppercase text-white/45">Опыт</div><div className="mt-1 font-mono text-[15px] font-black">{xp} XP</div></div>
+            <div className="rounded-2xl border border-white/[.06] bg-black/25 p-2"><div className="text-[9px] uppercase text-white/45">Сделки</div><div className="mt-1 font-mono text-[15px] font-black">{stats.sold}</div></div>
+          </div>
+        </div>
       </div>
 
       {/* ранги */}
@@ -80,7 +87,7 @@ export function ShopScreen() {
             <button
               key={s.id}
               onClick={() => buySupply(s.id, 1)}
-              className="panel-flat flex items-center gap-2 p-2.5 text-left tap-pop"
+              className="relative overflow-hidden rounded-[18px] border border-white/10 bg-gradient-to-br from-slate-900/90 to-slate-950/80 shadow-[0_10px_26px_-20px_rgba(0,0,0,.95)] flex items-center gap-2 p-2.5 text-left tap-pop"
             >
               <span className="text-xl">{s.icon}</span>
               <span className="min-w-0 flex-1">
@@ -131,7 +138,7 @@ export function ShopScreen() {
             const lvl = skills[sk.id];
             const cost = skillCost(lvl);
             return (
-              <div key={sk.id} className="panel-flat flex items-center gap-2.5 p-3">
+              <div key={sk.id} className="relative overflow-hidden rounded-[18px] border border-white/10 bg-gradient-to-br from-slate-900/90 to-slate-950/80 shadow-[0_10px_26px_-20px_rgba(0,0,0,.95)] flex items-center gap-2.5 p-3">
                 <span className="text-xl">{sk.icon}</span>
                 <div className="min-w-0 flex-1">
                   <div className="text-[13px] font-extrabold">{sk.name}</div>
@@ -219,14 +226,14 @@ export function ShopScreen() {
           />
           <button
             onClick={async () => setGyroOn(await enableGyro())}
-            className="panel-flat flex items-center gap-2 p-3 text-left tap-pop"
+            className="relative overflow-hidden rounded-[18px] border border-white/10 bg-gradient-to-br from-slate-900/90 to-slate-950/80 shadow-[0_10px_26px_-20px_rgba(0,0,0,.95)] flex items-center gap-2 p-3 text-left tap-pop"
           >
             <span className="text-lg">🧭</span>
             <span className="flex-1 text-[12.5px] font-bold">Гироскоп для tilt-эффекта</span>
             <span className={clsx('chip', gyroOn ? 'text-mint' : '')}>{gyroOn ? 'включён' : 'разрешить'}</span>
           </button>
 
-          <div className="panel-flat flex flex-wrap items-center gap-2 p-3">
+          <div className="relative overflow-hidden rounded-[18px] border border-white/10 bg-gradient-to-br from-slate-900/90 to-slate-950/80 shadow-[0_10px_26px_-20px_rgba(0,0,0,.95)] flex flex-wrap items-center gap-2 p-3">
             <span className="text-[12.5px] font-bold">📲 Установка</span>
             <span className="chip">{pwa.installed ? 'уже на телефоне' : pwa.installable ? 'готово' : 'через меню браузера'}</span>
             <span className="chip">{pwa.ready ? `SW: кэш ${pwa.cached ?? '…'} файлов` : 'SW: не активен'}</span>
@@ -243,7 +250,7 @@ export function ShopScreen() {
             </div>
           </div>
 
-          <div className="panel-flat flex flex-wrap items-center gap-2 p-3">
+          <div className="relative overflow-hidden rounded-[18px] border border-white/10 bg-gradient-to-br from-slate-900/90 to-slate-950/80 shadow-[0_10px_26px_-20px_rgba(0,0,0,.95)] flex flex-wrap items-center gap-2 p-3">
             <span className="text-[12.5px] font-bold">💾 Сейв</span>
             <span className="chip">авто: localStorage + IndexedDB</span>
             <button
@@ -323,7 +330,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   const [open, setOpen] = useState(true);
   return (
     <div className="mt-3">
-      <button onClick={() => setOpen((v) => !v)} className="mb-1.5 flex w-full items-center gap-2 text-left">
+      <button onClick={() => setOpen((v) => !v)} className="mb-2 flex w-full items-center gap-2 rounded-xl border border-white/[.06] bg-white/[.025] px-3 py-2.5 text-left">
         <span className="text-[14px] font-black">{title}</span>
         <motion.span animate={{ rotate: open ? 90 : 0 }} className="text-[11px] opacity-60">
           ▶
@@ -343,7 +350,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 function Toggle({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
   return (
-    <button onClick={() => onChange(!value)} className="panel-flat flex items-center gap-2 p-3 text-left tap-pop">
+    <button onClick={() => onChange(!value)} className="relative overflow-hidden rounded-[18px] border border-white/10 bg-gradient-to-br from-slate-900/90 to-slate-950/80 shadow-[0_10px_26px_-20px_rgba(0,0,0,.95)] flex items-center gap-2 p-3 text-left tap-pop">
       <span className="flex-1 text-[12.5px] font-bold">{label}</span>
       <span className={clsx('relative h-7 w-12 rounded-full transition-colors', value ? 'bg-mint/80' : 'bg-white/15')}>
         <motion.span layout transition={{ type: 'spring', stiffness: 520, damping: 30 }} className={clsx('absolute top-1 h-5 w-5 rounded-full bg-white shadow', value ? 'left-6' : 'left-1')} />
