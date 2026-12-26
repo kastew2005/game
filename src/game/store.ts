@@ -42,7 +42,7 @@ export function freshState(): GameState {
     rank: 0,
     bench: [],
     supplies: { ...SUPPLY_START, liquid: 0 },
-    liquids: { classic: 2 },
+    liquids: { classic: 60 },
     selectedLiquidId: 'classic',
     inventory: [start],
     donors: [],
@@ -303,18 +303,19 @@ export const useGame = create<GameStore>((zustandSet, zustandGet) => {
     });
   };
 
-  const payStep = (step: keyof typeof STEP_COST): boolean => {
+  const payStep = (step: keyof typeof STEP_COST, devUid?: string): boolean => {
     const s = get();
     const cfg = STEP_COST[step];
     if (step === 'fill') {
       const selected = s.selectedLiquidId ?? 'classic';
-      if ((s.liquids?.[selected] ?? 0) < 1) {
-        ui.toast({ icon: '🧴', title: 'Нет флакона', text: 'Выбери другую жидкость или закупи её в магазине.', tone: 'bad' });
+      const targetMl = devUid ? model(findDevice(devUid)?.modelId ?? '').liquidMl : 1;
+      if ((s.liquids?.[selected] ?? 0) < targetMl) {
+        ui.toast({ icon: '🧴', title: 'Недостаточно жидкости', text: `Для этого резервуара нужно ${targetMl} мл. Пополни запас или выбери другой флакон.`, tone: 'bad' });
         sfx.play('error');
         return false;
       }
       if (s.ap < stepApCost(step)) { ui.toast({ icon: '⌛', title: 'Времени нет', text: 'Слот дня закончился.', tone: 'bad' }); return false; }
-      set((st) => ({ liquids: { ...(st.liquids ?? {}), [selected]: Math.max(0, (st.liquids?.[selected] ?? 0) - 1) } }));
+      set((st) => ({ liquids: { ...(st.liquids ?? {}), [selected]: Math.max(0, (st.liquids?.[selected] ?? 0) - targetMl) } }));
       return true;
     }
     if (cfg.supply) {
@@ -341,7 +342,7 @@ export const useGame = create<GameStore>((zustandSet, zustandGet) => {
     boot: async () => {
       const saved = await loadState();
       if (saved) {
-        set({ ...saved, liquids: saved.liquids ?? { classic: Math.max(0, saved.supplies?.liquid ?? 0) }, selectedLiquidId: saved.selectedLiquidId ?? 'classic', supplies: { ...saved.supplies, liquid: 0 }, ready: true });
+        set({ ...saved, liquids: saved.liquids ?? { classic: Math.max(0, saved.supplies?.liquid ?? 0) * 30 }, selectedLiquidId: saved.selectedLiquidId ?? 'classic', supplies: { ...saved.supplies, liquid: 0 }, ready: true });
         rng = makeRng((saved.createdAt & 0xffff) + saved.day * 977);
         ui.toast({ icon: '💾', title: 'Сейв загружен', text: `День ${saved.day}, ${Math.round(saved.money)} Br в кармане.`, tone: 'good' });
       } else {
@@ -373,7 +374,7 @@ export const useGame = create<GameStore>((zustandSet, zustandGet) => {
 
     hydrate: (s) => {
       rng = makeRng((s.createdAt & 0xffff) + s.day * 977);
-      const migrated = { ...s, liquids: s.liquids ?? { classic: Math.max(0, s.supplies?.liquid ?? 0) }, selectedLiquidId: s.selectedLiquidId ?? 'classic', supplies: { ...s.supplies, liquid: 0 } };
+      const migrated = { ...s, liquids: s.liquids ?? { classic: Math.max(0, s.supplies?.liquid ?? 0) * 30 }, selectedLiquidId: s.selectedLiquidId ?? 'classic', supplies: { ...s.supplies, liquid: 0 } };
       set({ ...migrated, ready: true });
       persist(migrated);
       ui.toast({ icon: '📥', title: 'Сейв импортирован', text: `День ${s.day}`, tone: 'good' });
@@ -515,7 +516,7 @@ export const useGame = create<GameStore>((zustandSet, zustandGet) => {
       const s = get();
       const d = findDevice(devUid);
       if (!d) return;
-      if (!payStep(step)) return;
+      if (!payStep(step, devUid)) return;
       const copy: Device = { ...d, stats: { ...d.stats }, faults: [...d.faults], known: [...d.known] };
       const res = applyStep(s, copy, step, quality, rng);
       replaceDevice(copy);
@@ -821,7 +822,7 @@ export const useGame = create<GameStore>((zustandSet, zustandGet) => {
       const cost = item.price * qty;
       if (cost > st.money) { ui.toast({ icon: '💸', title: 'Не хватает', text: 'Недостаточно денег для закупки.', tone: 'bad' }); sfx.play('error'); return; }
       bump(-cost);
-      set((current) => ({ liquids: { ...(current.liquids ?? {}), [id]: (current.liquids?.[id] ?? 0) + qty } }));
+      set((current) => ({ liquids: { ...(current.liquids ?? {}), [id]: (current.liquids?.[id] ?? 0) + item.volumeMl * qty } }));
       sfx.play('purchase'); haptic('success');
       ui.toast({ icon: '🧴', title: 'Поставка принята', text: item.brand + ' · ' + item.name + ' ×' + qty, tone: 'good' });
     },
