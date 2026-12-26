@@ -119,7 +119,11 @@ export function BusinessScreen() {
   }, [save]);
 
   useEffect(() => {
-    if (save.createdAt !== createdAt) setSave(freshSave(createdAt, day));
+    if (save.createdAt !== createdAt) {
+      setSave(freshSave(createdAt, day));
+      setBrandName('');
+      setBrandClass('pod');
+    }
   }, [createdAt, day, save.createdAt]);
 
   useEffect(() => {
