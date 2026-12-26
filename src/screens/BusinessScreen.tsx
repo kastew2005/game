@@ -137,7 +137,7 @@ export function BusinessScreen() {
   const auctionClock = useRef(-1);
   const fulfilledBrandOrders = useRef(new Set<string>());
   const clock = (day - 1) * 4 + slot;
-  const roomIncome = WORKSHOP_ROOMS.reduce((total, room) => total + (save.rooms ?? []).includes(room.id) ? total + room.income : total, 0);
+  const roomIncome = WORKSHOP_ROOMS.reduce((total, room) => total + ((save.rooms ?? []).includes(room.id) ? room.income : 0), 0);
   const dailyBusinessIncome = (UPGRADES[save.level - 1]?.income ?? 0) + roomIncome;
   const pending = Math.max(0, day - save.lastIncomeDay) * dailyBusinessIncome;
   const next = UPGRADES[save.level];
