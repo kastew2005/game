@@ -15,8 +15,10 @@ type BusinessSave = {
   lastTalkDay: Record<string, number>;
   relationshipRewards?: string[];
   collectionRewards?: string[];
-  brand?: { name: string; productClass: 'disposable' | 'pod' | 'mod'; stage: number; lastIncomeDay: number; modelName?: string; shellColor?: string; finish?: 'matte' | 'gloss'; quality?: 'standard' | 'premium'; stock?: number; sold?: number; marketingUntilDay?: number };
+  brand?: { name: string; productClass: 'disposable' | 'pod' | 'mod'; stage: number; lastIncomeDay: number; modelName?: string; shellColor?: string; finish?: 'matte' | 'gloss'; quality?: 'standard' | 'premium'; stock?: number; sold?: number; marketingUntilDay?: number; orders?: BrandOrder[]; lastOrderDay?: number };
 };
+
+type BrandOrder = { id: string; day: number; customer: string; quantity: number; unitPrice: number; status: 'new' | 'delivered' };
 
 type AuctionRecord = {
   id: string;
@@ -111,6 +113,7 @@ export function BusinessScreen() {
   const [brandQuality, setBrandQuality] = useState<'standard' | 'premium'>('standard');
   const [auctions, setAuctions] = useState<AuctionRecord[]>(() => readAuctions(createdAt));
   const auctionClock = useRef(-1);
+  const fulfilledBrandOrders = useRef(new Set<string>());
   const clock = (day - 1) * 4 + slot;
   const pending = Math.max(0, day - save.lastIncomeDay) * (UPGRADES[save.level - 1]?.income ?? 0);
   const next = UPGRADES[save.level];
@@ -119,8 +122,6 @@ export function BusinessScreen() {
   const brandStage = brand ? BRAND_STAGES[brand.stage] : undefined;
   const brandDailyDemand = brand ? Math.max(1, Math.round(1 + rep / 22 + (brand.marketingUntilDay && brand.marketingUntilDay >= day ? 2 : 0) + (brand.quality === 'premium' ? 1 : 0))) : 0;
   const brandRetailPrice = brand ? Math.round((brand.productClass === 'mod' ? 42 : brand.productClass === 'pod' ? 30 : 18) * (brand.quality === 'premium' ? 1.45 : 1) * (brand.finish === 'gloss' ? 1.05 : 1)) : 0;
-  const brandSalesUnits = brand && brand.stage >= 4 ? Math.min(brand.stock ?? 0, Math.max(0, day - brand.lastIncomeDay) * brandDailyDemand) : 0;
-  const brandPending = brand ? brandSalesUnits * brandRetailPrice : 0;
 
   useEffect(() => {
     localStorage.setItem(SAVE_KEY, JSON.stringify(save));
@@ -153,6 +154,28 @@ export function BusinessScreen() {
   useEffect(() => {
     if (save.createdAt !== createdAt) setAuctions([]);
   }, [createdAt, save.createdAt]);
+
+  useEffect(() => {
+    if (!brand || brand.stage < 4 || day <= (brand.lastOrderDay ?? day)) return;
+    setSave((current) => {
+      if (!current.brand || current.brand.stage < 4) return current;
+      const currentBrand = current.brand;
+      const orders = [...(currentBrand.orders ?? [])];
+      const names = ['Артём', 'Вика', 'Максим', 'Саша', 'Илья', 'Даша', 'Егор', 'Лера'];
+      const firstDay = Math.max((currentBrand.lastOrderDay ?? day - 1) + 1, day - 6);
+      for (let orderDay = firstDay; orderDay <= day; orderDay++) {
+        const dailyCount = Math.min(5, brandDailyDemand);
+        for (let index = 0; index < dailyCount; index++) {
+          const id = 'brand-' + orderDay + '-' + index;
+          if (orders.some((order) => order.id === id)) continue;
+          const quantity = 1 + ((orderDay + index) % 3);
+          const unitPrice = Math.max(1, Math.round(brandRetailPrice * (index === 2 ? 0.94 : 1)));
+          orders.push({ id, day: orderDay, customer: names[(orderDay * 3 + index) % names.length], quantity, unitPrice, status: 'new' });
+        }
+      }
+      return { ...current, brand: { ...currentBrand, orders: orders.slice(-30), lastOrderDay: day } };
+    });
+  }, [day, brand?.stage, brand?.lastOrderDay, rep, brandRetailPrice]);
 
   useEffect(() => {
     if (auctionClock.current === clock) return;
@@ -218,11 +241,14 @@ export function BusinessScreen() {
     useUi.getState().toast({ icon: nextStage === 4 ? '🚀' : '🧪', title: nextStage === 4 ? 'Бренд запущен!' : 'Этап разработки завершён', text: nextStage === 4 ? `«${brand.name}» вышел на рынок района.` : brandStage.title + ' — готово.', tone: 'good' });
   };
 
-  const collectBrandIncome = () => {
-    if (!brand || brandPending <= 0) return;
-    useGame.setState((s) => ({ money: s.money + brandPending, stats: { ...s.stats, earned: s.stats.earned + brandPending } }));
-    setSave((s) => ({ ...s, brand: s.brand ? { ...s.brand, stock: Math.max(0, (s.brand.stock ?? 0) - brandSalesUnits), sold: (s.brand.sold ?? 0) + brandSalesUnits, lastIncomeDay: day } : undefined }));
-    useUi.getState().toast({ icon: '🏷️', title: 'Продажи бренда', text: brandSalesUnits + ' шт. продано · +' + brandPending + ' Br выручки.', tone: 'good' });
+  const fulfillBrandOrder = (orderId: string) => {
+    const order = brand?.orders?.find((item) => item.id === orderId && item.status === 'new');
+    if (!brand || !order || fulfilledBrandOrders.current.has(orderId) || (brand.stock ?? 0) < order.quantity) return;
+    fulfilledBrandOrders.current.add(orderId);
+    const revenue = order.quantity * order.unitPrice;
+    setSave((s) => ({ ...s, brand: s.brand ? { ...s.brand, stock: Math.max(0, (s.brand.stock ?? 0) - order.quantity), sold: (s.brand.sold ?? 0) + order.quantity, orders: (s.brand.orders ?? []).map((item) => item.id === orderId ? { ...item, status: 'delivered' } : item) } : undefined }));
+    useGame.setState((s) => ({ money: s.money + revenue, stats: { ...s.stats, earned: s.stats.earned + revenue } }));
+    useUi.getState().toast({ icon: '📦', title: 'Заказ доставлен', text: order.customer + ' · ' + order.quantity + ' шт. · +' + revenue + ' Br.', tone: 'good' });
   };
 
   const produceBrandBatch = () => {
@@ -354,7 +380,7 @@ export function BusinessScreen() {
               </div>}
               {brand.stage >= 3 && <div className="mt-3 rounded-xl border border-white/10 bg-black/20 p-3"><div className="flex justify-between text-[11px] font-black"><span>📦 Производство</span><span>Склад: {brand.stock ?? 0} шт.</span></div><p className="mt-1 text-[9px] text-white/50">Партия из 10 устройств. Стандарт — 80 Br, премиум — 130 Br.</p><button onClick={produceBrandBatch} disabled={money < (brand.quality === 'premium' ? 130 : 80)} className="mt-2 w-full rounded-xl bg-sky-300 py-2.5 text-[10px] font-black text-slate-950 disabled:opacity-30">Произвести 10 шт.</button></div>}
               {brand.stage >= 4 && <div className="mt-3 rounded-xl border border-emerald-300/15 bg-emerald-300/5 p-3"><div className="flex justify-between text-[10px]"><span>Продано всего</span><b>{brand.sold ?? 0} шт.</b></div><div className="mt-1 flex justify-between text-[10px]"><span>Спрос за день</span><b>{brandDailyDemand} шт.</b></div><button onClick={promoteBrand} disabled={money < 60 || (brand.marketingUntilDay ?? 0) >= day} className="mt-2 w-full rounded-xl bg-violet-300/10 py-2.5 text-[10px] font-black text-violet-100 disabled:opacity-30">{(brand.marketingUntilDay ?? 0) >= day ? 'Реклама активна до дня ' + brand.marketingUntilDay : 'Реклама · 60 Br / 3 дня'}</button></div>}
-              {brand.stage < 4 && brandStage ? <div className="mt-3 rounded-xl border border-white/8 bg-black/20 p-3"><div className="text-[12px] font-extrabold">Следующий этап: {brandStage.title}</div><p className="mt-1 text-[10px] leading-relaxed text-white/55">{brandStage.desc}</p><div className="mt-3 grid grid-cols-3 gap-2 text-center"><div className="rounded-lg bg-white/[.04] p-2"><div className="text-[8px] uppercase text-white/40">Стоимость</div><div className="mt-1 text-[12px] font-black text-amber-200">{brandStage.cost} Br</div></div><div className="rounded-lg bg-white/[.04] p-2"><div className="text-[8px] uppercase text-white/40">Репутация</div><div className="mt-1 text-[12px] font-black">{brandStage.rep}★</div></div><div className="rounded-lg bg-white/[.04] p-2"><div className="text-[8px] uppercase text-white/40">Мастерская</div><div className="mt-1 text-[12px] font-black">{brandStage.level}/3</div></div></div><button disabled={money < brandStage.cost || rep < brandStage.rep || save.level < brandStage.level} onClick={developBrand} className="mt-3 w-full rounded-xl bg-gradient-to-r from-violet-300 to-sky-300 py-3 text-[11px] font-black text-slate-950 disabled:opacity-30">Развивать бренд · {brandStage.cost} Br</button></div> : <div className="mt-3 rounded-xl border border-emerald-300/20 bg-emerald-300/5 p-3"><div className="text-[13px] font-black text-emerald-100">🎉 Бренд официально запущен</div><p className="mt-1 text-[10px] text-white/55">Линейка {BRAND_CLASS_LABEL[brand.productClass].toLowerCase()} теперь продаётся в районе. Чем выше репутация, тем больше ежедневный спрос.</p><div className="mt-3 grid grid-cols-2 gap-2"><div className="rounded-lg bg-black/15 p-2"><div className="text-[9px] text-white/45">На складе</div><div className="text-[14px] font-black">{brand.stock ?? 0} шт.</div></div><div className="rounded-lg bg-black/15 p-2"><div className="text-[9px] text-white/45">Продажи к сбору</div><div className="text-[14px] font-black text-emerald-200">+{brandPending} Br</div></div></div>{brandPending > 0 && <button onClick={collectBrandIncome} className="mt-2 w-full rounded-xl bg-emerald-300 py-2.5 text-[11px] font-black text-slate-950">Забрать выручку · {brandSalesUnits} шт.</button>}</div>}
+              {brand.stage < 4 && brandStage ? <div className="mt-3 rounded-xl border border-white/8 bg-black/20 p-3"><div className="text-[12px] font-extrabold">Следующий этап: {brandStage.title}</div><p className="mt-1 text-[10px] leading-relaxed text-white/55">{brandStage.desc}</p><div className="mt-3 grid grid-cols-3 gap-2 text-center"><div className="rounded-lg bg-white/[.04] p-2"><div className="text-[8px] uppercase text-white/40">Стоимость</div><div className="mt-1 text-[12px] font-black text-amber-200">{brandStage.cost} Br</div></div><div className="rounded-lg bg-white/[.04] p-2"><div className="text-[8px] uppercase text-white/40">Репутация</div><div className="mt-1 text-[12px] font-black">{brandStage.rep}★</div></div><div className="rounded-lg bg-white/[.04] p-2"><div className="text-[8px] uppercase text-white/40">Мастерская</div><div className="mt-1 text-[12px] font-black">{brandStage.level}/3</div></div></div><button disabled={money < brandStage.cost || rep < brandStage.rep || save.level < brandStage.level} onClick={developBrand} className="mt-3 w-full rounded-xl bg-gradient-to-r from-violet-300 to-sky-300 py-3 text-[11px] font-black text-slate-950 disabled:opacity-30">Развивать бренд · {brandStage.cost} Br</button></div> : <div className="mt-3 rounded-xl border border-emerald-300/20 bg-emerald-300/5 p-3"><div className="text-[13px] font-black text-emerald-100">🎉 Бренд официально запущен</div><p className="mt-1 text-[10px] text-white/55">Линейка {BRAND_CLASS_LABEL[brand.productClass].toLowerCase()} теперь продаётся в районе. Чем выше репутация, тем больше ежедневный спрос.</p><div className="mt-3 grid grid-cols-2 gap-2"><div className="rounded-lg bg-black/15 p-2"><div className="text-[9px] text-white/45">На складе</div><div className="text-[14px] font-black">{brand.stock ?? 0} шт.</div></div><div className="rounded-lg bg-black/15 p-2"><div className="text-[9px] text-white/45">Продажи к сбору</div><div className="text-[14px] font-black text-emerald-200">+{brandPending} Br</div></div></div><div className="mt-3 border-t border-white/10 pt-3"><div className="flex items-center justify-between"><div className="text-[11px] font-black">🏪 Фирменный магазин</div><span className="text-[9px] text-emerald-200">Заказы района</span></div><p className="mt-1 text-[9px] text-white/50">Покупатели оформляют заказы каждый игровой день. Собери нужное количество со склада и доставь заказ, чтобы получить оплату.</p><div className="mt-2 grid grid-cols-2 gap-2"><div className="rounded-lg bg-black/20 p-2"><div className="text-[8px] text-white/45">Выполнено заказов</div><div className="text-[14px] font-black">{(brand.orders ?? []).filter((order) => order.status === 'delivered').length}</div></div><div className="rounded-lg bg-black/20 p-2"><div className="text-[8px] text-white/45">Открытые заказы</div><div className="text-[14px] font-black">{(brand.orders ?? []).filter((order) => order.status === 'new').length}</div></div></div><div className="mt-2 grid gap-2">{(brand.orders ?? []).slice().reverse().slice(0, 8).map((order) => <div key={order.id} className="rounded-xl border border-white/8 bg-black/20 p-2.5"><div className="flex items-center justify-between gap-2"><div className="text-[10px] font-extrabold">{order.customer}</div><span className={order.status === 'delivered' ? 'text-[9px] text-emerald-200' : 'text-[9px] text-amber-200'}>{order.status === 'delivered' ? '✓ Доставлен' : 'Новый заказ'}</span></div><div className="mt-1 flex items-center justify-between text-[9px] text-white/55"><span>День {order.day} · {order.quantity} шт. × {order.unitPrice} Br</span><b className="text-white">{order.quantity * order.unitPrice} Br</b></div>{order.status === 'new' && <button disabled={(brand.stock ?? 0) < order.quantity} onClick={() => fulfillBrandOrder(order.id)} className="mt-2 w-full rounded-lg bg-emerald-300 py-2 text-[9px] font-black text-slate-950 disabled:opacity-30">{(brand.stock ?? 0) < order.quantity ? 'Не хватает товара на складе' : 'Собрать и доставить заказ'}</button>}</div>)}{!(brand.orders ?? []).length && <div className="rounded-lg bg-black/20 p-3 text-center text-[9px] text-white/45">Первые заказы появятся после следующего игрового дня.</div>}</div></div></div>}
             </>}
           </div>
         </div>
