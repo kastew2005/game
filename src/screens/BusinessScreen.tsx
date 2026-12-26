@@ -122,6 +122,7 @@ export function BusinessScreen() {
   const brandStage = brand ? BRAND_STAGES[brand.stage] : undefined;
   const brandDailyDemand = brand ? Math.max(1, Math.round(1 + rep / 22 + (brand.marketingUntilDay && brand.marketingUntilDay >= day ? 2 : 0) + (brand.quality === 'premium' ? 1 : 0))) : 0;
   const brandRetailPrice = brand ? Math.round((brand.productClass === 'mod' ? 42 : brand.productClass === 'pod' ? 30 : 18) * (brand.quality === 'premium' ? 1.45 : 1) * (brand.finish === 'gloss' ? 1.05 : 1)) : 0;
+  const brandPending = brand ? (brand.orders ?? []).filter((order) => order.status === 'new').reduce((total, order) => total + order.quantity * order.unitPrice, 0) : 0;
 
   useEffect(() => {
     localStorage.setItem(SAVE_KEY, JSON.stringify(save));
