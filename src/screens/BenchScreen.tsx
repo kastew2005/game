@@ -360,7 +360,7 @@ export function BenchScreen() {
               <MiniGame
                 step={game}
                 skill={skill[game === 'battery' || game === 'board' ? 'solder' : game === 'test' ? 'diag' : 'hands']}
-                liquidInfo={game === 'fill' ? { brand: LIQUID_BY_ID[selectedLiquidId]?.brand ?? '', name: LIQUID_BY_ID[selectedLiquidId]?.name ?? '', color: LIQUID_BY_ID[selectedLiquidId]?.color ?? '#4cc2ff', flavor: LIQUID_BY_ID[selectedLiquidId]?.flavor ?? '', bottleMl: LIQUID_BY_ID[selectedLiquidId]?.volumeMl ?? 30, capacityMl: m?.liquidMl ?? 2 } : undefined}
+                liquidInfo={game === 'fill' ? { brand: LIQUID_BY_ID[selectedLiquidId]?.brand ?? '', name: LIQUID_BY_ID[selectedLiquidId]?.name ?? '', color: LIQUID_BY_ID[selectedLiquidId]?.color ?? '#4cc2ff', flavor: LIQUID_BY_ID[selectedLiquidId]?.flavor ?? '', bottleMl: LIQUID_BY_ID[selectedLiquidId]?.volumeMl ?? 30, capacityMl: m?.liquidMl ?? 2, quality: LIQUID_BY_ID[selectedLiquidId]?.quality ?? 70 } : undefined}
                 onCancel={() => setGame(null)}
                 onDone={(quality) => {
                   const step = game;
