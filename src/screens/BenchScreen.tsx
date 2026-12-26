@@ -72,6 +72,7 @@ export function BenchScreen() {
       return;
     }
     haptic('medium');
+    sfx.play('repair');
     setFocus(step === 'battery' ? 'battery' : step === 'board' ? 'board' : step === 'coil' ? 'coil' : step === 'case' || step === 'wipe' ? 'case' : step === 'fill' ? 'liquid' : null);
     setGame(step);
   };

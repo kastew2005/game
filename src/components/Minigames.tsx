@@ -405,26 +405,41 @@ function FillGame({ onDone, onCancel }: GameProps) {
 
 function CaseGame({ onDone, onCancel }: GameProps) {
   const [off, setOff] = useState(() => ({ x: (Math.random() > 0.5 ? 1 : -1) * (26 + Math.random() * 40), y: 40 + Math.random() * 30 }));
+  const [finished, setFinished] = useState(false);
   const drag = useRef<{ x: number; y: number } | null>(null);
+  const done = useRef(false);
   const dist = Math.hypot(off.x, off.y);
   const quality = Math.round(Math.max(0, 100 - dist * 1.35));
 
+  const finish = () => {
+    if (done.current) return;
+    done.current = true;
+    setFinished(true);
+    drag.current = null;
+    sfx.play(quality > 65 ? 'snap' : 'error');
+    haptic(quality > 65 ? 'success' : 'heavy');
+    onDone(quality);
+  };
+
   return (
-    <Frame step="case" hint="Верни верхнюю крышку в паз: чем точнее, тем лучше" onCancel={onCancel} progress={Math.min(100, 100 - dist)}>
+    <Frame step="case" hint="Верни верхнюю крышку в паз: чем точнее, тем лучше" onCancel={onCancel} progress={Math.max(0, Math.min(100, 100 - dist))}>
       <div
         className="relative h-56 overflow-hidden rounded-2xl border border-white/10"
         style={{ touchAction: 'none', background: 'radial-gradient(60% 50% at 50% 60%, #16233d, #080d18)' }}
         onPointerMove={(e) => {
-          if (!drag.current) return;
-          setOff((o) => ({ x: o.x + e.clientX - drag.current!.x, y: o.y + e.clientY - drag.current!.y }));
+          if (!drag.current || done.current) return;
+          const dx = e.clientX - drag.current.x;
+          const dy = e.clientY - drag.current.y;
+          setOff((o) => ({ x: Math.max(-92, Math.min(92, o.x + dx)), y: Math.max(-104, Math.min(104, o.y + dy)) }));
           drag.current = { x: e.clientX, y: e.clientY };
         }}
         onPointerUp={() => (drag.current = null)}
         onPointerCancel={() => (drag.current = null)}
         onPointerDown={(e) => {
+          if (done.current) return;
           e.currentTarget.setPointerCapture(e.pointerId);
           drag.current = { x: e.clientX, y: e.clientY };
-          sfx.play('tick');
+          sfx.play('snap');
         }}
       >
         <div className="absolute left-1/2 top-[62%] h-24 w-20 -translate-x-1/2 -translate-y-1/2 rounded-2xl border-2 border-dashed border-ice/40" />
@@ -435,14 +450,11 @@ function CaseGame({ onDone, onCancel }: GameProps) {
         />
         <div className="absolute bottom-2 right-2">
           <button
-            onClick={() => {
-              sfx.play(quality > 65 ? 'success' : 'error');
-              haptic(quality > 65 ? 'success' : 'heavy');
-              onDone(quality);
-            }}
-            className="rounded-2xl bg-mint/90 px-4 py-2 text-sm font-black text-ink glow-mint tap-pop"
+            disabled={finished}
+            onClick={finish}
+            className="rounded-2xl bg-mint/90 px-4 py-2 text-sm font-black text-ink glow-mint tap-pop disabled:opacity-50"
           >
-            Щёлкнуть ({quality}%)
+            {finished ? 'Готово' : `Щёлкнуть (${quality}%)`}
           </button>
         </div>
       </div>
