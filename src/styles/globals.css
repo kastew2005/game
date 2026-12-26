@@ -652,3 +652,21 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .screen-hero { animation: none !important; }
 }
+
+.time-advance-btn {
+  color: #ffe0ad;
+  border: 1px solid rgba(255,190,92,.24);
+  background: linear-gradient(135deg, rgba(255,190,92,.13), rgba(255,190,92,.045));
+  box-shadow: inset 0 1px rgba(255,255,255,.06), 0 6px 18px rgba(0,0,0,.2);
+  transition: transform .16s ease, border-color .16s ease, background .16s ease;
+}
+.time-advance-btn:active { transform: translateY(1px) scale(.97); }
+.menu-primary {
+  background: linear-gradient(135deg, #ffd08b, #d69a55);
+  box-shadow: 0 8px 22px rgba(214,154,85,.18), inset 0 1px rgba(255,255,255,.35);
+}
+.menu-secondary {
+  border: 1px solid rgba(255,255,255,.12);
+  background: rgba(255,255,255,.045);
+  color: rgba(255,255,255,.82);
+}
