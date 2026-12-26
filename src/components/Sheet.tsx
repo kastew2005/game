@@ -30,8 +30,8 @@ export function Sheet({
       {open && (
         <motion.div className="fixed inset-0 z-[68] flex items-end justify-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
           <motion.div
-            className="absolute inset-0 bg-black/65 backdrop-blur-[3px]"
-            onClick={onClose}
+            className="absolute inset-0 bg-black/70 backdrop-blur-md"
+            onClick={() => { sfx.play('close'); onClose(); }}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -48,12 +48,12 @@ export function Sheet({
             dragElastic={{ top: 0, bottom: 0.5 }}
             onDragEnd={(_, info) => {
               if (info.offset.y > 90 || info.velocity.y > 700) {
-                sfx.play('back');
+                sfx.play('close');
                 onClose();
               }
             }}
             className={clsx(
-              'pb-safe relative w-full max-w-[520px] rounded-t-[26px] border-t bg-night-800/95 p-4 pt-2 shadow-[0_-24px_60px_-20px_rgba(0,0,0,.95)] backdrop-blur-xl',
+              'pb-safe relative w-full max-w-[520px] rounded-t-[30px] border-t bg-slate-950/96 p-4 pt-2 shadow-[0_-28px_70px_-20px_rgba(0,0,0,.98)] backdrop-blur-2xl',
               tone === 'bad' ? 'border-blood/40' : tone === 'gold' ? 'border-amber/40' : 'border-white/10',
             )}
           >
@@ -61,7 +61,7 @@ export function Sheet({
               className="mx-auto mb-3 h-1.5 w-12 cursor-grab rounded-full bg-white/20 active:cursor-grabbing"
               onPointerDown={(e) => controls.start(e)}
             />
-            {title && <div className="mb-2 text-[15px] font-extrabold">{title}</div>}
+            {title && <div className="mb-3 flex items-center gap-2 border-b border-white/[.08] pb-3"><span className="h-5 w-1 rounded-full bg-gradient-to-b from-sky-200 to-emerald-300" /><div className="text-[15px] font-black tracking-tight">{title}</div><span className="ml-auto text-[9px] font-bold uppercase tracking-[.18em] text-white/25">ПЕРЕКУП</span></div>}
             <div className="scroll-y max-h-[72vh]" style={{ paddingBottom: 'calc(8px + env(safe-area-inset-bottom))' }}>
               {children}
             </div>
@@ -80,7 +80,7 @@ export function Modal({ open, onClose, children, icon }: { open: boolean; onClos
     <AnimatePresence>
       {open && (
         <motion.div className="fixed inset-0 z-[69] grid place-items-center p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
+          <div className="absolute inset-0 bg-black/75 backdrop-blur-md" onClick={() => { sfx.play('close'); onClose(); }} />
           <motion.div
             initial={{ scale: 0.82, y: 24, opacity: 0 }}
             animate={{ scale: 1, y: 0, opacity: 1 }}

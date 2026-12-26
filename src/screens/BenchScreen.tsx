@@ -79,9 +79,12 @@ export function BenchScreen() {
 
   return (
     <div className="scroll-y h-full px-3 pb-[110px] pt-2">
-      <div className="mb-2 flex items-end justify-between">
-        <h2 className="text-[19px] font-black leading-none">Стол ремонта</h2>
-        <span className="chip">⌛ {ap} действий</span>
+      <div className="relative mb-3 overflow-hidden rounded-[24px] border border-white/10 bg-slate-950/80 p-3.5 shadow-[0_14px_34px_-24px_rgba(0,0,0,.95)]">
+        <div className="pointer-events-none absolute -right-8 -top-12 h-32 w-32 rounded-full bg-violet-300/10 blur-3xl" />
+        <div className="relative flex items-end justify-between gap-2">
+          <div><div className="mb-1 text-[9px] font-black uppercase tracking-[.24em] text-violet-200/55">Техническая зона · диагностика и ремонт</div><h2 className="text-[22px] font-black leading-none tracking-tight">Мастерская</h2><p className="mt-1 text-[11px] text-white/50">Выбери аппарат и верни ему товарный вид.</p></div>
+          <span className="rounded-xl border border-sky-200/20 bg-sky-200/[.07] px-2.5 py-2 text-[10px] font-black text-sky-100">⌛ {ap} AP</span>
+        </div>
       </div>
 
       {/* выбор устройства */}
@@ -109,10 +112,10 @@ export function BenchScreen() {
       </div>
 
       {device && m && (
-        <div className="panel relative overflow-hidden p-3">
+        <div className="relative overflow-hidden rounded-[26px] border border-white/10 bg-slate-950/80 p-3.5 shadow-[0_20px_44px_-26px_rgba(0,0,0,.98)] backdrop-blur-xl">
           {/* лампа стола */}
           <div className="pointer-events-none absolute -top-16 left-1/2 h-40 w-64 -translate-x-1/2 rounded-full bg-ice/12 blur-2xl" />
-          <div className="relative flex gap-3">
+          <div className="relative flex gap-3 rounded-[20px] border border-white/[.06] bg-gradient-to-br from-white/[.045] to-transparent p-2">
             <div className="relative h-[210px] w-[120px] shrink-0" style={{ perspective: 700 }}>
               <DeviceArt device={device} explode={explode} highlight={focus} className="h-full w-full" steam={game === 'test'} />
             </div>
@@ -174,7 +177,7 @@ export function BenchScreen() {
               whileTap={{ scale: 0.95 }}
               onClick={() => pickStep(step)}
               className={clsx(
-                'panel-flat relative overflow-hidden p-2.5 text-left tap-pop',
+                'relative overflow-hidden rounded-[20px] border border-white/10 bg-gradient-to-br from-slate-900/95 to-slate-950/80 p-3 text-left shadow-[0_10px_24px_-20px_rgba(0,0,0,.95)] tap-pop',
                 !have && 'opacity-45',
               )}
             >
@@ -193,7 +196,7 @@ export function BenchScreen() {
                   </>
                 )}
               </div>
-              <div className="mt-1 flex items-center gap-1">
+              <div className="mt-2 flex items-center gap-1">
                 {curable > 0 && <span className="chip text-amber">лечит {curable}</span>}
                 <span className="chip text-mint">≈{predicted}%</span>
               </div>
