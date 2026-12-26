@@ -43,6 +43,7 @@ export function freshState(): GameState {
     bench: [],
     supplies: { ...SUPPLY_START, liquid: 0 },
     liquids: { classic: 60 },
+    liquidStockVersion: 2,
     selectedLiquidId: 'classic',
     inventory: [start],
     donors: [],
@@ -342,7 +343,8 @@ export const useGame = create<GameStore>((zustandSet, zustandGet) => {
     boot: async () => {
       const saved = await loadState();
       if (saved) {
-        set({ ...saved, liquids: saved.liquids ?? { classic: Math.max(0, saved.supplies?.liquid ?? 0) * 30 }, selectedLiquidId: saved.selectedLiquidId ?? 'classic', supplies: { ...saved.supplies, liquid: 0 }, ready: true });
+        const migratedLiquids = saved.liquidStockVersion === 2 ? (saved.liquids ?? {}) : Object.fromEntries(Object.entries(saved.liquids ?? { classic: Math.max(0, saved.supplies?.liquid ?? 0) }).map(([id, count]) => [id, Math.max(0, count) * (LIQUID_BY_ID[id]?.volumeMl ?? 30)]));
+        set({ ...saved, liquids: migratedLiquids, liquidStockVersion: 2, selectedLiquidId: saved.selectedLiquidId ?? 'classic', supplies: { ...saved.supplies, liquid: 0 }, ready: true });
         rng = makeRng((saved.createdAt & 0xffff) + saved.day * 977);
         ui.toast({ icon: '💾', title: 'Сейв загружен', text: `День ${saved.day}, ${Math.round(saved.money)} Br в кармане.`, tone: 'good' });
       } else {
@@ -374,7 +376,7 @@ export const useGame = create<GameStore>((zustandSet, zustandGet) => {
 
     hydrate: (s) => {
       rng = makeRng((s.createdAt & 0xffff) + s.day * 977);
-      const migrated = { ...s, liquids: s.liquids ?? { classic: Math.max(0, s.supplies?.liquid ?? 0) * 30 }, selectedLiquidId: s.selectedLiquidId ?? 'classic', supplies: { ...s.supplies, liquid: 0 } };
+      const migrated = { ...s, liquids: s.liquidStockVersion === 2 ? (s.liquids ?? {}) : Object.fromEntries(Object.entries(s.liquids ?? { classic: Math.max(0, s.supplies?.liquid ?? 0) }).map(([id, count]) => [id, Math.max(0, count) * (LIQUID_BY_ID[id]?.volumeMl ?? 30)])), liquidStockVersion: 2, selectedLiquidId: s.selectedLiquidId ?? 'classic', supplies: { ...s.supplies, liquid: 0 } };
       set({ ...migrated, ready: true });
       persist(migrated);
       ui.toast({ icon: '📥', title: 'Сейв импортирован', text: `День ${s.day}`, tone: 'good' });
