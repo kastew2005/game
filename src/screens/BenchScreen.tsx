@@ -36,6 +36,7 @@ export function BenchScreen() {
   const [explode, setExplode] = useState(0.25);
   const [focus, setFocus] = useState<PartKey | null>(null);
   const [pair, setPair] = useState<string[]>([]);
+  const [removedParts, setRemovedParts] = useState<PartKey[]>([]);
 
   const listings = useGame((s) => s.listings);
   const device = useGame((s) => {
@@ -98,6 +99,9 @@ export function BenchScreen() {
             key={d.uid}
             onClick={() => {
               setBench(d.uid);
+              setRemovedParts([]);
+              setExplode(0.25);
+              setFocus(null);
               sfx.play('tap');
               haptic('light');
             }}
@@ -169,6 +173,75 @@ export function BenchScreen() {
                 />
                 <div className="mt-1 flex justify-between text-[8px] font-bold uppercase tracking-wider text-white/30">
                   <span>Целое</span><span>Разобрано</span>
+                </div>
+                <div className="mt-3 border-t border-white/[.07] pt-2">
+                  <div className="mb-1.5 flex items-center justify-between gap-2">
+                    <span className="text-[9px] font-black uppercase tracking-wider text-white/50">Порядок разборки</span>
+                    <span className="font-mono text-[9px] text-ice">{removedParts.length}/5 деталей</span>
+                  </div>
+                  <div className="mb-2 h-1.5 overflow-hidden rounded-full bg-white/10">
+                    <div className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-violet-400 transition-all" style={{ width: (removedParts.length / 5 * 100) + '%' }} />
+                  </div>
+                  <div className="grid grid-cols-5 gap-1">
+                    {([
+                      { part: 'case' as PartKey, label: 'Крышка', icon: '▱' },
+                      { part: 'coil' as PartKey, label: 'Узел', icon: '〰' },
+                      { part: 'liquid' as PartKey, label: 'Канал', icon: '◉' },
+                      { part: 'battery' as PartKey, label: 'АКБ', icon: '▥' },
+                      { part: 'board' as PartKey, label: 'Плата', icon: '⌘' },
+                    ]).map((item, index) => {
+                      const removed = removedParts.includes(item.part);
+                      const unlocked = index === 0 || removedParts.includes((['case', 'coil', 'liquid', 'battery', 'board'] as PartKey[])[index - 1]);
+                      return (
+                        <button
+                          key={item.part}
+                          type="button"
+                          disabled={!removed && !unlocked}
+                          onClick={() => {
+                            if (removed) {
+                              const next = removedParts.filter((part) => part !== item.part);
+                              setRemovedParts(next);
+                              setExplode(next.length / 5);
+                              setFocus(item.part);
+                              sfx.play('snap');
+                              haptic('light');
+                            } else {
+                              const next = [...removedParts, item.part];
+                              setRemovedParts(next);
+                              setExplode(next.length / 5);
+                              setFocus(item.part);
+                              sfx.play('repair');
+                              haptic('medium');
+                            }
+                          }}
+                          className={clsx(
+                            'flex min-w-0 flex-col items-center gap-1 rounded-lg border px-0.5 py-2 text-center text-[8px] font-bold transition',
+                            removed ? 'border-mint/35 bg-mint/10 text-mint' : unlocked ? 'border-white/10 bg-white/[.04] text-white/65' : 'border-white/[.04] bg-black/20 text-white/20',
+                          )}
+                        >
+                          <span className="text-[15px]">{removed ? '✓' : item.icon}</span>
+                          <span className="w-full truncate">{item.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="mt-2 flex items-center justify-between gap-2">
+                    <span className="min-w-0 text-[8px] text-white/40">
+                      {removedParts.length === 5 ? 'Устройство разобрано. Собирай в обратном порядке.' : removedParts.length ? 'Снимай детали по порядку, не пропуская предыдущие.' : 'Начни с крышки корпуса. Следующие детали откроются по очереди.'}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={!removedParts.length}
+                      onClick={() => {
+                        setRemovedParts([]);
+                        setExplode(0);
+                        setFocus(null);
+                        sfx.play('snap');
+                        haptic('light');
+                      }}
+                      className="shrink-0 rounded-lg border border-white/10 px-2 py-1 text-[8px] font-bold text-white/65 disabled:opacity-30"
+                    >Собрать</button>
+                  </div>
                 </div>
               </div>
             </div>
