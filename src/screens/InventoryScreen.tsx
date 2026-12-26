@@ -47,9 +47,9 @@ export function InventoryScreen() {
 
   return (
     <div className="scroll-y h-full px-3 pb-[110px] pt-2">
-      <div className="mb-2 flex items-end justify-between">
+      <div className="screen-hero mb-3 flex items-end justify-between gap-3 p-4">
         <div>
-          <h2 className="text-[19px] font-black leading-none">Склад</h2>
+          <h2 className="text-[21px] font-black leading-none">Инвентарь</h2>
           <p className="mt-1 text-[12px] opacity-60">
             {inventory.filter((d) => !listed.has(d.uid)).length} в сумке · {listed.size} в объявлениях · {capacity} мест · заморожено ≈ <span className="font-mono text-mint">{Math.round(total)} Br</span>
           </p>
