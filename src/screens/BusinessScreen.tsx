@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useGame } from '../game/store';
-import { model } from '../game/data/devices';
+import { model, MODELS, RARITY_COLOR, RARITY_LABEL } from '../game/data/devices';
 import { useUi } from '../ui/uiStore';
 
 type BusinessSave = {
@@ -14,6 +14,7 @@ type BusinessSave = {
   trust: Record<string, number>;
   lastTalkDay: Record<string, number>;
   relationshipRewards?: string[];
+  collectionRewards?: string[];
 };
 
 type AuctionRecord = {
@@ -50,6 +51,12 @@ const CONTACTS = [
   { id: 'dimon', name: 'Димон', avatar: '🧢', role: 'Перекупщик', specialty: 'Редкие лоты и выгодный торг', chapters: ['Слышь, если увидишь нормальный лот — маякни. Я тоже буду держать тебя в курсе.', 'Есть пара знакомых на рынке. Могу подсказать, у кого не стоит брать кота в мешке.', 'Давай работать по-честному: я нахожу варианты, ты проверяешь состояние. Оба в плюсе.', 'Считай, ты теперь свой. Если всплывёт интересный экземпляр — первым узнаешь.'] },
   { id: 'marina', name: 'Марина', avatar: '🧣', role: 'Постоянная клиентка', specialty: 'Постоянные заказы и рекомендации', chapters: ['Мне нравится, что ты не пропадаешь. Будут хорошие варианты — сначала напиши мне.', 'Подруга тоже ищет надёжного мастера. Я могу вас познакомить.', 'Я уже советую тебя знакомым. Главное — не обещай того, чего не можешь сделать.', 'У меня к тебе доверие. Давай договоримся: сначала обсуждаем состояние и цену, потом сделка.'] },
   { id: 'kolya', name: 'Коля-Паяльник', avatar: '🔥', role: 'Мастер', specialty: 'Мастерская и ремонтные советы', chapters: ['Руки набьёшь — приходи. Подскажу, где раздобыть инструмент и детали.', 'Вижу, стараешься. Покажу, как организовать рабочее место без лишних трат.', 'Есть у меня запас полезных расходников. Своим иногда отдаю по знакомству.', 'Теперь могу доверить тебе сложные заказы. Только сначала всё проверяй и не спеши.'] },
+];
+const COLLECTION_REWARDS = [
+  { id: 'collection-4', count: 4, money: 35, rep: 1, title: 'Первые экземпляры' },
+  { id: 'collection-8', count: 8, money: 70, rep: 2, title: 'Уже коллекционер' },
+  { id: 'collection-12', count: 12, money: 120, rep: 3, title: 'Знаток моделей' },
+  { id: 'collection-all', count: MODELS.length, money: 250, rep: 6, title: 'Легенда коллекции' },
 ];
 const QUESTS = [
   { id: 'first-sale', title: 'Первый клиент', desc: 'Продай хотя бы один предмет.', goal: (s: any) => s.stats.sold >= 1, reward: 35, rep: 2, progress: (s: any) => Math.min(1, s.stats.sold) },
@@ -173,6 +180,18 @@ export function BusinessScreen() {
     useUi.getState().toast({ icon: '💰', title: 'Выручка получена', text: `+${pending} Br от бизнеса.`, tone: 'good' });
   };
 
+  const claimCollectionReward = (id: string) => {
+    const reward = COLLECTION_REWARDS.find((item) => item.id === id);
+    if (!reward || save.collectionRewards?.includes(id) || collection.length < reward.count) return;
+    useGame.setState((s) => ({
+      money: s.money + reward.money,
+      rep: Math.min(100, s.rep + reward.rep),
+      stats: { ...s.stats, earned: s.stats.earned + reward.money },
+    }));
+    setSave((s) => ({ ...s, collectionRewards: [...(s.collectionRewards ?? []), id] }));
+    useUi.getState().toast({ icon: '🏆', title: 'Награда коллекционера', text: `+${reward.money} Br и +${reward.rep} репутации.`, tone: 'gold' });
+  };
+
   const claimQuest = (id: string, reward: number, repReward: number) => {
     if (save.completed.includes(id)) return;
     const quest = quests.find((q) => q.id === id);
@@ -253,6 +272,34 @@ export function BusinessScreen() {
           {!availableLots.length && !auctions.some((auction) => auction.status === 'active') && <div className="business-card p-4 text-center text-[11px] opacity-60">Пока нет лотов для торгов. Загляни на барахолку или исследуй район.</div>}
         </div>
         {auctions.some((auction) => auction.status !== 'active') && <div className="mt-3"><div className="mb-2 text-[10px] font-black uppercase tracking-wider opacity-50">История торгов</div><div className="grid gap-1.5">{auctions.filter((auction) => auction.status !== 'active').slice(-5).reverse().map((auction) => <div key={auction.id} className="rounded-xl border border-white/5 bg-white/[.025] px-3 py-2 text-[10px]"><div className="font-bold">{auction.status === 'won' ? '🏆 Победа' : auction.status === 'lost' ? '🔨 Перебили' : 'Отмена'}</div><div className="mt-0.5 opacity-60">{auction.resultText}</div></div>)}</div></div>}
+      </Section>
+
+      <Section title="Коллекция устройств" icon="💎">
+        <div className="business-card p-3">
+          <div className="flex items-end justify-between"><div><div className="text-[10px] uppercase tracking-wider opacity-50">Каталог моделей</div><div className="mt-1 text-[22px] font-black">{collection.length}<span className="text-[13px] opacity-40">/{MODELS.length}</span></div></div><div className="text-right text-[10px] opacity-55">Собрано уникальных<br/>моделей</div></div>
+          <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-gradient-to-r from-sky-300 via-violet-300 to-amber transition-all" style={{ width: `${Math.min(100, collection.length / MODELS.length * 100)}%` }} /></div>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            {COLLECTION_REWARDS.map((reward) => {
+              const claimed = save.collectionRewards?.includes(reward.id) ?? false;
+              const ready = collection.length >= reward.count;
+              return <div key={reward.id} className="rounded-xl border border-white/8 bg-white/[.025] p-2">
+                <div className="text-[10px] font-extrabold">{reward.title}</div>
+                <div className="mt-1 text-[9px] opacity-55">{reward.count} моделей · +{reward.money} Br · +{reward.rep}★</div>
+                <button disabled={!ready || claimed} onClick={() => claimCollectionReward(reward.id)} className="mt-2 w-full rounded-lg bg-amber/90 py-1.5 text-[9px] font-black text-slate-950 disabled:opacity-30">{claimed ? 'Получено' : ready ? 'Забрать награду' : `Ещё ${reward.count - collection.length}`}</button>
+              </div>;
+            })}
+          </div>
+        </div>
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          {MODELS.map((item) => {
+            const owned = collection.includes(item.id);
+            return <div key={item.id} className={`business-card flex min-w-0 items-center gap-2 p-2 ${owned ? '' : 'opacity-55'}`}>
+              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-lg" style={{ background: owned ? `${item.color}22` : 'rgba(255,255,255,.04)', border: `1px solid ${owned ? item.color + '55' : 'rgba(255,255,255,.06)'}` }}>{owned ? '📦' : '🔒'}</div>
+              <div className="min-w-0 flex-1"><div className="truncate text-[10px] font-extrabold">{owned ? `${item.brand} ${item.name}` : 'Не найдено'}</div><div className="mt-0.5 truncate text-[9px]" style={{ color: RARITY_COLOR[item.rarity] }}>{RARITY_LABEL[item.rarity]}{item.discontinued ? ' · снята' : ''}</div></div>
+              {owned && <span className="text-[10px] text-emerald-300">✓</span>}
+            </div>;
+          })}
+        </div>
       </Section>
 
       <Section title="Знакомые района" icon="🤝">
