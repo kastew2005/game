@@ -191,12 +191,13 @@ export function BenchScreen() {
                       { part: 'board' as PartKey, label: 'Плата', icon: '⌘' },
                     ]).map((item, index) => {
                       const removed = removedParts.includes(item.part);
-                      const unlocked = index === 0 || removedParts.includes((['case', 'coil', 'liquid', 'battery', 'board'] as PartKey[])[index - 1]);
+                      const canRestore = removed && index === removedParts.length - 1;
+                      const unlocked = !removed && index === removedParts.length;
                       return (
                         <button
                           key={item.part}
                           type="button"
-                          disabled={!removed && !unlocked}
+                          disabled={removed ? !canRestore : !unlocked}
                           onClick={() => {
                             if (removed) {
                               const next = removedParts.filter((part) => part !== item.part);
