@@ -17,7 +17,7 @@ import { InventoryScreen } from './screens/InventoryScreen';
 import { SalesScreen } from './screens/SalesScreen';
 import { ShopScreen } from './screens/ShopScreen';
 import { BusinessScreen } from './screens/BusinessScreen';
-import { SLOT_CONFIG } from './game/data/world';
+
 import { sfx } from './fx/audio';
 import { haptic, setHaptics } from './fx/haptics';
 import { field } from './fx/particles';
