@@ -15,7 +15,7 @@ import type { RepairStepId } from '../game/types';
 
 export interface GameProps {
   skill: number; // 0..6
-  liquidInfo?: { brand: string; name: string; color: string; flavor: string; bottleMl: number; capacityMl: number };
+  liquidInfo?: { brand: string; name: string; color: string; flavor: string; bottleMl: number; capacityMl: number; quality: number };
   onDone: (quality: number) => void;
   onCancel: () => void;
 }
@@ -381,7 +381,8 @@ function FillGame({ onDone, onCancel, liquidInfo }: GameProps) {
     sfx.play(inBand ? 'success' : 'error');
     haptic(inBand ? 'success' : 'medium');
     field.spawn('drops', window.innerWidth / 2, window.innerHeight * 0.5, inBand ? 12 : 22);
-    onDone(q);
+    const liquidBonus = ((liquidInfo?.quality ?? 70) - 70) * 0.15;
+    onDone(Math.max(0, Math.min(100, Math.round(q + liquidBonus))));
   };
 
   const inBand = level >= 74 && level <= 90;
@@ -390,7 +391,7 @@ function FillGame({ onDone, onCancel, liquidInfo }: GameProps) {
   return (
     <Frame step="fill" hint="Наклони флакон, останови поток и зафиксируй уровень." progress={Math.min(100, level)} onCancel={onCancel}>
       <div className="rounded-2xl border border-white/10 p-3" style={{ background: 'radial-gradient(60% 70% at 50% 80%, #1b2b45, #080d18)' }}>
-        <div className="mb-2 flex items-center justify-between text-[9px] text-white/55"><span>{liquidInfo?.brand} · {liquidInfo?.name}</span><span>{liquidInfo?.flavor}</span></div>
+        <div className="mb-2 flex items-center justify-between text-[9px] text-white/55"><span>{liquidInfo?.brand} · {liquidInfo?.name}</span><span>{liquidInfo?.flavor} · качество {liquidInfo?.quality ?? 70}%</span></div>
         <div className="mb-2 flex items-center justify-between text-[9px] text-white/45"><span>Резервуар: {liquidInfo?.capacityMl ?? 0} мл</span><span>Флакон: {liquidInfo?.bottleMl ?? 0} мл</span></div>
         <div className="mb-2 flex items-center justify-between gap-2">
           <div>
