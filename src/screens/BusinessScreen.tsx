@@ -4,6 +4,8 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useGame } from '../game/store';
 import { model, MODELS, RARITY_COLOR, RARITY_LABEL } from '../game/data/devices';
 import { useUi } from '../ui/uiStore';
+import { Sheet } from '../components/Sheet';
+import { haptic } from '../fx/haptics';
 
 type BusinessSave = {
   version: 1;
@@ -105,6 +107,19 @@ export function BusinessScreen() {
   const lots = useGame((s) => s.lots);
   const [save, setSave] = useState<BusinessSave>(() => readSave(createdAt, day));
   const [notice, setNotice] = useState('');
+  const [adminOpen, setAdminOpen] = useState(false);
+  const adminTapRef = useRef({ count: 0, startedAt: 0 });
+  const handleBusinessSecretTap = () => {
+    const now = Date.now();
+    if (now - adminTapRef.current.startedAt > 3500) adminTapRef.current = { count: 0, startedAt: now };
+    adminTapRef.current.count += 1;
+    if (adminTapRef.current.count >= 10) {
+      adminTapRef.current.count = 0;
+      setAdminOpen(true);
+      haptic('success');
+      useUi.getState().toast({ icon: '🛠️', title: 'Режим администратора', text: 'Секретная панель открыта.', tone: 'gold' });
+    }
+  };
   const [brandName, setBrandName] = useState(() => readSave(createdAt, day).brand?.name ?? '');
   const [brandClass, setBrandClass] = useState<'disposable' | 'pod' | 'mod'>(() => readSave(createdAt, day).brand?.productClass ?? 'pod');
   const [brandModelName, setBrandModelName] = useState('One');
@@ -327,7 +342,7 @@ export function BusinessScreen() {
 
   return (
     <div className="scroll-y h-full px-3 pb-[112px] pt-2">
-      <div className="screen-hero business-hero business-grid relative overflow-hidden rounded-[26px] p-4">
+      <div onClick={handleBusinessSecretTap} className="screen-hero business-hero business-grid relative overflow-hidden rounded-[26px] p-4 select-none">
         <div className="absolute -right-3 -top-5 text-[100px] opacity-[.10]">🏪</div>
         <div className="relative">
           <div className="flex items-center justify-between"><span className="chip border-emerald-200/15 text-emerald-200">РАЗВИТИЕ · СВОЙ БИЗНЕС</span><span className="text-[11px] opacity-60">ДЕНЬ {day}</span></div>
@@ -452,6 +467,83 @@ export function BusinessScreen() {
       </Section>
 
       <div className="mt-4 rounded-2xl border border-white/5 bg-white/[.025] p-3 text-center text-[9.5px] leading-relaxed opacity-45">Дополнительный прогресс бизнеса хранится отдельно от основного сейва. Старые сохранения, инвентарь и история ремонта не изменяются.</div>
+      <AdminPanel open={adminOpen} onClose={() => setAdminOpen(false)} />
     </div>
+  );
+}
+
+
+function AdminPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const money = useGame((s) => s.money);
+  const rep = useGame((s) => s.rep);
+  const day = useGame((s) => s.day);
+  const ap = useGame((s) => s.ap);
+  const slot = useGame((s) => s.slot);
+  const inventory = useGame((s) => s.inventory);
+  const stats = useGame((s) => s.stats);
+  const skills = useGame((s) => s.skills);
+  const [amount, setAmount] = useState('1000');
+  const [tab, setTab] = useState<'overview' | 'economy' | 'player' | 'world'>('overview');
+  const applyMoney = (mode: 'add' | 'set') => {
+    const value = Math.max(0, Math.min(99999999, Number(amount) || 0));
+    useGame.setState((s) => ({ money: mode === 'add' ? s.money + value : value }));
+    useUi.getState().toast({ icon: '💰', title: 'Экономика обновлена', text: mode === 'add' ? '+' + value.toLocaleString('ru-RU') + ' Br' : 'Баланс: ' + value.toLocaleString('ru-RU') + ' Br', tone: 'good' });
+  };
+  const action = (title: string, text: string, patch: Parameters<typeof useGame.setState>[0]) => {
+    useGame.setState(patch as never);
+    useUi.getState().toast({ icon: '🛠️', title, text, tone: 'good' });
+  };
+  const tabs = [
+    { id: 'overview', label: 'Обзор' }, { id: 'economy', label: 'Экономика' },
+    { id: 'player', label: 'Игрок' }, { id: 'world', label: 'Мир' },
+  ] as const;
+  return (
+    <Sheet open={open} onClose={onClose} title="Панель администратора · DEV">
+      <div className="mb-3 rounded-xl border border-amber-300/20 bg-amber-300/[.07] p-3">
+        <div className="flex items-center justify-between"><span className="text-[10px] font-black uppercase tracking-[.18em] text-amber-200">Секретный доступ</span><span className="rounded-full bg-amber-300/10 px-2 py-1 text-[9px] text-amber-100">LOCAL DEV</span></div>
+        <p className="mt-1 text-[10px] leading-relaxed text-white/55">Изменения применяются к текущему сохранению и автоматически сохраняются. Кнопки не удаляют прогресс.</p>
+      </div>
+      <div className="mb-3 grid grid-cols-4 gap-1 rounded-xl bg-black/25 p-1">
+        {tabs.map((item) => <button key={item.id} onClick={() => setTab(item.id)} className={'rounded-lg px-1 py-2 text-[9px] font-black ' + (tab === item.id ? 'bg-white/15 text-white' : 'text-white/45')}>{item.label}</button>)}
+      </div>
+      {tab === 'overview' && <>
+        <div className="grid grid-cols-2 gap-2">
+          {[
+            ['Баланс', Math.round(money).toLocaleString('ru-RU') + ' Br'],
+            ['Репутация', Math.round(rep) + ' / 100'],
+            ['День / период', day + ' / ' + (slot + 1)],
+            ['Очки действий', String(ap)],
+            ['Устройства', String(inventory.length)],
+            ['Продажи', String(stats.sold)],
+            ['Ремонты', String(stats.repaired)],
+            ['Доход всего', Math.round(stats.earned).toLocaleString('ru-RU') + ' Br'],
+          ].map(([label, value]) => <div key={label} className="rounded-xl border border-white/8 bg-white/[.04] p-3"><div className="text-[9px] text-white/45">{label}</div><div className="mt-1 text-[15px] font-black">{value}</div></div>)}
+        </div>
+        <div className="mt-3 rounded-xl bg-black/20 p-3"><div className="text-[10px] font-black">Навыки</div><div className="mt-2 grid grid-cols-5 gap-1">{Object.entries(skills).map(([key, value]) => <div key={key} className="text-center"><div className="text-[9px] text-white/45">{({diag:'Диаг.',solder:'Пайка',hands:'Руки',trade:'Торг',charm:'Общ.'} as Record<string,string>)[key] ?? key}</div><div className="text-[13px] font-black">{value}</div></div>)}</div></div>
+      </>}
+      {tab === 'economy' && <>
+        <label className="block text-[10px] font-bold text-white/55">Сумма, Br</label>
+        <input type="number" min="0" max="99999999" value={amount} onChange={(e) => setAmount(e.target.value)} className="mt-1 w-full rounded-xl border border-white/10 bg-slate-950 px-3 py-3 text-[15px] font-black text-white" />
+        <div className="mt-2 grid grid-cols-2 gap-2"><button onClick={() => applyMoney('add')} className="rounded-xl bg-emerald-300 py-3 text-[11px] font-black text-slate-950">＋ Добавить деньги</button><button onClick={() => applyMoney('set')} className="rounded-xl border border-white/15 bg-white/5 py-3 text-[11px] font-black">Установить баланс</button></div>
+        <div className="mt-3 grid grid-cols-3 gap-2">{[1000,10000,100000].map((n) => <button key={n} onClick={() => { useGame.setState((s) => ({ money: s.money + n })); useUi.getState().toast({icon:'💸',title:'Средства добавлены',text:'+'+n.toLocaleString('ru-RU')+' Br',tone:'good'}); }} className="rounded-lg border border-white/10 bg-white/5 py-2 text-[10px] font-bold">+{n.toLocaleString('ru-RU')}</button>)}</div>
+      </>}
+      {tab === 'player' && <>
+        <div className="rounded-xl bg-black/20 p-3"><div className="text-[10px] text-white/50">Репутация: {Math.round(rep)} / 100</div><input aria-label="Репутация" type="range" min="0" max="100" value={Math.round(rep)} onChange={(e) => useGame.setState({ rep: Number(e.target.value) })} className="mt-2 w-full accent-emerald-300" /></div>
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          <button onClick={() => action('Энергия восстановлена', 'Очки действий восполнены.', { ap: 6 })} className="rounded-xl bg-sky-300 py-3 text-[10px] font-black text-slate-950">⚡ Восстановить AP</button>
+          <button onClick={() => action('Навыки улучшены', 'Все навыки установлены на максимум.', { skills: { diag: 5, solder: 5, hands: 5, trade: 5, charm: 5 } })} className="rounded-xl bg-violet-300 py-3 text-[10px] font-black text-slate-950">★ Все навыки MAX</button>
+          <button onClick={() => action('Инвентарь усилен', 'Состояние устройств восстановлено.', { inventory: inventory.map((d) => ({ ...d, stats: { case:100,battery:100,board:100,coil:100,liquid:100,clean:100 }, faults: [], known: [], diagnosed: true, condition: 100 })) })} className="col-span-2 rounded-xl border border-emerald-300/20 bg-emerald-300/10 py-3 text-[10px] font-black text-emerald-100">🔧 Починить все устройства в инвентаре</button>
+        </div>
+      </>}
+      {tab === 'world' && <>
+        <div className="grid grid-cols-2 gap-2">
+          <button onClick={() => action('Новый день', 'Игровой день увеличен на 1.', { day: day + 1, slot: 0, ap: 3 })} className="rounded-xl bg-amber-300 py-3 text-[10px] font-black text-slate-950">☀️ +1 игровой день</button>
+          <button onClick={() => action('Время обновлено', 'Начался новый период.', { slot: 0, ap: 6 })} className="rounded-xl bg-sky-300 py-3 text-[10px] font-black text-slate-950">⏭ Сбросить период</button>
+          <button onClick={() => action('События очищены', 'Очередь событий пуста.', { eventQueue: [] })} className="col-span-2 rounded-xl border border-white/10 bg-white/5 py-3 text-[10px] font-black">Очистить очередь событий</button>
+        </div>
+        <p className="mt-3 text-[9px] leading-relaxed text-white/40">Смена дня напрямую меняет календарь игры; используй её для тестирования циклов и ежедневных заказов.</p>
+      </>}
+      <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3"><span className="text-[9px] text-white/35">ПЕРЕКУП · DEV TOOLS</span><button onClick={onClose} className="rounded-xl bg-white/10 px-4 py-2 text-[10px] font-black">Закрыть панель</button></div>
+    </Sheet>
   );
 }
