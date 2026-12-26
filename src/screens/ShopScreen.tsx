@@ -38,7 +38,7 @@ export function ShopScreen() {
   const pwa = usePwa();
 
   return (
-    <div className="scroll-y h-full px-3 pb-[110px] pt-2">
+    <div className="scroll-y h-full bg-[#05080f] px-3 pb-[110px] pt-2 text-[#e8eefc]">
       <div className="relative mb-3 overflow-hidden rounded-[26px] border border-white/10 bg-slate-950/85 p-4 shadow-[0_20px_44px_-26px_rgba(0,0,0,.98)]">
         <div className="pointer-events-none absolute -right-8 -top-10 h-36 w-36 rounded-full bg-amber-300/10 blur-3xl" />
         <div className="relative">
@@ -330,7 +330,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   const [open, setOpen] = useState(true);
   return (
     <div className="mt-3">
-      <button onClick={() => setOpen((v) => !v)} className="mb-2 flex w-full items-center gap-2 rounded-xl border border-white/[.06] bg-white/[.025] px-3 py-2.5 text-left">
+      <button onClick={() => setOpen((v) => !v)} className="mb-2 flex w-full items-center gap-2 rounded-xl border border-white/10 bg-slate-950/90 px-3 py-2.5 text-left text-slate-100 shadow-[0_8px_24px_-18px_rgba(0,0,0,.95)]">
         <span className="text-[14px] font-black">{title}</span>
         <motion.span animate={{ rotate: open ? 90 : 0 }} className="text-[11px] opacity-60">
           ▶
@@ -339,7 +339,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
       </button>
       <AnimatePresence initial={false}>
         {open && (
-          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ type: 'spring', stiffness: 300, damping: 32 }} className="overflow-hidden">
+          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ type: 'spring', stiffness: 300, damping: 32 }} className="overflow-hidden rounded-2xl bg-[#080e1a]">
             {children}
           </motion.div>
         )}
