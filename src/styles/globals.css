@@ -995,3 +995,46 @@ body {
   .supply-product-card { border-radius: 15px; }
   .sheet-heading { min-height: 38px; }
 }
+
+
+/* COMPACT SCREENS · уплотнение контента без потери читаемости */
+@media (max-width: 520px) {
+  .scroll-y {
+    padding-right: 10px;
+    padding-left: 10px;
+    padding-top: 6px;
+  }
+  .scroll-y .screen-hero {
+    padding: 11px !important;
+    margin-bottom: 9px;
+  }
+  .scroll-y .p-4 { padding: 11px; }
+  .scroll-y .p-3 { padding: 9px; }
+  .scroll-y .px-4 { padding-left: 11px; padding-right: 11px; }
+  .scroll-y .py-4 { padding-top: 11px; padding-bottom: 11px; }
+  .scroll-y .gap-4 { gap: 11px; }
+  .scroll-y .gap-3 { gap: 9px; }
+  .scroll-y .mb-4 { margin-bottom: 11px; }
+  .scroll-y .mt-4 { margin-top: 11px; }
+  .scroll-y .rounded-2xl { border-radius: 15px; }
+  .scroll-y .rounded-3xl { border-radius: 18px; }
+
+  .bench-screen .screen-hero {
+    padding: 11px !important;
+    margin-bottom: 9px;
+  }
+  .bench-screen .p-4 { padding: 11px; }
+  .bench-screen .p-3 { padding: 9px; }
+  .bench-screen .gap-4 { gap: 11px; }
+  .bench-screen .gap-3 { gap: 9px; }
+  .bench-screen .rounded-2xl { border-radius: 15px; }
+  .bench-screen .rounded-3xl { border-radius: 18px; }
+
+  /* Кнопки остаются комфортными для нажатия большим пальцем. */
+  .scroll-y button, .bench-screen button {
+    min-height: 36px;
+  }
+  .scroll-y button.text-xs, .bench-screen button.text-xs {
+    min-height: 34px;
+  }
+}
