@@ -156,7 +156,7 @@ export function InspectSheet() {
         )}
         {hasSwollenCell && (
           <div className="mt-2 rounded-xl border border-blood/40 bg-blood/12 p-3 text-[11px] font-bold text-blood">
-            ⚠ Критический дефект аккумулятора. В игре устройство помечено как опасное — не отправляй его на обычный тест, сначала устрани неисправность.
+            ⚠ Критический дефект аккумулятора. Устройство отмечено как опасное: сначала устрани неисправность, затем возвращай его в эксплуатацию.
           </div>
         )}
         {device.faults.length > 0 && <div className="mt-2 text-[10px] opacity-55">Ориентировочная стоимость деталей: {repairCost} Br.</div>}
