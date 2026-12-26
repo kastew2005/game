@@ -42,12 +42,12 @@ export function ShopScreen() {
 
   return (
     <div className="scroll-y h-full bg-[#05080f] px-3 pb-[110px] pt-2 text-[#e8eefc]">
-      <div className="relative mb-3 overflow-hidden rounded-[26px] border border-white/10 bg-slate-950/85 p-4 shadow-[0_20px_44px_-26px_rgba(0,0,0,.98)]">
+      <div className="screen-hero mb-3 p-4">
         <div className="pointer-events-none absolute -right-8 -top-10 h-36 w-36 rounded-full bg-amber-300/10 blur-3xl" />
         <div className="relative">
-          <div className="flex items-center justify-between gap-2"><span className="text-[9px] font-black uppercase tracking-[.22em] text-amber-200/60">Торговый центр · развитие</span><span className="rounded-full border border-white/10 bg-white/[.04] px-2 py-1 text-[9px] font-bold text-white/55">ДЕНЬ {day}</span></div>
-          <h2 className="mt-2 text-[23px] font-black tracking-tight">Магазин и прокачка</h2>
-          <p className="mt-1 text-[11px] text-white/55">Инструменты, навыки и новые возможности для дела.</p>
+          <div className="flex items-center justify-between gap-2"><span className="text-[9px] font-black uppercase tracking-[.22em] text-amber-200/60">СНАБЖЕНИЕ · ИНСТРУМЕНТЫ И РОСТ</span><span className="rounded-full border border-white/10 bg-white/[.04] px-2 py-1 text-[9px] font-bold text-white/55">ДЕНЬ {day}</span></div>
+          <h2 className="mt-2 text-[23px] font-black tracking-tight">Магазин</h2>
+          <p className="mt-1 text-[11px] text-white/55">Закупай расходники, улучшай мастерскую и открывай новые возможности.</p>
           <div className="mt-4 grid grid-cols-3 gap-2">
             <div className="rounded-2xl border border-white/[.06] bg-black/25 p-2"><div className="text-[9px] uppercase text-white/45">Касса</div><div className="mt-1 font-mono text-[15px] font-black">{Math.round(money)} Br</div></div>
             <div className="rounded-2xl border border-white/[.06] bg-black/25 p-2"><div className="text-[9px] uppercase text-white/45">Опыт</div><div className="mt-1 font-mono text-[15px] font-black">{xp} XP</div></div>
@@ -57,7 +57,7 @@ export function ShopScreen() {
       </div>
 
       {/* ранги */}
-      <Section title="🏅 Ранг на районе">
+      <Section title="🏅 Твой уровень на районе">
         <div className="grid gap-1.5">
           {RANKS.map((r, i) => {
             const now = i === rankIdx;
