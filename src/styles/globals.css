@@ -1111,3 +1111,210 @@ body {
   .device-spec-chip { font-size: 8px; }
 }
 
+
+
+/* ============================================================
+   INTERACTION SYSTEM 2.0 · кнопки, состояния, меню и фокус
+   ============================================================ */
+:root {
+  --control-radius: 12px;
+  --control-border: rgba(255,255,255,.09);
+  --control-surface: rgba(255,255,255,.045);
+  --control-surface-hover: rgba(255,255,255,.085);
+  --control-focus: rgba(104,215,255,.72);
+}
+
+/* Общая геометрия действий внутри экранов и диалогов.
+   Цвета и смысловые варианты кнопок остаются у самих компонентов. */
+.app-main button,
+.modal-panel button,
+.sheet button,
+.time-advance-btn {
+  position: relative;
+  border-radius: var(--control-radius);
+  font-weight: 700;
+  letter-spacing: -.012em;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    transform .16s cubic-bezier(.2,.8,.2,1),
+    filter .16s ease,
+    border-color .16s ease,
+    box-shadow .16s ease,
+    background-color .16s ease,
+    opacity .16s ease;
+}
+.app-main button:not(:disabled),
+.modal-panel button:not(:disabled),
+.sheet button:not(:disabled),
+.time-advance-btn:not(:disabled) {
+  cursor: pointer;
+}
+.app-main button:active:not(:disabled),
+.modal-panel button:active:not(:disabled),
+.sheet button:active:not(:disabled),
+.time-advance-btn:active:not(:disabled) {
+  transform: translateY(1px) scale(.975);
+  filter: brightness(1.12);
+}
+.app-main button:disabled,
+.modal-panel button:disabled,
+.sheet button:disabled {
+  cursor: not-allowed;
+  opacity: .42;
+  filter: saturate(.55);
+  box-shadow: none;
+}
+.app-main button:focus-visible,
+.modal-panel button:focus-visible,
+.sheet button:focus-visible,
+.time-advance-btn:focus-visible {
+  outline: 2px solid var(--control-focus);
+  outline-offset: 2px;
+  z-index: 2;
+}
+
+/* Нейтральные действия: тонкая граница вместо тяжёлых рамок. */
+.app-main button.border,
+.modal-panel button.border,
+.sheet button.border {
+  border-color: var(--control-border);
+}
+.app-main button.border:active:not(:disabled),
+.modal-panel button.border:active:not(:disabled),
+.sheet button.border:active:not(:disabled) {
+  border-color: rgba(255,190,92,.42);
+}
+
+/* Повторяемые маленькие кнопки выбора: одинаковая высота и ясный active state. */
+.app-main button.text-xs,
+.modal-panel button.text-xs,
+.sheet button.text-xs {
+  min-height: 34px;
+  line-height: 1.2;
+}
+.app-main button.text-\\[10px\\],
+.app-main button.text-\\[11px\\],
+.modal-panel button.text-\\[10px\\],
+.modal-panel button.text-\\[11px\\] {
+  min-height: 32px;
+  line-height: 1.2;
+}
+
+/* Вкладки, переключатели и чипы не должны выглядеть как случайные кнопки. */
+[role="tablist"] button,
+[role="radiogroup"] button,
+button[aria-pressed],
+button[aria-selected] {
+  border: 1px solid var(--control-border);
+  background: var(--control-surface);
+}
+[role="tablist"] button[aria-selected="true"],
+[role="radiogroup"] button[aria-checked="true"],
+button[aria-pressed="true"],
+button[aria-selected="true"] {
+  border-color: rgba(255,190,92,.38);
+  background: linear-gradient(180deg, rgba(255,190,92,.16), rgba(255,190,92,.055));
+  box-shadow: inset 0 0 0 1px rgba(255,190,92,.07);
+}
+
+/* Док-навигация: компактная активная вкладка, без скачков геометрии. */
+.bottom-nav-shell .nav-dock button {
+  border: 1px solid transparent;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.bottom-nav-shell .nav-dock button:focus-visible {
+  outline: 2px solid var(--control-focus);
+  outline-offset: -2px;
+}
+.bottom-nav-shell .nav-dock button:active:not(:disabled) {
+  transform: scale(.94);
+}
+.bottom-nav-shell .nav-dock button.nav-dock-active {
+  border-color: rgba(255,190,92,.13);
+}
+
+/* Меню и выпадающие панели: единый фон, разделители и читаемые пункты. */
+[role="menu"],
+[role="listbox"],
+.menu-panel,
+.dropdown-panel {
+  border: 1px solid rgba(255,255,255,.10);
+  border-radius: 15px;
+  background: rgba(10,15,28,.97);
+  box-shadow: 0 16px 42px rgba(0,0,0,.42), inset 0 1px rgba(255,255,255,.045);
+  backdrop-filter: blur(18px);
+}
+[role="menu"] button,
+[role="listbox"] button,
+.menu-panel button,
+.dropdown-panel button {
+  min-height: 38px;
+  border-radius: 9px;
+  text-align: left;
+}
+[role="menu"] button:hover:not(:disabled),
+[role="listbox"] button:hover:not(:disabled),
+.menu-panel button:hover:not(:disabled),
+.dropdown-panel button:hover:not(:disabled) {
+  background: var(--control-surface-hover);
+}
+
+/* Диалоги: действия выровнены и имеют одинаковую реакцию. */
+.modal-panel button,
+.sheet button {
+  min-height: 36px;
+}
+.modal-panel button + button,
+.sheet button + button {
+  scroll-margin-bottom: 12px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .app-main button:hover:not(:disabled),
+  .modal-panel button:hover:not(:disabled),
+  .sheet button:hover:not(:disabled),
+  .time-advance-btn:hover:not(:disabled) {
+    filter: brightness(1.08);
+  }
+  .app-main button.border:hover:not(:disabled),
+  .modal-panel button.border:hover:not(:disabled),
+  .sheet button.border:hover:not(:disabled) {
+    border-color: rgba(255,255,255,.2);
+  }
+}
+@media (max-width: 520px) {
+  .app-main button,
+  .modal-panel button,
+  .sheet button {
+    border-radius: 11px;
+  }
+  .app-main button.text-xs,
+  .modal-panel button.text-xs,
+  .sheet button.text-xs {
+    min-height: 34px;
+  }
+  [role="menu"] button,
+  [role="listbox"] button,
+  .menu-panel button,
+  .dropdown-panel button {
+    min-height: 40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-main button,
+  .modal-panel button,
+  .sheet button,
+  .time-advance-btn,
+  .bottom-nav-shell .nav-dock button {
+    transition: none !important;
+  }
+  .app-main button:active:not(:disabled),
+  .modal-panel button:active:not(:disabled),
+  .sheet button:active:not(:disabled),
+  .time-advance-btn:active:not(:disabled),
+  .bottom-nav-shell .nav-dock button:active:not(:disabled) {
+    transform: none;
+  }
+}
