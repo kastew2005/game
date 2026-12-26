@@ -36,13 +36,13 @@ export function CityScreen() {
 
   return (
     <div className="scroll-y h-full px-3 pb-[110px] pt-2">
-      <div className="relative mb-3 overflow-hidden rounded-[24px] border border-white/10 bg-slate-950/75 p-3.5 shadow-[0_14px_34px_-24px_rgba(0,0,0,.95)]">
+      <div className="screen-hero mb-3 p-4">
         <div className="pointer-events-none absolute -right-8 -top-12 h-32 w-32 rounded-full bg-sky-300/10 blur-3xl" />
         <div className="relative flex items-end justify-between gap-2">
         <div>
-          <div className="mb-1 text-[9px] font-black uppercase tracking-[.24em] text-sky-200/55">Городская карта · поиск возможностей</div>
+          <div className="mb-1 text-[9px] font-black uppercase tracking-[.24em] text-sky-200/55">РАЙОН · ПОИСК И НАХОДКИ</div>
           <h2 className="text-[22px] font-black leading-none tracking-tight">Район</h2>
-          <p className="mt-1 text-[11px] text-white/55">Шесть точек. У каждой — свои сделки и риски.</p>
+          <p className="mt-1 text-[11px] text-white/55">Выбирай место, осматривайся и ищи устройства для выгодной сделки.</p>
         </div>
         <AnimatePresence>
           {finds.length > 0 && (
@@ -82,7 +82,7 @@ export function CityScreen() {
         return (
           <section className="mt-3">
             <div className="mb-2 flex items-end justify-between">
-              <div><div className="text-[10px] font-black uppercase tracking-[.22em] text-ice/70">Исследование мира</div><h3 className="mt-0.5 text-[16px] font-black">Карта района</h3></div>
+              <div><div className="text-[10px] font-black uppercase tracking-[.22em] text-ice/70">МАРШРУТ ПО РАЙОНУ</div><h3 className="mt-0.5 text-[16px] font-black">Локации</h3></div>
               <span className="chip">{LOCATIONS.filter((loc) => day >= loc.unlockDay && rep >= loc.unlockRep).length}/{LOCATIONS.length} открыто</span>
             </div>
             <div className="grid grid-cols-2 gap-2">
