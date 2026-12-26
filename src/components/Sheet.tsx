@@ -3,6 +3,7 @@ import clsx from 'clsx';
 import { sfx } from '../fx/audio';
 import { useUi } from '../ui/uiStore';
 import { Portal } from './Portal';
+import { haptic } from '../fx/haptics';
 
 /* ============================================================
    SHEET. Нижная модалка с пружинным входом и свайпом вниз
@@ -30,7 +31,7 @@ export function Sheet({
       {open && (
         <motion.div className="fixed inset-0 z-[68] flex items-end justify-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
           <motion.div
-            className="absolute inset-0 bg-black/70 backdrop-blur-md"
+            className="sheet-backdrop absolute inset-0 bg-black/75 backdrop-blur-md"
             onClick={() => { sfx.play('close'); onClose(); }}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -53,16 +54,16 @@ export function Sheet({
               }
             }}
             className={clsx(
-              'pb-safe relative w-full max-w-[520px] rounded-t-[30px] border-t bg-slate-950/96 p-4 pt-2 shadow-[0_-28px_70px_-20px_rgba(0,0,0,.98)] backdrop-blur-2xl',
+              'sheet-panel pb-safe relative w-full max-w-[540px] rounded-t-[28px] border-t p-4 pt-2 shadow-[0_-28px_70px_-20px_rgba(0,0,0,.98)] backdrop-blur-2xl',
               tone === 'bad' ? 'border-blood/40' : tone === 'gold' ? 'border-amber/40' : 'border-white/10',
             )}
           >
             <div
-              className="mx-auto mb-3 h-1.5 w-12 cursor-grab rounded-full bg-white/20 active:cursor-grabbing"
+              className="mx-auto mb-3 h-1.5 w-11 cursor-grab rounded-full bg-white/25 active:cursor-grabbing"
               onPointerDown={(e) => controls.start(e)}
             />
-            {title && <div className="mb-3 flex items-center gap-2 border-b border-white/[.08] pb-3"><span className="h-5 w-1 rounded-full bg-gradient-to-b from-sky-200 to-emerald-300" /><div className="text-[15px] font-black tracking-tight">{title}</div><span className="ml-auto text-[9px] font-bold uppercase tracking-[.18em] text-white/25">ПЕРЕКУП</span></div>}
-            <div className="scroll-y max-h-[72vh]" style={{ paddingBottom: 'calc(8px + env(safe-area-inset-bottom))' }}>
+            {title && <div className="sheet-heading mb-3 flex items-center gap-2.5 border-b border-white/[.08] pb-3"><span className="grid h-8 w-8 place-items-center rounded-xl border border-amber-200/15 bg-amber-200/[.08] text-amber-100">✦</span><div className="min-w-0 flex-1 text-[15px] font-black tracking-tight">{title}</div><button type="button" aria-label="Закрыть окно" onClick={() => { sfx.play('close'); haptic('light'); onClose(); }} className="grid h-9 w-9 place-items-center rounded-xl border border-white/10 bg-white/[.05] text-lg text-white/65 active:scale-95">×</button></div>}
+            <div className="scroll-y max-h-[min(74vh,720px)]" style={{ paddingBottom: 'calc(8px + env(safe-area-inset-bottom))' }}>
               {children}
             </div>
           </motion.div>
@@ -86,7 +87,7 @@ export function Modal({ open, onClose, children, icon }: { open: boolean; onClos
             animate={{ scale: 1, y: 0, opacity: 1 }}
             exit={{ scale: 0.9, y: 10, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 380, damping: 26 }}
-            className="panel relative w-full max-w-[430px] p-4"
+            className="modal-panel relative w-full max-w-[430px] p-4"
           >
             {icon && <div className="mb-1 text-3xl">{icon}</div>}
             {children}
