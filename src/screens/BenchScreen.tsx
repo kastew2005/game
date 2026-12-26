@@ -49,8 +49,8 @@ export function BenchScreen() {
       <div className="grid h-full place-items-center px-8 text-center">
         <div>
           <div className="mb-2 text-4xl">🪫</div>
-          <div className="text-[15px] font-black">Стол пустой</div>
-          <p className="mt-1 text-[12px] opacity-60">Иди в район, подбери что-нибудь на лавочке или возьми лот — покажу, как его оживить.</p>
+          <div className="text-[15px] font-black">Пока нечего ремонтировать</div>
+          <p className="mt-1 text-[12px] opacity-60">Сначала найди устройство в районе или купи лот на барахолке. После этого сможешь провести диагностику и ремонт.</p>
           <button onClick={() => useUi.getState().setTab('city')} className="mt-4 rounded-2xl bg-ice/90 px-5 py-2.5 text-sm font-black text-ink tap-pop">
             В район
           </button>
@@ -83,11 +83,11 @@ export function BenchScreen() {
 
   return (
     <div className="scroll-y h-full bg-[#05080f] px-3 pb-[110px] pt-2 text-[#e8eefc]">
-      <div className="relative mb-3 overflow-hidden rounded-[24px] border border-white/10 bg-slate-950/80 p-3.5 shadow-[0_14px_34px_-24px_rgba(0,0,0,.95)]">
+      <div className="screen-hero mb-3 p-4">
         <div className="pointer-events-none absolute -right-8 -top-12 h-32 w-32 rounded-full bg-violet-300/10 blur-3xl" />
         <div className="relative flex items-end justify-between gap-2">
-          <div><div className="mb-1 text-[9px] font-black uppercase tracking-[.24em] text-violet-200/55">Техническая зона · диагностика и ремонт</div><h2 className="text-[22px] font-black leading-none tracking-tight">Мастерская</h2><p className="mt-1 text-[11px] text-white/50">Выбери аппарат и верни ему товарный вид.</p></div>
-          <span className="rounded-xl border border-sky-200/20 bg-sky-200/[.07] px-2.5 py-2 text-[10px] font-black text-sky-100">⌛ {ap} AP</span>
+          <div><div className="mb-1 text-[9px] font-black uppercase tracking-[.24em] text-violet-200/55">МАСТЕРСКАЯ · ДИАГНОСТИКА И РЕМОНТ</div><h2 className="text-[22px] font-black leading-none tracking-tight">Мастерская</h2><p className="mt-1 text-[11px] text-white/50">Осмотри устройство, найди неисправности и восстанови его перед продажей.</p></div>
+          <span className="rounded-xl border border-sky-200/20 bg-sky-200/[.07] px-2.5 py-2 text-[10px] font-black text-sky-100">⚡ {ap} хода</span>
         </div>
       </div>
 
