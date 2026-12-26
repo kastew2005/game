@@ -65,7 +65,7 @@ export function BenchScreen() {
   const pickStep = (step: RepairStepId) => {
     if (!device) return;
     const cfg = STEP_COST[step];
-    if (step === 'fill' && (liquids[selectedLiquidId] ?? 0) < 1) { useUi.getState().toast({ icon: '🧴', title: 'Нет выбранной жидкости', text: 'Выбери флакон с остатком или закупи его в магазине.', tone: 'bad' }); sfx.play('error'); return; }
+    if (step === 'fill' && (liquids[selectedLiquidId] ?? 0) < (m?.liquidMl ?? 1)) { useUi.getState().toast({ icon: '🧴', title: 'Нет выбранной жидкости', text: `Нужно ${m?.liquidMl ?? 1} мл. Выбери подходящий запас или закупи жидкость.`, tone: 'bad' }); sfx.play('error'); return; }
     if (step !== 'fill' && cfg.supply && (supplies[cfg.supply] ?? 0) < cfg.qty) {
       useUi.getState().toast({ icon: '📭', title: 'Нет расходников', text: `${SUPPLY_BY_ID[cfg.supply]?.label}: нужно ${cfg.qty}. Загляни в магазин.`, tone: 'bad' });
       sfx.play('error');
@@ -263,13 +263,13 @@ export function BenchScreen() {
         </div>
       </section>
 
-      <section className="mt-3 rounded-[22px] border border-cyan-200/15 bg-slate-950/80 p-3"><div className="mb-2 text-[13px] font-black">🧴 Жидкость для следующей заправки</div><div className="grid gap-1.5">{LIQUIDS.map((item) => { const count = liquids[item.id] ?? 0; const active = selectedLiquidId === item.id; return <button key={item.id} type="button" disabled={count < 1} onClick={() => selectLiquid(item.id)} className={clsx('flex items-center gap-2 rounded-xl border p-2 text-left disabled:opacity-35', active ? 'border-cyan-200/50 bg-cyan-200/10' : 'border-white/10 bg-black/20')}><span className="h-8 w-8 rounded-lg" style={{ background: item.color }} /><span className="min-w-0 flex-1"><b className="block text-[10px]">{item.brand} · {item.name}</b><span className="text-[9px] text-white/45">{item.volumeMl} мл · качество {item.quality}%</span></span><b className="font-mono text-[12px]">{count}</b>{active && <span>✓</span>}</button>; })}</div><div className="mt-2 text-[9px] text-white/45">Заправка расходует один флакон выбранной позиции.</div></section>
+      <section className="mt-3 rounded-[22px] border border-cyan-200/15 bg-slate-950/80 p-3"><div className="mb-2 text-[13px] font-black">🧴 Жидкость для следующей заправки</div><div className="grid gap-1.5">{LIQUIDS.map((item) => { const count = liquids[item.id] ?? 0; const active = selectedLiquidId === item.id; return <button key={item.id} type="button" disabled={count < (m?.liquidMl ?? 1)} onClick={() => selectLiquid(item.id)} className={clsx('flex items-center gap-2 rounded-xl border p-2 text-left disabled:opacity-35', active ? 'border-cyan-200/50 bg-cyan-200/10' : 'border-white/10 bg-black/20')}><span className="h-8 w-8 rounded-lg" style={{ background: item.color }} /><span className="min-w-0 flex-1"><b className="block text-[10px]">{item.brand} · {item.name}</b><span className="text-[9px] text-white/45">{item.volumeMl} мл / флакон · качество {item.quality}%</span></span><span className="text-right"><b className="block font-mono text-[12px]">{count} мл</b><span className="text-[8px] text-white/40">≈{(count / item.volumeMl).toFixed(1)} фл.</span></span>{active && <span>✓</span>}</button>; })}</div><div className="mt-2 text-[9px] text-white/45">Заправка списывает объём резервуара устройства ({m?.liquidMl ?? 0} мл), остаток флакона сохраняется.</div></section>
 
       {/* этапы */}
       <div className="mt-3 grid grid-cols-2 gap-2">
         {STEPS.map((step) => {
           const cfg = STEP_COST[step];
-          const have = cfg.supply ? supplies[cfg.supply] ?? 0 : 1;
+          const have = step === 'fill' ? (liquids[selectedLiquidId] ?? 0) >= (m?.liquidMl ?? 1) : cfg.supply ? supplies[cfg.supply] ?? 0 : 1;
           const risk = device ? stepRisk(gstate, device, step) : 0;
           const curable = device ? device.faults.filter((f) => FAULT_BY_ID[f]?.fix === step).length : 0;
           const predicted = device ? stepQuality(gstate, step, 62) : 0;
@@ -360,6 +360,7 @@ export function BenchScreen() {
               <MiniGame
                 step={game}
                 skill={skill[game === 'battery' || game === 'board' ? 'solder' : game === 'test' ? 'diag' : 'hands']}
+                liquidInfo={game === 'fill' ? { brand: LIQUID_BY_ID[selectedLiquidId]?.brand ?? '', name: LIQUID_BY_ID[selectedLiquidId]?.name ?? '', color: LIQUID_BY_ID[selectedLiquidId]?.color ?? '#4cc2ff', flavor: LIQUID_BY_ID[selectedLiquidId]?.flavor ?? '', bottleMl: LIQUID_BY_ID[selectedLiquidId]?.volumeMl ?? 30, capacityMl: m?.liquidMl ?? 2, quality: LIQUID_BY_ID[selectedLiquidId]?.quality ?? 70 } : undefined}
                 onCancel={() => setGame(null)}
                 onDone={(quality) => {
                   const step = game;

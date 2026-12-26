@@ -15,6 +15,7 @@ import type { RepairStepId } from '../game/types';
 
 export interface GameProps {
   skill: number; // 0..6
+  liquidInfo?: { brand: string; name: string; color: string; flavor: string; bottleMl: number; capacityMl: number; quality: number };
   onDone: (quality: number) => void;
   onCancel: () => void;
 }
@@ -330,7 +331,7 @@ function BoardGame({ onDone, onCancel, skill }: GameProps) {
 
 /* ---------------- 5. Заправка: анимированная заливка ---------------- */
 
-function FillGame({ onDone, onCancel }: GameProps) {
+function FillGame({ onDone, onCancel, liquidInfo }: GameProps) {
   const [level, setLevel] = useState(0);
   const [pouring, setPouring] = useState(false);
   const done = useRef(false);
@@ -380,14 +381,18 @@ function FillGame({ onDone, onCancel }: GameProps) {
     sfx.play(inBand ? 'success' : 'error');
     haptic(inBand ? 'success' : 'medium');
     field.spawn('drops', window.innerWidth / 2, window.innerHeight * 0.5, inBand ? 12 : 22);
-    onDone(q);
+    const liquidBonus = ((liquidInfo?.quality ?? 70) - 70) * 0.15;
+    onDone(Math.max(0, Math.min(100, Math.round(q + liquidBonus))));
   };
 
   const inBand = level >= 74 && level <= 90;
+  const filledMl = ((liquidInfo?.capacityMl ?? 0) * Math.min(100, level)) / 100;
 
   return (
     <Frame step="fill" hint="Наклони флакон, останови поток и зафиксируй уровень." progress={Math.min(100, level)} onCancel={onCancel}>
       <div className="rounded-2xl border border-white/10 p-3" style={{ background: 'radial-gradient(60% 70% at 50% 80%, #1b2b45, #080d18)' }}>
+        <div className="mb-2 flex items-center justify-between text-[9px] text-white/55"><span>{liquidInfo?.brand} · {liquidInfo?.name}</span><span>{liquidInfo?.flavor} · качество {liquidInfo?.quality ?? 70}%</span></div>
+        <div className="mb-2 flex items-center justify-between text-[9px] text-white/45"><span>Резервуар: {liquidInfo?.capacityMl ?? 0} мл</span><span>Флакон: {liquidInfo?.bottleMl ?? 0} мл</span></div>
         <div className="mb-2 flex items-center justify-between gap-2">
           <div>
             <div className="text-[10px] font-black uppercase tracking-wider text-white/45">Уровень жидкости</div>
@@ -411,7 +416,7 @@ function FillGame({ onDone, onCancel }: GameProps) {
             <div className="relative h-[86px] w-[48px] rounded-xl border border-white/30 bg-gradient-to-br from-slate-200/35 via-slate-400/20 to-slate-900/70 shadow-xl">
               <div className="absolute -top-3 left-[16px] h-4 w-4 rounded-t-md border border-white/30 bg-slate-300/50" />
               <div className="absolute -top-5 left-[18px] h-3 w-3 rounded-sm bg-slate-200/70" />
-              <div className="absolute inset-x-1 top-7 rounded-md border border-white/15 bg-amber/15 py-2 text-center text-[8px] font-black tracking-widest text-amber">LIQUID</div>
+              <div className="absolute inset-x-1 top-7 rounded-md border border-white/15 py-2 text-center text-[7px] font-black tracking-wide" style={{ background: liquidInfo?.color ?? '#4cc2ff', color: '#07111f' }}>{liquidInfo?.name ?? 'LIQUID'}</div>
               <div className="absolute bottom-1 left-1/2 h-1 w-5 -translate-x-1/2 rounded-full bg-white/30" />
             </div>
           </motion.div>
@@ -420,14 +425,14 @@ function FillGame({ onDone, onCancel }: GameProps) {
           {pouring && (
             <>
               <motion.div
-                className="absolute left-[49%] top-[54px] z-10 w-[3px] rounded-full bg-gradient-to-b from-amber/70 via-amber to-amber/50 shadow-[0_0_10px_rgba(255,179,71,.7)]"
+                className="absolute left-[49%] top-[54px] z-10 w-[3px] rounded-full shadow-lg" style={{ background: liquidInfo?.color ?? '#4cc2ff' }}
                 animate={{ height: [78, 88, 78], opacity: [0.75, 1, 0.75] }}
                 transition={{ duration: 0.45, repeat: Infinity, ease: 'easeInOut' }}
               />
               {[0, 1, 2].map((i) => (
                 <motion.div
                   key={i}
-                  className="absolute left-[48.5%] top-[120px] z-20 h-2 w-2 rounded-full bg-amber shadow-[0_0_8px_rgba(255,179,71,.8)]"
+                  className="absolute left-[48.5%] top-[120px] z-20 h-2 w-2 rounded-full shadow-lg" style={{ background: liquidInfo?.color ?? '#4cc2ff' }}
                   animate={{ y: [0, 28, 56], opacity: [0, 1, 0] }}
                   transition={{ duration: 0.65, delay: i * 0.2, repeat: Infinity, ease: 'linear' }}
                 />
@@ -438,9 +443,9 @@ function FillGame({ onDone, onCancel }: GameProps) {
           {/* Прозрачный резервуар */}
           <div className="absolute bottom-3 left-1/2 z-10 h-28 w-[86px] -translate-x-1/2 overflow-hidden rounded-b-[22px] rounded-t-lg border-2 border-white/35 bg-slate-200/[.06] shadow-[inset_0_0_18px_rgba(255,255,255,.08)]">
             <div className="absolute inset-x-0 bottom-0 h-[90%] bg-mint/[.08]" />
-            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-amber via-amber/85 to-amber/55 transition-[height] duration-75" style={{ height: `${Math.min(100, level)}%` }}>
+            <div className="absolute inset-x-0 bottom-0 transition-[height] duration-75" style={{ height: `${Math.min(100, level)}%`, background: `linear-gradient(to top, ${liquidInfo?.color ?? "#4cc2ff"}, ${liquidInfo?.color ?? "#4cc2ff"}bb)` }}>
               <motion.div
-                className="absolute -top-1 left-0 h-2 w-full rounded-[50%] bg-amber/90"
+                className="absolute -top-1 left-0 h-2 w-full rounded-[50%]" style={{ background: liquidInfo?.color ?? '#4cc2ff' }}
                 animate={pouring ? { scaleY: [0.75, 1.2, 0.75], x: [-2, 2, -2] } : { scaleY: 1, x: 0 }}
                 transition={{ duration: 0.8, repeat: pouring ? Infinity : 0, ease: 'easeInOut' }}
               />
@@ -449,7 +454,7 @@ function FillGame({ onDone, onCancel }: GameProps) {
             <div className="absolute inset-x-0 bottom-[10%] h-[16%] bg-mint/10" />
             <div className="absolute inset-x-0 bottom-2 text-center text-[8px] font-black tracking-widest text-white/65">TANK</div>
           </div>
-          <div className="absolute bottom-1 right-2 text-[8px] font-bold text-white/35">РЕЗЕРВУАР</div>
+          <div className="absolute bottom-1 right-2 text-[8px] font-bold text-white/55">{filledMl.toFixed(1)} / {liquidInfo?.capacityMl ?? 0} мл</div>
         </div>
 
         <div className="mt-3 grid grid-cols-2 gap-2">
@@ -471,7 +476,7 @@ function FillGame({ onDone, onCancel }: GameProps) {
           </button>
         </div>
         <div className="mt-2 text-center text-[10px] leading-relaxed text-white/50">
-          Зелёная отметка — цель <b className="text-mint">74–90%</b>. Флакон наклоняется автоматически. Останови поток и подтверди результат.
+          Зелёная отметка — цель <b className="text-mint">74–90%</b>. Сейчас в баке: {filledMl.toFixed(1)} мл из {liquidInfo?.capacityMl ?? 0} мл. Останови поток и подтверди результат.
         </div>
       </div>
     </Frame>
@@ -608,8 +613,8 @@ function TestGame({ onDone, onCancel }: GameProps) {
 
 /* ---------------- диспетчер ---------------- */
 
-export function MiniGame({ step, skill, onDone, onCancel }: { step: RepairStepId } & GameProps) {
-  const props: GameProps = { skill, onDone, onCancel };
+export function MiniGame({ step, skill, onDone, onCancel, liquidInfo }: { step: RepairStepId } & GameProps) {
+  const props: GameProps = { skill, onDone, onCancel, liquidInfo };
   const reduced = useUi((s) => s.reducedMotion);
   // при reduced-motion — простое «кольцо-момент»: ловишь зону тапом один раз
   if (reduced) return <SimpleTapGame step={step} onDone={onDone} onCancel={onCancel} />;
