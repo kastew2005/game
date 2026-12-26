@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useGame } from '../game/store';
+import { useGame, type GameStore } from '../game/store';
 import { model, MODELS, RARITY_COLOR, RARITY_LABEL } from '../game/data/devices';
 import { useUi } from '../ui/uiStore';
 import { Sheet } from '../components/Sheet';
@@ -489,8 +489,8 @@ function AdminPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
     useGame.setState((s) => ({ money: mode === 'add' ? s.money + value : value }));
     useUi.getState().toast({ icon: '💰', title: 'Экономика обновлена', text: mode === 'add' ? '+' + value.toLocaleString('ru-RU') + ' Br' : 'Баланс: ' + value.toLocaleString('ru-RU') + ' Br', tone: 'good' });
   };
-  const action = (title: string, text: string, patch: Parameters<typeof useGame.setState>[0]) => {
-    useGame.setState(patch as never);
+  const action = (title: string, text: string, patch: (state: GameStore) => Partial<GameStore>) => {
+    useGame.setState(patch);
     useUi.getState().toast({ icon: '🛠️', title, text, tone: 'good' });
   };
   const tabs = [
@@ -530,16 +530,16 @@ function AdminPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
       {tab === 'player' && <>
         <div className="rounded-xl bg-black/20 p-3"><div className="text-[10px] text-white/50">Репутация: {Math.round(rep)} / 100</div><input aria-label="Репутация" type="range" min="0" max="100" value={Math.round(rep)} onChange={(e) => useGame.setState({ rep: Number(e.target.value) })} className="mt-2 w-full accent-emerald-300" /></div>
         <div className="mt-2 grid grid-cols-2 gap-2">
-          <button onClick={() => action('Энергия восстановлена', 'Очки действий восполнены.', { ap: 6 })} className="rounded-xl bg-sky-300 py-3 text-[10px] font-black text-slate-950">⚡ Восстановить AP</button>
-          <button onClick={() => action('Навыки улучшены', 'Все навыки установлены на максимум.', { skills: { diag: 5, solder: 5, hands: 5, trade: 5, charm: 5 } })} className="rounded-xl bg-violet-300 py-3 text-[10px] font-black text-slate-950">★ Все навыки MAX</button>
-          <button onClick={() => action('Инвентарь усилен', 'Состояние устройств восстановлено.', { inventory: inventory.map((d) => ({ ...d, stats: { case:100,battery:100,board:100,coil:100,liquid:100,clean:100 }, faults: [], known: [], diagnosed: true, condition: 100 })) })} className="col-span-2 rounded-xl border border-emerald-300/20 bg-emerald-300/10 py-3 text-[10px] font-black text-emerald-100">🔧 Починить все устройства в инвентаре</button>
+          <button onClick={() => action('Энергия восстановлена', 'Очки действий восполнены.', (s) => ({ ap: 6 }))} className="rounded-xl bg-sky-300 py-3 text-[10px] font-black text-slate-950">⚡ Восстановить AP</button>
+          <button onClick={() => action('Навыки улучшены', 'Все навыки установлены на максимум.', (s) => ({ skills: { diag: 5, solder: 5, hands: 5, trade: 5, charm: 5 } }))} className="rounded-xl bg-violet-300 py-3 text-[10px] font-black text-slate-950">★ Все навыки MAX</button>
+          <button onClick={() => action('Инвентарь усилен', 'Состояние устройств восстановлено.', (s) => ({ inventory: s.inventory.map((d) => ({ ...d, stats: { case:100,battery:100,board:100,coil:100,liquid:100,clean:100 }, faults: [], known: [], diagnosed: true, condition: 100 })) }))} className="col-span-2 rounded-xl border border-emerald-300/20 bg-emerald-300/10 py-3 text-[10px] font-black text-emerald-100">🔧 Починить все устройства в инвентаре</button>
         </div>
       </>}
       {tab === 'world' && <>
         <div className="grid grid-cols-2 gap-2">
-          <button onClick={() => action('Новый день', 'Игровой день увеличен на 1.', { day: day + 1, slot: 0, ap: 3 })} className="rounded-xl bg-amber-300 py-3 text-[10px] font-black text-slate-950">☀️ +1 игровой день</button>
-          <button onClick={() => action('Время обновлено', 'Начался новый период.', { slot: 0, ap: 6 })} className="rounded-xl bg-sky-300 py-3 text-[10px] font-black text-slate-950">⏭ Сбросить период</button>
-          <button onClick={() => action('События очищены', 'Очередь событий пуста.', { eventQueue: [] })} className="col-span-2 rounded-xl border border-white/10 bg-white/5 py-3 text-[10px] font-black">Очистить очередь событий</button>
+          <button onClick={() => action('Новый день', 'Игровой день увеличен на 1.', (s) => ({ day: s.day + 1, slot: 0, ap: 3 }))} className="rounded-xl bg-amber-300 py-3 text-[10px] font-black text-slate-950">☀️ +1 игровой день</button>
+          <button onClick={() => action('Время обновлено', 'Начался новый период.', (s) => ({ slot: 0, ap: 6 }))} className="rounded-xl bg-sky-300 py-3 text-[10px] font-black text-slate-950">⏭ Сбросить период</button>
+          <button onClick={() => action('События очищены', 'Очередь событий пуста.', (s) => ({ eventQueue: [] }))} className="col-span-2 rounded-xl border border-white/10 bg-white/5 py-3 text-[10px] font-black">Очистить очередь событий</button>
         </div>
         <p className="mt-3 text-[9px] leading-relaxed text-white/40">Смена дня напрямую меняет календарь игры; используй её для тестирования циклов и ежедневных заказов.</p>
       </>}
