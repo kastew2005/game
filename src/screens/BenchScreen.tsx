@@ -210,7 +210,7 @@ export function BenchScreen() {
             </div>
             <div className="min-w-0">
               <div className="text-[9px] font-black uppercase tracking-[.16em] text-white/40">Объект осмотра</div>
-              <div className="mt-1 text-[13px] font-black leading-tight">{m.brand} {m.name}</div>
+              <div className="mt-1 text-[13px] font-black leading-tight">{m?.brand ?? 'Устройство'} {m?.name ?? ''}</div>
               <div className="mt-1 text-[9px] text-white/45">Подсветка выбранного узла отображается непосредственно на модели.</div>
               <div className="mt-3 rounded-xl border border-white/[.07] bg-white/[.035] p-2">
                 <div className="text-[8px] uppercase tracking-wider text-white/40">Выбранный узел</div>
