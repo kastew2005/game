@@ -385,6 +385,7 @@ function FillGame({ onDone, onCancel, liquidInfo }: GameProps) {
   };
 
   const inBand = level >= 74 && level <= 90;
+  const filledMl = ((liquidInfo?.capacityMl ?? 0) * Math.min(100, level)) / 100;
 
   return (
     <Frame step="fill" hint="Наклони флакон, останови поток и зафиксируй уровень." progress={Math.min(100, level)} onCancel={onCancel}>
@@ -441,7 +442,7 @@ function FillGame({ onDone, onCancel, liquidInfo }: GameProps) {
           {/* Прозрачный резервуар */}
           <div className="absolute bottom-3 left-1/2 z-10 h-28 w-[86px] -translate-x-1/2 overflow-hidden rounded-b-[22px] rounded-t-lg border-2 border-white/35 bg-slate-200/[.06] shadow-[inset_0_0_18px_rgba(255,255,255,.08)]">
             <div className="absolute inset-x-0 bottom-0 h-[90%] bg-mint/[.08]" />
-            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-amber via-amber/85 to-amber/55 transition-[height] duration-75" style={{ height: `${Math.min(100, level)}%` }}>
+            <div className="absolute inset-x-0 bottom-0 transition-[height] duration-75" style={{ height: `${Math.min(100, level)}%`, background: `linear-gradient(to top, ${liquidInfo?.color ?? "#4cc2ff"}, ${liquidInfo?.color ?? "#4cc2ff"}bb)` }}>
               <motion.div
                 className="absolute -top-1 left-0 h-2 w-full rounded-[50%]" style={{ background: liquidInfo?.color ?? '#4cc2ff' }}
                 animate={pouring ? { scaleY: [0.75, 1.2, 0.75], x: [-2, 2, -2] } : { scaleY: 1, x: 0 }}
@@ -452,7 +453,7 @@ function FillGame({ onDone, onCancel, liquidInfo }: GameProps) {
             <div className="absolute inset-x-0 bottom-[10%] h-[16%] bg-mint/10" />
             <div className="absolute inset-x-0 bottom-2 text-center text-[8px] font-black tracking-widest text-white/65">TANK</div>
           </div>
-          <div className="absolute bottom-1 right-2 text-[8px] font-bold text-white/35">РЕЗЕРВУАР</div>
+          <div className="absolute bottom-1 right-2 text-[8px] font-bold text-white/55">{filledMl.toFixed(1)} / {liquidInfo?.capacityMl ?? 0} мл</div>
         </div>
 
         <div className="mt-3 grid grid-cols-2 gap-2">
@@ -474,7 +475,7 @@ function FillGame({ onDone, onCancel, liquidInfo }: GameProps) {
           </button>
         </div>
         <div className="mt-2 text-center text-[10px] leading-relaxed text-white/50">
-          Зелёная отметка — цель <b className="text-mint">74–90%</b>. Номинальный объём: {liquidInfo?.capacityMl ?? 0} мл. Останови поток и подтверди результат.
+          Зелёная отметка — цель <b className="text-mint">74–90%</b>. Сейчас в баке: {filledMl.toFixed(1)} мл из {liquidInfo?.capacityMl ?? 0} мл. Останови поток и подтверди результат.
         </div>
       </div>
     </Frame>
