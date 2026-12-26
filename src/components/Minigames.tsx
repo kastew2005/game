@@ -328,73 +328,107 @@ function BoardGame({ onDone, onCancel, skill }: GameProps) {
   );
 }
 
-/* ---------------- 5. Заправка (держи и отпускай) ---------------- */
+/* ---------------- 5. Заправка: контроль уровня ---------------- */
 
 function FillGame({ onDone, onCancel }: GameProps) {
   const [level, setLevel] = useState(0);
-  const holding = useRef(false);
+  const [pouring, setPouring] = useState(false);
   const done = useRef(false);
-  const [spill, setSpill] = useState(0);
+  const levelRef = useRef(0);
 
   useEffect(() => {
+    if (!pouring || done.current) return;
     let raf = 0;
     let last = performance.now();
     const loop = (now: number) => {
-      const dt = (now - last) / 1000;
+      const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      setLevel((l) => {
-        if (done.current) return l;
-        const nl = l + (holding.current ? 42 : -6) * dt;
-        if (nl > 100) {
-          setSpill((s) => s + 1);
-          if (!done.current) {
-            done.current = true;
-            sfx.play('error');
-            haptic('heavy');
-            setTimeout(() => onDone(28), 300);
-          }
-          return 100;
-        }
-        return Math.max(0, nl);
-      });
+      const next = Math.min(101, levelRef.current + 28 * dt);
+      levelRef.current = next;
+      setLevel(next);
+      if (next > 100 && !done.current) {
+        done.current = true;
+        setPouring(false);
+        sfx.play('error');
+        haptic('heavy');
+        setTimeout(() => onDone(28), 300);
+        return;
+      }
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [onDone]);
+  }, [pouring, onDone]);
 
-  const release = () => {
+  const togglePouring = () => {
     if (done.current) return;
-    holding.current = false;
-    done.current = true;
-    const inBand = level >= 74 && level <= 94;
-    const q = inBand ? Math.round(100 - Math.abs(84 - level) * 1.8) : Math.round(Math.max(20, 70 - Math.abs(84 - level) * 1.2));
-    sfx.play(inBand ? 'fill' : 'error');
-    haptic(inBand ? 'success' : 'medium');
-    field.spawn('drops', window.innerWidth / 2, window.innerHeight * 0.5, inBand ? 12 : 22);
-    setTimeout(() => onDone(q), 250);
+    setPouring((active) => {
+      const next = !active;
+      sfx.play(next ? 'fill' : 'tap');
+      haptic('light');
+      return next;
+    });
   };
 
+  const confirm = () => {
+    if (done.current || pouring || level <= 0) return;
+    done.current = true;
+    const inBand = level >= 74 && level <= 90;
+    const q = inBand
+      ? Math.round(100 - Math.abs(82 - level) * 1.8)
+      : Math.round(Math.max(20, 70 - Math.abs(82 - level) * 1.2));
+    sfx.play(inBand ? 'success' : 'error');
+    haptic(inBand ? 'success' : 'medium');
+    field.spawn('drops', window.innerWidth / 2, window.innerHeight * 0.5, inBand ? 12 : 22);
+    onDone(q);
+  };
+
+  const inBand = level >= 74 && level <= 90;
+
   return (
-    <Frame step="fill" hint="Держи: лей жидкость. Отпусти в зелёной зоне (74–94%)" onCancel={onCancel} progress={level}>
-      <div className="grid h-56 place-items-center rounded-2xl border border-white/10" style={{ background: 'radial-gradient(50% 60% at 50% 80%, #1b2b45, #080d18)' }}>
-        <div
-          className="relative h-44 w-24 overflow-hidden rounded-2xl border-2 border-black/50 bg-slate-200/5"
-          onPointerDown={(e) => {
-            e.currentTarget.setPointerCapture(e.pointerId);
-            holding.current = true;
-            sfx.play('fill');
-          }}
-          onPointerUp={release}
-          onPointerCancel={release}
-          style={{ touchAction: 'none' }}
-        >
-          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-amber to-amber/40 transition-[height] duration-75" style={{ height: `${level}%` }} />
-          <div className="absolute inset-x-0 h-[20%] bg-mint/20" style={{ bottom: '74%' }} />
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="steam absolute h-2 w-2 rounded-full bg-white/40" style={{ left: `${20 + i * 25}%`, bottom: `${level}%`, animationDelay: `${i * 0.4}s` }} />
-          ))}
-          {spill > 0 && <div className="absolute inset-0 bg-blood/25" />}
+    <Frame step="fill" hint="Включи подачу, останови её и подтверди уровень жидкости." progress={Math.min(100, level)} onCancel={onCancel}>
+      <div className="rounded-2xl border border-white/10 p-3" style={{ background: 'radial-gradient(60% 70% at 50% 80%, #1b2b45, #080d18)' }}>
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <div>
+            <div className="text-[10px] font-black uppercase tracking-wider text-white/45">Уровень заполнения</div>
+            <div className={clsx('font-mono text-2xl font-black', inBand ? 'text-mint' : level > 90 ? 'text-amber' : 'text-white')}>
+              {Math.round(Math.min(100, level))}%
+            </div>
+          </div>
+          <div className={clsx('rounded-xl border px-2.5 py-2 text-[10px] font-black', inBand ? 'border-mint/30 bg-mint/10 text-mint' : level > 90 ? 'border-amber/30 bg-amber/10 text-amber' : 'border-white/10 bg-white/5 text-white/55')}>
+            {inBand ? 'ИДЕАЛЬНЫЙ УРОВЕНЬ' : level > 90 ? 'ОСТОРОЖНО · ПЕРЕЛИВ' : pouring ? 'ИДЁТ ЗАПРАВКА' : 'ГОТОВ К ЗАПРАВКЕ'}
+          </div>
+        </div>
+
+        <div className="relative mx-auto h-48 w-28 overflow-hidden rounded-[22px] border-2 border-white/20 bg-slate-200/[.04] shadow-inner">
+          <div className="absolute inset-x-0 bottom-0 transition-[height] duration-75" style={{ height: '90%', background: 'linear-gradient(180deg,rgba(95,208,168,.10),rgba(95,208,168,.18))' }} />
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-amber to-amber/45 transition-[height] duration-75" style={{ height: `${Math.min(100, level)}%` }} />
+          <div className="absolute inset-x-0 border-y border-mint/60 bg-mint/20" style={{ bottom: '10%', height: '16%' }} />
+          <div className="absolute inset-x-0 bottom-[26%] border-t border-dashed border-mint/70" />
+          <div className="absolute inset-x-0 bottom-2 text-center text-[9px] font-black text-white/65">БАК</div>
+          {pouring && <div className="absolute -top-1 left-1/2 h-8 w-1 -translate-x-1/2 rounded-full bg-amber shadow-[0_0_14px_rgba(255,179,71,.8)]" />}
+        </div>
+
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={togglePouring}
+            disabled={done.current}
+            className={clsx('rounded-xl py-3 text-[12px] font-black tap-pop', pouring ? 'border border-amber/40 bg-amber/15 text-amber' : 'bg-ice/90 text-ink')}
+          >
+            {pouring ? 'Ⅱ  Остановить' : '▶  Начать заливку'}
+          </button>
+          <button
+            type="button"
+            onClick={confirm}
+            disabled={pouring || level <= 0 || done.current}
+            className={clsx('rounded-xl py-3 text-[12px] font-black tap-pop', !pouring && level > 0 && !done.current ? 'bg-mint/90 text-ink' : 'bg-white/5 text-white/30')}
+          >
+            ✓  Зафиксировать
+          </button>
+        </div>
+        <div className="mt-2 text-center text-[10px] leading-relaxed text-white/50">
+          Цель — зелёная зона <b className="text-mint">74–90%</b>. Заправку можно остановить в любой момент, затем нажми «Зафиксировать».
         </div>
       </div>
     </Frame>
