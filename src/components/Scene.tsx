@@ -116,6 +116,31 @@ function SceneBase({ slot, weather, day, locationId }: Props) {
           transform: `translate3d(${reduced ? 0 : Math.sin(day) * 14}px, ${slot === 3 ? 30 : -10}px, 0)`,
         }}
       />
+      {/* атмосферное освещение: мягкие лучи, дымка и отражённый свет */}
+      <div className="scene-atmosphere">
+        <div className="scene-bloom scene-bloom-left" />
+        <div className="scene-bloom scene-bloom-right" />
+        {!reduced && (
+          <>
+            <motion.div
+              className="scene-light-beam scene-light-beam-a"
+              animate={{ x: [-24, 28, -24], opacity: [0.12, 0.3, 0.12] }}
+              transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
+            />
+            <motion.div
+              className="scene-light-beam scene-light-beam-b"
+              animate={{ x: [20, -22, 20], opacity: [0.08, 0.2, 0.08] }}
+              transition={{ duration: 24, repeat: Infinity, ease: 'easeInOut' }}
+            />
+          </>
+        )}
+        {night && !reduced && (
+          <>
+            <motion.div className="scene-headlight scene-headlight-a" animate={{ x: ['-20vw', '115vw'], opacity: [0, .8, 0] }} transition={{ duration: 8, repeat: Infinity, repeatDelay: 3, ease: 'linear' }} />
+            <motion.div className="scene-headlight scene-headlight-b" animate={{ x: ['110vw', '-20vw'], opacity: [0, .65, 0] }} transition={{ duration: 11, repeat: Infinity, repeatDelay: 5, ease: 'linear', delay: 2 }} />
+          </>
+        )}
+      </div>
       {/* неон вечернего города */}
       <div
         className="absolute inset-x-0 bottom-0 h-[45%]"
