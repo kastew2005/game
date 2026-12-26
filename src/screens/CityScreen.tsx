@@ -36,10 +36,13 @@ export function CityScreen() {
 
   return (
     <div className="scroll-y h-full px-3 pb-[110px] pt-2">
-      <div className="mb-2 flex items-end justify-between">
+      <div className="relative mb-3 overflow-hidden rounded-[24px] border border-white/10 bg-slate-950/75 p-3.5 shadow-[0_14px_34px_-24px_rgba(0,0,0,.95)]">
+        <div className="pointer-events-none absolute -right-8 -top-12 h-32 w-32 rounded-full bg-sky-300/10 blur-3xl" />
+        <div className="relative flex items-end justify-between gap-2">
         <div>
-          <h2 className="text-[19px] font-black leading-none">Район</h2>
-          <p className="mt-1 text-[12px] opacity-60">Осматривай лавки, урны и лотки. Время идёт.</p>
+          <div className="mb-1 text-[9px] font-black uppercase tracking-[.24em] text-sky-200/55">Городская карта · поиск возможностей</div>
+          <h2 className="text-[22px] font-black leading-none tracking-tight">Район</h2>
+          <p className="mt-1 text-[11px] text-white/55">Шесть точек. У каждой — свои сделки и риски.</p>
         </div>
         <AnimatePresence>
           {finds.length > 0 && (
@@ -91,7 +94,7 @@ export function CityScreen() {
                     layout
                     whileTap={{ scale: 0.97 }}
                     onClick={() => { setSelectedLocation(loc.id); if (isLocked) sfx.play('error'); else { sfx.play('back'); haptic('light'); } }}
-                    className={clsx('relative min-h-[112px] overflow-hidden rounded-2xl border p-3 text-left transition-all', active ? 'border-ice/60 shadow-[0_0_22px_-10px_rgba(76,194,255,.8)]' : 'border-white/10', isLocked && 'opacity-65')}
+                    className={clsx('relative min-h-[124px] overflow-hidden rounded-[20px] border p-3 text-left shadow-[0_12px_26px_-20px_rgba(0,0,0,.95)] transition-all', active ? 'border-sky-200/65 ring-1 ring-sky-200/15 shadow-[0_0_26px_-12px_rgba(125,211,252,.85)]' : 'border-white/10', isLocked && 'opacity-55 grayscale-[.2]')}
                     style={{ background: `linear-gradient(145deg, ${loc.scene[0]}, ${loc.scene[1]})` }}
                   >
                     <div className="absolute -right-2 -top-4 text-[66px] opacity-[.14]">{loc.icon}</div>
@@ -108,18 +111,19 @@ export function CityScreen() {
             </div>
 
             <AnimatePresence mode="wait">
-              <motion.div key={selected.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: .18 }} className="mt-3 overflow-hidden rounded-[24px] border border-white/10 bg-slate-950/75 shadow-[0_18px_42px_-24px_rgba(0,0,0,.95)]">
-                <div className="relative h-[138px] overflow-hidden" style={{ background: `linear-gradient(135deg,${selected.scene[0]},${selected.scene[1]})` }}>
+              <motion.div key={selected.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: .18 }} className="mt-3 overflow-hidden rounded-[26px] border border-white/10 bg-slate-950/85 shadow-[0_22px_48px_-24px_rgba(0,0,0,.98)] backdrop-blur-xl">
+                <div className="relative h-[168px] overflow-hidden" style={{ background: `linear-gradient(135deg,${selected.scene[0]},${selected.scene[1]})` }}>
                   <div className="absolute inset-0 opacity-30" style={{ backgroundImage: 'linear-gradient(90deg,transparent 49%,rgba(255,255,255,.12) 50%,transparent 51%),linear-gradient(0deg,transparent 49%,rgba(255,255,255,.08) 50%,transparent 51%)', backgroundSize: '28px 28px' }} />
                   <div className="absolute bottom-0 left-0 right-0 h-[68%] flex items-end justify-around px-3">
                     {[0,1,2,3,4,5,6].map((n) => <div key={n} className="w-[12%] rounded-t-md border border-white/10 bg-slate-950/45" style={{ height: `${30 + ((n * 17 + selected.id.length * 9) % 62)}%` }}><div className="grid h-full grid-cols-2 gap-1 p-1 opacity-45">{[0,1,2,3].map((v) => <i key={v} className="rounded-[2px] bg-amber/60" />)}</div></div>)}
                   </div>
-                  <div className="absolute bottom-3 left-4 text-[74px] leading-none drop-shadow-2xl">{selected.icon}</div>
+                  <div className="absolute bottom-3 left-4 text-[86px] leading-none drop-shadow-[0_12px_18px_rgba(0,0,0,.65)]">{selected.icon}</div>
                   <div className="absolute right-3 top-3 rounded-full border border-white/15 bg-black/25 px-2.5 py-1 text-[9px] font-black tracking-[.14em]">{profile.district}</div>
                   <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-slate-950/90 to-transparent" />
                   <div className="absolute bottom-3 right-4 text-right"><div className="text-[10px] font-bold text-white/65">{profile.mood}</div><div className="text-[17px] font-black">{selected.name}</div></div>
                 </div>
-                <div className="p-3">
+                <div className="p-3.5">
+                  <div className="mb-2 flex items-center justify-between gap-2"><span className="text-[9px] font-black uppercase tracking-[.2em] text-sky-200/55">Паспорт локации</span><span className="rounded-full border border-white/10 bg-white/[.04] px-2 py-1 text-[9px] font-bold text-white/55">ДОСТУП {isOpen ? 'ОТКРЫТ' : 'ЗАКРЫТ'}</span></div>
                   <p className="text-[11.5px] leading-relaxed text-white/75">{profile.story}</p>
                   <div className="mt-3 grid grid-cols-2 gap-2">
                     <div className="rounded-xl border border-white/8 bg-white/[.04] p-2.5"><div className="text-[9px] uppercase tracking-wider text-white/45">Атмосфера</div><div className="mt-1 text-[10.5px] font-semibold">{profile.sounds}</div></div>
