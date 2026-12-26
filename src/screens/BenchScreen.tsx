@@ -131,12 +131,30 @@ export function BenchScreen() {
                   <div>скрытых косяков: <b className="text-amber">{device.faults.filter((f) => !device.known.includes(f)).length}</b></div>
                 </div>
               </div>
-              <div className="mt-2">
-                <div className="mb-1 flex items-center justify-between text-[10px] uppercase tracking-wide opacity-55">
-                  <span>разбор корпуса</span>
-                  <span>{Math.round(explode * 100)}%</span>
+              <div className="mt-2 rounded-xl border border-white/[.07] bg-black/20 p-2">
+                <div className="mb-2 flex items-center justify-between text-[10px] uppercase tracking-wide text-white/55">
+                  <span>Разборка устройства</span>
+                  <span className="font-mono text-ice">{Math.round(explode * 100)}%</span>
+                </div>
+                <div className="mb-2 grid grid-cols-3 gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => { setExplode(0); sfx.play('snap'); haptic('light'); }}
+                    className={clsx('rounded-lg border py-1.5 text-[9px] font-black tap-pop', explode < 0.15 ? 'border-mint/40 bg-mint/10 text-mint' : 'border-white/10 bg-white/[.04] text-white/60')}
+                  >Собрать</button>
+                  <button
+                    type="button"
+                    onClick={() => { setExplode(0.5); sfx.play('repair'); haptic('medium'); }}
+                    className={clsx('rounded-lg border py-1.5 text-[9px] font-black tap-pop', explode >= 0.15 && explode < 0.85 ? 'border-ice/40 bg-ice/10 text-ice' : 'border-white/10 bg-white/[.04] text-white/60')}
+                  >Частично</button>
+                  <button
+                    type="button"
+                    onClick={() => { setExplode(1); sfx.play('snap'); haptic('medium'); }}
+                    className={clsx('rounded-lg border py-1.5 text-[9px] font-black tap-pop', explode >= 0.85 ? 'border-grape/40 bg-grape/10 text-grape' : 'border-white/10 bg-white/[.04] text-white/60')}
+                  >Разобрать</button>
                 </div>
                 <input
+                  aria-label="Степень разборки устройства"
                   type="range"
                   min={0}
                   max={100}
@@ -145,6 +163,9 @@ export function BenchScreen() {
                   className="w-full accent-[#b57cff]"
                   style={{ touchAction: 'none' }}
                 />
+                <div className="mt-1 flex justify-between text-[8px] font-bold uppercase tracking-wider text-white/30">
+                  <span>Целое</span><span>Разобрано</span>
+                </div>
               </div>
             </div>
           </div>
