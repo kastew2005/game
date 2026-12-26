@@ -78,7 +78,7 @@ export function BenchScreen() {
   };
 
   return (
-    <div className="scroll-y h-full px-3 pb-[110px] pt-2">
+    <div className="scroll-y h-full bg-[#05080f] px-3 pb-[110px] pt-2 text-[#e8eefc]">
       <div className="relative mb-3 overflow-hidden rounded-[24px] border border-white/10 bg-slate-950/80 p-3.5 shadow-[0_14px_34px_-24px_rgba(0,0,0,.95)]">
         <div className="pointer-events-none absolute -right-8 -top-12 h-32 w-32 rounded-full bg-violet-300/10 blur-3xl" />
         <div className="relative flex items-end justify-between gap-2">
@@ -161,6 +161,58 @@ export function BenchScreen() {
             </button>
           )}
         </div>
+      )}
+
+      {/* интерактивная рабочая зона */}
+      {device && (
+        <motion.section
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="workbench-station mt-3 overflow-hidden rounded-[24px] border border-white/10 p-3"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <div className="text-[9px] font-black uppercase tracking-[.22em] text-ice/60">Рабочее место · модульный стенд</div>
+              <div className="mt-0.5 text-[14px] font-black">Зона осмотра</div>
+            </div>
+            <span className="rounded-full border border-mint/20 bg-mint/10 px-2.5 py-1 text-[9px] font-bold text-mint">● СТЕНД ГОТОВ</span>
+          </div>
+          <div className="workbench-grid mt-3 grid grid-cols-5 gap-1.5 rounded-2xl border border-white/[.07] p-2">
+            {([
+              { part: 'case' as PartKey, icon: '▱', label: 'Корпус', hint: 'Осмотр оболочки' },
+              { part: 'coil' as PartKey, icon: '〰', label: 'Испаритель', hint: 'Проверка нагрева' },
+              { part: 'battery' as PartKey, icon: '▥', label: 'Батарея', hint: 'Проверка питания' },
+              { part: 'board' as PartKey, icon: '⌘', label: 'Плата', hint: 'Контакты и цепи' },
+              { part: 'liquid' as PartKey, icon: '◉', label: 'Жидкость', hint: 'Канал подачи' },
+            ]).map((station) => (
+              <button
+                key={station.part}
+                type="button"
+                aria-label={station.hint}
+                onClick={() => {
+                  setFocus((current) => current === station.part ? null : station.part);
+                  sfx.play('multimeter');
+                  haptic('light');
+                }}
+                className={clsx(
+                  'workbench-tool flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl border px-1 py-2 text-center tap-pop',
+                  focus === station.part ? 'border-ice/50 bg-ice/15 text-ice' : 'border-white/[.06] bg-slate-950/45 text-white/65',
+                )}
+              >
+                <span className="text-[20px] leading-none">{station.icon}</span>
+                <span className="w-full truncate text-[8px] font-bold">{station.label}</span>
+              </button>
+            ))}
+          </div>
+          <div className="mt-2 flex items-center gap-2 rounded-xl border border-white/[.06] bg-black/20 px-2.5 py-2">
+            <span className="relative flex h-2 w-2 shrink-0">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-mint/50" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-mint" />
+            </span>
+            <span className="min-w-0 flex-1 text-[10px] text-white/55">{focus ? 'Выбран узел: подсветка включена на модели' : 'Выбери узел стенда, чтобы подсветить его на устройстве'}</span>
+            {focus && <button type="button" onClick={() => setFocus(null)} className="text-[9px] font-bold text-ice">Сбросить</button>}
+          </div>
+        </motion.section>
       )}
 
       {/* этапы */}
