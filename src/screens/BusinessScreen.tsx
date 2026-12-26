@@ -13,6 +13,7 @@ type BusinessSave = {
   completed: string[];
   trust: Record<string, number>;
   lastTalkDay: Record<string, number>;
+  relationshipRewards?: string[];
 };
 
 const SAVE_KEY = 'perekup:business:v1';
@@ -22,9 +23,9 @@ const UPGRADES = [
   { title: 'Магазин у остановки', cost: 500, income: 45, desc: 'Вывеска, витрина и стабильный поток района.' },
 ];
 const CONTACTS = [
-  { id: 'dimon', name: 'Димон', avatar: '🧢', role: 'Перекупщик', line: 'Слышь, если увидишь нормальный лот — маякни. Я тоже буду держать тебя в курсе.' },
-  { id: 'marina', name: 'Марина', avatar: '🧣', role: 'Постоянная клиентка', line: 'Мне нравится, что ты не пропадаешь. Будут хорошие варианты — сначала напиши мне.' },
-  { id: 'kolya', name: 'Коля-Паяльник', avatar: '🔥', role: 'Мастер', line: 'Руки набьёшь — приходи. Подскажу, где раздобыть инструмент и детали.' },
+  { id: 'dimon', name: 'Димон', avatar: '🧢', role: 'Перекупщик', specialty: 'Редкие лоты и выгодный торг', chapters: ['Слышь, если увидишь нормальный лот — маякни. Я тоже буду держать тебя в курсе.', 'Есть пара знакомых на рынке. Могу подсказать, у кого не стоит брать кота в мешке.', 'Давай работать по-честному: я нахожу варианты, ты проверяешь состояние. Оба в плюсе.', 'Считай, ты теперь свой. Если всплывёт интересный экземпляр — первым узнаешь.'] },
+  { id: 'marina', name: 'Марина', avatar: '🧣', role: 'Постоянная клиентка', specialty: 'Постоянные заказы и рекомендации', chapters: ['Мне нравится, что ты не пропадаешь. Будут хорошие варианты — сначала напиши мне.', 'Подруга тоже ищет надёжного мастера. Я могу вас познакомить.', 'Я уже советую тебя знакомым. Главное — не обещай того, чего не можешь сделать.', 'У меня к тебе доверие. Давай договоримся: сначала обсуждаем состояние и цену, потом сделка.'] },
+  { id: 'kolya', name: 'Коля-Паяльник', avatar: '🔥', role: 'Мастер', specialty: 'Мастерская и ремонтные советы', chapters: ['Руки набьёшь — приходи. Подскажу, где раздобыть инструмент и детали.', 'Вижу, стараешься. Покажу, как организовать рабочее место без лишних трат.', 'Есть у меня запас полезных расходников. Своим иногда отдаю по знакомству.', 'Теперь могу доверить тебе сложные заказы. Только сначала всё проверяй и не спеши.'] },
 ];
 const QUESTS = [
   { id: 'first-sale', title: 'Первый клиент', desc: 'Продай хотя бы один предмет.', goal: (s: any) => s.stats.sold >= 1, reward: 35, rep: 2, progress: (s: any) => Math.min(1, s.stats.sold) },
@@ -111,10 +112,15 @@ export function BusinessScreen() {
 
   const talk = (id: string) => {
     if (save.lastTalkDay[id] === day) return;
-    setSave((s) => ({ ...s, trust: { ...s.trust, [id]: Math.min(5, (s.trust[id] ?? 0) + 1) }, lastTalkDay: { ...s.lastTalkDay, [id]: day } }));
     const person = CONTACTS.find((p) => p.id === id);
-    setNotice(person?.line ?? 'На связи.');
-    useUi.getState().toast({ icon: '💬', title: 'Контакт укреплён', text: 'Знакомство становится полезнее.', tone: 'info' });
+    const nextTrust = Math.min(10, (save.trust[id] ?? 0) + 1);
+    const milestone = nextTrust >= 3 && nextTrust % 3 === 0 ? `${id}-${nextTrust}` : '';
+    const rewardTaken = milestone && (save.relationshipRewards ?? []).includes(milestone);
+    const reward = milestone && !rewardTaken ? 20 + nextTrust * 3 : 0;
+    setSave((s) => ({ ...s, trust: { ...s.trust, [id]: nextTrust }, lastTalkDay: { ...s.lastTalkDay, [id]: day }, relationshipRewards: reward ? [...(s.relationshipRewards ?? []), milestone] : (s.relationshipRewards ?? []) }));
+    setNotice(person?.chapters[Math.min(3, Math.floor((nextTrust - 1) / 3))] ?? 'На связи.');
+    if (reward) useGame.setState((s) => ({ money: s.money + reward, stats: { ...s.stats, earned: s.stats.earned + reward } }));
+    useUi.getState().toast({ icon: '💬', title: nextTrust % 3 === 0 ? 'Новый уровень знакомства' : 'Контакт укреплён', text: reward ? `Доверие выросло. За полезное знакомство: +${reward} Br.` : 'Знакомство становится полезнее.', tone: 'info' });
   };
 
   const bid = (lot: (typeof availableLots)[number], ratio: number) => {
@@ -167,7 +173,7 @@ export function BusinessScreen() {
 
       <Section title="Знакомые района" icon="🤝">
         <div className="grid gap-2">
-          {CONTACTS.map((p) => <div key={p.id} className="business-card flex items-center gap-3 p-3"><div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/5 text-2xl">{p.avatar}</div><div className="min-w-0 flex-1"><div className="text-[12px] font-extrabold">{p.name}</div><div className="text-[10px] opacity-55">{p.role} · доверие {save.trust[p.id] ?? 0}/5</div></div><button disabled={save.lastTalkDay[p.id] === day} onClick={() => talk(p.id)} className="rounded-xl border border-white/10 px-3 py-2 text-[10px] font-bold disabled:opacity-30">{save.lastTalkDay[p.id] === day ? 'До завтра' : 'Поговорить'}</button></div>)}
+          {CONTACTS.map((p) => <div key={p.id} className="business-card flex items-center gap-3 p-3"><div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/5 text-2xl">{p.avatar}</div><div className="min-w-0 flex-1"><div className="text-[12px] font-extrabold">{p.name}</div><div className="text-[10px] opacity-55">{p.role} · доверие {save.trust[p.id] ?? 0}/10</div><div className="mt-1 h-1 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-gradient-to-r from-sky-300 to-emerald-300" style={{ width: `${(save.trust[p.id] ?? 0) * 10}%` }} /></div><div className="mt-1 text-[9px] text-sky-200/65">{p.specialty}</div></div><button disabled={save.lastTalkDay[p.id] === day || (save.trust[p.id] ?? 0) >= 10} onClick={() => talk(p.id)} className="rounded-xl border border-white/10 px-3 py-2 text-[10px] font-bold disabled:opacity-30">{(save.trust[p.id] ?? 0) >= 10 ? 'Свой человек' : save.lastTalkDay[p.id] === day ? 'До завтра' : 'Поговорить'}</button></div>)}
         </div>
         <AnimatePresence>{notice && <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-2 rounded-xl border border-sky-300/15 bg-sky-300/5 p-3 text-[11px] leading-relaxed text-sky-100">{notice}</motion.div>}</AnimatePresence>
       </Section>
