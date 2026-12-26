@@ -389,6 +389,8 @@ function FillGame({ onDone, onCancel, liquidInfo }: GameProps) {
   return (
     <Frame step="fill" hint="Наклони флакон, останови поток и зафиксируй уровень." progress={Math.min(100, level)} onCancel={onCancel}>
       <div className="rounded-2xl border border-white/10 p-3" style={{ background: 'radial-gradient(60% 70% at 50% 80%, #1b2b45, #080d18)' }}>
+        <div className="mb-2 flex items-center justify-between text-[9px] text-white/55"><span>{liquidInfo?.brand} · {liquidInfo?.name}</span><span>{liquidInfo?.flavor}</span></div>
+        <div className="mb-2 flex items-center justify-between text-[9px] text-white/45"><span>Резервуар: {liquidInfo?.capacityMl ?? 0} мл</span><span>Флакон: {liquidInfo?.bottleMl ?? 0} мл</span></div>
         <div className="mb-2 flex items-center justify-between gap-2">
           <div>
             <div className="text-[10px] font-black uppercase tracking-wider text-white/45">Уровень жидкости</div>
@@ -472,7 +474,7 @@ function FillGame({ onDone, onCancel, liquidInfo }: GameProps) {
           </button>
         </div>
         <div className="mt-2 text-center text-[10px] leading-relaxed text-white/50">
-          Зелёная отметка — цель <b className="text-mint">74–90%</b>. Флакон наклоняется автоматически. Останови поток и подтверди результат.
+          Зелёная отметка — цель <b className="text-mint">74–90%</b>. Номинальный объём: {liquidInfo?.capacityMl ?? 0} мл. Останови поток и подтверди результат.
         </div>
       </div>
     </Frame>
