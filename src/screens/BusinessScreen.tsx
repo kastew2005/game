@@ -326,12 +326,12 @@ export function BusinessScreen() {
 
   return (
     <div className="scroll-y h-full px-3 pb-[112px] pt-2">
-      <div className="business-hero business-grid relative overflow-hidden rounded-[26px] p-4">
+      <div className="screen-hero business-hero business-grid relative overflow-hidden rounded-[26px] p-4">
         <div className="absolute -right-3 -top-5 text-[100px] opacity-[.10]">🏪</div>
         <div className="relative">
-          <div className="flex items-center justify-between"><span className="chip border-emerald-200/15 text-emerald-200">НОВОЕ · ДЕЛО РАЙОНА</span><span className="text-[11px] opacity-60">ДЕНЬ {day}</span></div>
+          <div className="flex items-center justify-between"><span className="chip border-emerald-200/15 text-emerald-200">РАЗВИТИЕ · СВОЙ БИЗНЕС</span><span className="text-[11px] opacity-60">ДЕНЬ {day}</span></div>
           <h2 className="mt-3 text-[24px] font-black tracking-tight">Своё дело</h2>
-          <p className="mt-1 max-w-[270px] text-[12px] leading-relaxed opacity-70">Из знакомого мастера — в человека, у которого весь район на быстром наборе.</p>
+          <p className="mt-1 max-w-[270px] text-[12px] leading-relaxed opacity-70">Начни с небольшого рабочего места, развивай мастерскую и создай собственный бренд.</p>
           <div className="mt-4 grid grid-cols-3 gap-2">
             <div className="rounded-2xl bg-black/25 p-2"><div className="text-[9px] uppercase opacity-55">Касса</div><div className="mt-1 font-mono text-[16px] font-black">{Math.round(money)} Br</div></div>
             <div className="rounded-2xl bg-black/25 p-2"><div className="text-[9px] uppercase opacity-55">Репутация</div><div className="mt-1 font-mono text-[16px] font-black">{Math.round(rep)}★</div></div>
@@ -340,7 +340,7 @@ export function BusinessScreen() {
         </div>
       </div>
 
-      <Section title="Мастерская и развитие" icon="🏗️">
+      <Section title="Мастерская и рост" icon="🏗️">
         <div className="relative overflow-hidden rounded-[20px] border border-white/10 bg-gradient-to-br from-slate-900/95 to-slate-950/85 shadow-[0_14px_32px_-24px_rgba(0,0,0,.95)] p-3">
           <div className="flex items-center gap-3"><div className="grid h-12 w-12 place-items-center rounded-2xl bg-emerald-300/10 text-2xl">{save.level ? '🏪' : '🧰'}</div><div className="min-w-0 flex-1"><div className="font-extrabold">{save.level ? UPGRADES[save.level - 1].title : 'Работаешь на выезде'}</div><div className="text-[11px] opacity-60">{save.level ? `Доход: ${UPGRADES[save.level - 1].income} Br за игровой день` : 'Пока нет своего помещения'}</div></div><span className="chip">{save.level}/3</span></div>
           <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-gradient-to-r from-emerald-300 to-cyan-300 transition-all" style={{ width: `${save.level / 3 * 100}%` }} /></div>
