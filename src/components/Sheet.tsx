@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { AnimatePresence, motion, useDragControls } from 'framer-motion';
 import clsx from 'clsx';
 import { sfx } from '../fx/audio';
@@ -25,6 +26,7 @@ export function Sheet({
 }) {
   const controls = useDragControls();
   const reduced = useUi((s) => s.reducedMotion);
+  useEffect(() => { if (open) { sfx.play('menu'); haptic('light'); } }, [open]);
   return (
     <Portal>
     <AnimatePresence>
