@@ -6,10 +6,7 @@ import { useGame } from '../game/store';
 import { sfx } from '../fx/audio';
 import { haptic } from '../fx/haptics';
 
-/* ============================================================
-   НИЖНЯЯ ПАНЕЛЬ. 5 вкладок под большой палец, пружинный
-   индикатор, счётчики событий, safe-area снизу.
-   ============================================================ */
+/* Нижняя навигация: компактная док-панель, крупные зоны нажатия. */
 
 export function BottomNav() {
   const tab = useUi((s) => s.tab);
@@ -30,8 +27,8 @@ export function BottomNav() {
   };
 
   return (
-    <nav className="pb-safe fixed inset-x-0 bottom-0 z-40">
-      <div className="mx-3 mb-2 panel-flat flex items-stretch justify-between px-1 py-1 backdrop-blur-md" style={{ background: 'rgba(10,15,28,.86)' }}>
+    <nav className="pb-safe fixed inset-x-0 bottom-0 z-40" aria-label="Основная навигация">
+      <div className="nav-dock mx-2 mb-2 flex items-stretch justify-between gap-1 rounded-[22px] p-1.5 backdrop-blur-2xl" style={{ background: 'rgba(10,15,28,.86)' }}>
         {TABS.map((t) => {
           const active = tab === t.id;
           return (
@@ -45,8 +42,9 @@ export function BottomNav() {
                 setTab(t.id);
               }}
               aria-label={`${t.label}: ${t.hint}`}
+              aria-current={active ? 'page' : undefined}
               title={t.hint}
-              className="relative flex flex-1 flex-col items-center gap-0.5 rounded-2xl px-1 py-2 tap-pop"
+              className={clsx("relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[17px] px-0.5 py-2.5 tap-pop", active && "nav-dock-active")}
               whileTap={{ scale: 0.92 }}
               transition={{ type: 'spring', stiffness: 500, damping: 28 }}
             >
@@ -54,12 +52,12 @@ export function BottomNav() {
                 <motion.span
                   layoutId="nav-pill"
                   className="absolute inset-0 rounded-2xl"
-                  style={{ background: 'linear-gradient(180deg, rgba(76,194,255,.22), rgba(181,124,255,.14))', boxShadow: '0 0 0 1px rgba(76,194,255,.35)' }}
+                  style={{ background: 'linear-gradient(180deg, rgba(255,190,92,.18), rgba(255,190,92,.045))', boxShadow: 'inset 0 0 0 1px rgba(255,190,92,.28), 0 4px 18px rgba(0,0,0,.2)' }}
                   transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                 />
               )}
               <motion.span
-                className={clsx('relative grid h-6 min-w-7 place-items-center text-[19px] leading-none', active && 'text-ice')}
+                className={clsx('relative grid h-6 min-w-7 place-items-center text-[19px] leading-none', active && 'text-amber-100')}
                 animate={active ? { y: [0, -2, 0], scale: [1, 1.13, 1] } : { y: 0, scale: 1, opacity: 0.78 }}
                 transition={{ duration: 0.28, type: 'spring', stiffness: 440, damping: 22 }}
               >
@@ -74,8 +72,8 @@ export function BottomNav() {
                   </motion.span>
                 )}
               </motion.span>
-              <span className={clsx('relative text-[10px] font-bold tracking-tight transition-colors', active ? 'text-ice' : 'opacity-55')}>{t.label}</span>
-              {active && <motion.span layoutId="nav-active-dot" className="relative -mt-0.5 h-1 w-3 rounded-full bg-ice shadow-[0_0_10px_rgba(76,194,255,.9)]" transition={{ type: 'spring', stiffness: 500, damping: 34 }} />}
+              <span className={clsx('relative text-[10px] font-bold tracking-tight transition-colors', active ? 'text-amber-100' : 'text-white/45')}>{t.label}</span>
+              {active && <motion.span layoutId="nav-active-dot" className="relative -mt-0.5 h-1 w-4 rounded-full bg-amber-200 shadow-[0_0_10px_rgba(255,190,92,.65)]" transition={{ type: 'spring', stiffness: 500, damping: 34 }} />}
             </motion.button>
           );
         })}
