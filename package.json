@@ -1,0 +1,35 @@
+{
+  "name": "perekup-vape-street",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Мобильная PWA-игра: перекупщик и мастер по ремонту электронных сигарет",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5173",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 4173",
+    "icons": "node scripts/make-icons.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "test": "node scripts/smoke.mjs && node scripts/render-smoke.mjs && node scripts/dist-smoke.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "clsx": "^2.1.1",
+    "framer-motion": "^15.0.3",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "zustand": "^5.0.9"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.4.0",
+    "esbuild": "^0.28.2",
+    "jsdom": "^31.3.0",
+    "sharp": "^0.34.5",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~5.9.3",
+    "vite": "^8.4.6"
+  }
+}
