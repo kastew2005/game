@@ -134,12 +134,6 @@ function SceneBase({ slot, weather, day, locationId }: Props) {
             />
           </>
         )}
-        {night && !reduced && (
-          <>
-            <motion.div className="scene-headlight scene-headlight-a" animate={{ x: ['-20vw', '115vw'], opacity: [0, .8, 0] }} transition={{ duration: 8, repeat: Infinity, repeatDelay: 3, ease: 'linear' }} />
-            <motion.div className="scene-headlight scene-headlight-b" animate={{ x: ['110vw', '-20vw'], opacity: [0, .65, 0] }} transition={{ duration: 11, repeat: Infinity, repeatDelay: 5, ease: 'linear', delay: 2 }} />
-          </>
-        )}
       </div>
       {/* неон вечернего города */}
       <div
@@ -154,6 +148,13 @@ function SceneBase({ slot, weather, day, locationId }: Props) {
       <BuildingLayer depth={0} shift="-2%" seed={day * 7 + 3} />
       <BuildingLayer depth={1} shift="0%" seed={day * 11 + 17} />
       <BuildingLayer depth={2} shift="2%" seed={day * 13 + 29} />
+      {/* движущиеся огни машин на переднем плане ночной улицы */}
+      {night && !reduced && (
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <motion.div className="scene-headlight scene-headlight-a" animate={{ x: ['-20vw', '115vw'], opacity: [0, .8, 0] }} transition={{ duration: 8, repeat: Infinity, repeatDelay: 3, ease: 'linear' }} />
+          <motion.div className="scene-headlight scene-headlight-b" animate={{ x: ['110vw', '-20vw'], opacity: [0, .65, 0] }} transition={{ duration: 11, repeat: Infinity, repeatDelay: 5, ease: 'linear', delay: 2 }} />
+        </div>
+      )}
 
       {/* туман */}
       {weather === 'fog' && (
