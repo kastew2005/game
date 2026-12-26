@@ -43,8 +43,8 @@ export const MODELS: DeviceModel[] = [
   // ---- одноразки ----
   {
     id: 'blin-bar-900',
-    brand: 'Blin',
-    name: 'Bar 900',
+    brand: 'Veyra',
+    name: 'One 900',
     class: 'disposable',
     rarity: 'trash',
     basePrice: 11,
@@ -58,8 +58,8 @@ export const MODELS: DeviceModel[] = [
   },
   {
     id: 'hvost-mellon',
-    brand: 'Хвост',
-    name: 'Mellon Ice',
+    brand: 'Norda',
+    name: 'Mellow 1.5K',
     class: 'disposable',
     rarity: 'common',
     basePrice: 17,
@@ -73,8 +73,8 @@ export const MODELS: DeviceModel[] = [
   },
   {
     id: 'hurricane-5k',
-    brand: 'Uragan',
-    name: '5K Big',
+    brand: 'Aero',
+    name: 'Pulse 5K',
     class: 'disposable',
     rarity: 'common',
     basePrice: 26,
@@ -88,8 +88,8 @@ export const MODELS: DeviceModel[] = [
   },
   {
     id: 'snezhok-12k',
-    brand: 'Снежок',
-    name: '12K Duo',
+    brand: 'Frost',
+    name: 'Twin 12K',
     class: 'disposable',
     rarity: 'rare',
     basePrice: 44,
@@ -103,8 +103,8 @@ export const MODELS: DeviceModel[] = [
   },
   {
     id: 'edinyachka-cccp',
-    brand: 'СоюзПрибор',
-    name: 'Единичка КС-1',
+    brand: 'Электрон',
+    name: 'КС-1 «Спутник»',
     class: 'disposable',
     rarity: 'legend',
     basePrice: 120,
@@ -120,8 +120,8 @@ export const MODELS: DeviceModel[] = [
   // ---- поды ----
   {
     id: 'podik-mini',
-    brand: 'Podik',
-    name: 'Mini',
+    brand: 'Nexa',
+    name: 'Mini S',
     class: 'pod',
     rarity: 'common',
     basePrice: 28,
@@ -135,8 +135,8 @@ export const MODELS: DeviceModel[] = [
   },
   {
     id: 'oblaiko-2',
-    brand: 'Облако',
-    name: '2 Lite',
+    brand: 'Aeris',
+    name: 'Air 2',
     class: 'pod',
     rarity: 'common',
     basePrice: 38,
@@ -150,8 +150,8 @@ export const MODELS: DeviceModel[] = [
   },
   {
     id: 'druzi-aaa',
-    brand: 'Друзi',
-    name: 'AAA Battery Pod',
+    brand: 'Volt',
+    name: 'Cell Pod',
     class: 'pod',
     rarity: 'trash',
     basePrice: 16,
@@ -165,8 +165,8 @@ export const MODELS: DeviceModel[] = [
   },
   {
     id: 'meshline-pro',
-    brand: 'Meshline',
-    name: 'Pro 0.6',
+    brand: 'Kairo',
+    name: 'Mesh Pro',
     class: 'pod',
     rarity: 'rare',
     basePrice: 74,
@@ -180,8 +180,8 @@ export const MODELS: DeviceModel[] = [
   },
   {
     id: 'blink-pod-x',
-    brand: 'Blink',
-    name: 'Pod X RGB',
+    brand: 'Luma',
+    name: 'Spectrum X',
     class: 'pod',
     rarity: 'epic',
     basePrice: 118,
@@ -195,8 +195,8 @@ export const MODELS: DeviceModel[] = [
   },
   {
     id: 'zeus-pod-2019',
-    brand: 'Zeus',
-    name: 'Pod 2019',
+    brand: 'Orion',
+    name: 'Classic 19',
     class: 'pod',
     rarity: 'epic',
     basePrice: 145,
@@ -212,8 +212,8 @@ export const MODELS: DeviceModel[] = [
   // ---- моды ----
   {
     id: 'garazh-60w',
-    brand: 'Garazh',
-    name: 'Box 60W',
+    brand: 'Forge',
+    name: 'Box 60',
     class: 'mod',
     rarity: 'common',
     basePrice: 62,
@@ -227,7 +227,7 @@ export const MODELS: DeviceModel[] = [
   },
   {
     id: 'torpedo-80',
-    brand: 'Torpedo',
+    brand: 'Brass',
     name: 'Tube 80',
     class: 'mod',
     rarity: 'rare',
@@ -242,8 +242,8 @@ export const MODELS: DeviceModel[] = [
   },
   {
     id: 'voltmax-220',
-    brand: 'Voltmax',
-    name: 'V-Max 220',
+    brand: 'Axiom',
+    name: 'Dual 220',
     class: 'mod',
     rarity: 'epic',
     basePrice: 205,
@@ -257,8 +257,8 @@ export const MODELS: DeviceModel[] = [
   },
   {
     id: 'kubtanka-150',
-    brand: 'Куб',
-    name: 'Tanka 150',
+    brand: 'Cubic',
+    name: 'Tank 150',
     class: 'mod',
     rarity: 'rare',
     basePrice: 128,
@@ -272,8 +272,8 @@ export const MODELS: DeviceModel[] = [
   },
   {
     id: 'monolith-300',
-    brand: 'Monolith',
-    name: 'Mono 300 DNA',
+    brand: 'Obsidian',
+    name: 'DNA 300',
     class: 'mod',
     rarity: 'legend',
     basePrice: 340,
