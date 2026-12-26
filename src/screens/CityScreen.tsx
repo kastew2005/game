@@ -23,6 +23,7 @@ export function CityScreen() {
   const log = useGame((s) => s.log);
   const search = useGame((s) => s.search);
   const [deck, setDeck] = useState(false);
+  const [selectedLocation, setSelectedLocation] = useState(LOCATIONS[0].id);
   const prevFinds = useRef(finds.length);
   const [haggle, setHaggle] = useState<Lot | null>(null);
   const eventOpen = useUi((s) => s.eventOpen);
@@ -60,42 +61,88 @@ export function CityScreen() {
         </AnimatePresence>
       </div>
 
-      {/* локации */}
-      <div className="no-scrollbar -mx-3 flex gap-2 overflow-x-auto px-3 pb-1">
-        {LOCATIONS.map((loc) => {
-          const locked = day < loc.unlockDay || rep < loc.unlockRep;
-          return (
-            <motion.button
-              key={loc.id}
-              whileTap={{ scale: 0.96 }}
-              onClick={() => {
-                if (locked) {
-                  uiToast(loc, day, rep);
-                  sfx.play('error');
-                  return;
-                }
-                search(loc.id);
-              }}
-              className={clsx(
-                'panel relative w-[164px] shrink-0 overflow-hidden p-3 text-left tap-pop',
-                locked && 'opacity-55',
-              )}
-              style={{ background: `linear-gradient(160deg, ${loc.scene[0]}, ${loc.scene[1]})` }}
-            >
-              <div className="absolute -right-4 -top-4 text-[54px] opacity-25">{loc.icon}</div>
-              <div className="relative">
-                <div className="text-[13px] font-extrabold leading-tight">{loc.name}</div>
-                <div className="mt-0.5 text-[10.5px] leading-tight opacity-65">{loc.sub}</div>
-                <div className="mt-2 flex items-center gap-1">
-                  <span className="chip">{locked ? `🔒 день ${loc.unlockDay} / ${loc.unlockRep}★` : `⌛ ${loc.ap}`}</span>
-                  {loc.lots > 1.2 && <span className="chip text-ice">лоты</span>}
-                  {loc.finds > 1 && <span className="chip text-mint">находки</span>}
+      {/* карта района: отдельные места с собственным характером */}
+      {(() => {
+        const selected = LOCATIONS.find((loc) => loc.id === selectedLocation) ?? LOCATIONS[0];
+        const locked = day < selected.unlockDay || rep < selected.unlockRep;
+        const profiles: Record<string, { district: string; mood: string; story: string; sounds: string; risk: string }> = {
+          yard: { district: 'ЖИЛОЙ КВАРТАЛ', mood: 'Спокойно, но внимательно', story: 'Обычный панельный двор. Здесь знают друг друга в лицо, а потерянные устройства чаще всего лежат там, где никто не станет долго искать.', sounds: 'Детская площадка, хлопающие двери подъезда, далёкий лай собак.', risk: 'Низкий' },
+          'bus-stop': { district: 'ТРАНСПОРТНЫЙ УЗЕЛ', mood: 'Постоянное движение', story: 'Люди торопятся, такси меняются одно за другим. На остановке можно найти забытые вещи, а у водителей — быстро договориться о покупке.', sounds: 'Шум моторов, объявление маршрута, мокрый асфальт.', risk: 'Ниже среднего' },
+          market: { district: 'ТОРГОВЫЙ РЯД', mood: 'Шумно и азартно', story: 'Ряды б/у техники, продавцы с характером и вечный торг. Находок мало, зато выбор лотов заметно шире.', sounds: 'Голоса торговцев, скрип тележек, звон мелочи.', risk: 'Средний' },
+          mall: { district: 'ГОРОДСКОЙ ЦЕНТР', mood: 'Ярко и людно', story: 'Большой торговый центр с дорогими витринами и потоком посетителей. Хорошие экземпляры встречаются чаще, но и цены здесь кусаются.', sounds: 'Музыка из магазинов, эскалаторы, гул толпы.', risk: 'Повышенный' },
+          garage: { district: 'ПРОМЗОНА', mood: 'Грубая работа и свои правила', story: 'Гаражные кооперативы, мастерские и коробки с донорами. Можно найти выгодные партии, но случайных людей здесь не любят.', sounds: 'Металлические ворота, радио из гаража, инструмент.', risk: 'Высокий' },
+          depot: { district: 'ОПТОВАЯ ОКРАИНА', mood: 'Большие партии — большие риски', story: 'Склад возвратов и оптовые коробки. Здесь попадаются редкие экземпляры, но без проверки можно привезти домой целую коробку проблем.', sounds: 'Погрузчик, паллеты, гул складского ангара.', risk: 'Очень высокий' },
+        };
+        const profile = profiles[selected.id] ?? profiles.yard;
+        const isOpen = day >= selected.unlockDay && rep >= selected.unlockRep;
+        const meter = (value: number, max: number) => Math.max(8, Math.min(100, value / max * 100));
+        return (
+          <section className="mt-3">
+            <div className="mb-2 flex items-end justify-between">
+              <div><div className="text-[10px] font-black uppercase tracking-[.22em] text-ice/70">Исследование мира</div><h3 className="mt-0.5 text-[16px] font-black">Карта района</h3></div>
+              <span className="chip">{LOCATIONS.filter((loc) => day >= loc.unlockDay && rep >= loc.unlockRep).length}/{LOCATIONS.length} открыто</span>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {LOCATIONS.map((loc, index) => {
+                const isLocked = day < loc.unlockDay || rep < loc.unlockRep;
+                const active = selected.id === loc.id;
+                return (
+                  <motion.button
+                    key={loc.id}
+                    layout
+                    whileTap={{ scale: 0.97 }}
+                    onClick={() => { setSelectedLocation(loc.id); if (isLocked) sfx.play('error'); else { sfx.play('back'); haptic('light'); } }}
+                    className={clsx('relative min-h-[112px] overflow-hidden rounded-2xl border p-3 text-left transition-all', active ? 'border-ice/60 shadow-[0_0_22px_-10px_rgba(76,194,255,.8)]' : 'border-white/10', isLocked && 'opacity-65')}
+                    style={{ background: `linear-gradient(145deg, ${loc.scene[0]}, ${loc.scene[1]})` }}
+                  >
+                    <div className="absolute -right-2 -top-4 text-[66px] opacity-[.14]">{loc.icon}</div>
+                    <div className="absolute inset-x-0 bottom-0 h-10" style={{ background: 'linear-gradient(0deg,rgba(0,0,0,.32),transparent)' }} />
+                    <div className="relative flex h-full flex-col">
+                      <div className="flex items-center justify-between"><span className="text-[9px] font-black tracking-[.16em] opacity-60">0{index + 1} · {isLocked ? 'ЗАКРЫТО' : 'ДОСТУПНО'}</span><span>{isLocked ? '🔒' : active ? '◉' : '↗'}</span></div>
+                      <div className="mt-4 text-[12px] font-black leading-tight">{loc.name}</div>
+                      <div className="mt-1 text-[10px] leading-snug opacity-65">{loc.sub}</div>
+                      <div className="mt-auto pt-2 text-[9px] font-bold text-white/65">{isLocked ? `Открытие: день ${loc.unlockDay} · ${loc.unlockRep}★` : `⌛ ${loc.ap} действия · ${profile.district === 'ПРОМЗОНА' ? 'доноры' : loc.lots > 1.2 ? 'много лотов' : 'поиск'}`}</div>
+                    </div>
+                  </motion.button>
+                );
+              })}
+            </div>
+
+            <AnimatePresence mode="wait">
+              <motion.div key={selected.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: .18 }} className="mt-3 overflow-hidden rounded-[24px] border border-white/10 bg-slate-950/75 shadow-[0_18px_42px_-24px_rgba(0,0,0,.95)]">
+                <div className="relative h-[138px] overflow-hidden" style={{ background: `linear-gradient(135deg,${selected.scene[0]},${selected.scene[1]})` }}>
+                  <div className="absolute inset-0 opacity-30" style={{ backgroundImage: 'linear-gradient(90deg,transparent 49%,rgba(255,255,255,.12) 50%,transparent 51%),linear-gradient(0deg,transparent 49%,rgba(255,255,255,.08) 50%,transparent 51%)', backgroundSize: '28px 28px' }} />
+                  <div className="absolute bottom-0 left-0 right-0 h-[68%] flex items-end justify-around px-3">
+                    {[0,1,2,3,4,5,6].map((n) => <div key={n} className="w-[12%] rounded-t-md border border-white/10 bg-slate-950/45" style={{ height: `${30 + ((n * 17 + selected.id.length * 9) % 62)}%` }}><div className="grid h-full grid-cols-2 gap-1 p-1 opacity-45">{[0,1,2,3].map((v) => <i key={v} className="rounded-[2px] bg-amber/60" />)}</div></div>)}
+                  </div>
+                  <div className="absolute bottom-3 left-4 text-[74px] leading-none drop-shadow-2xl">{selected.icon}</div>
+                  <div className="absolute right-3 top-3 rounded-full border border-white/15 bg-black/25 px-2.5 py-1 text-[9px] font-black tracking-[.14em]">{profile.district}</div>
+                  <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-slate-950/90 to-transparent" />
+                  <div className="absolute bottom-3 right-4 text-right"><div className="text-[10px] font-bold text-white/65">{profile.mood}</div><div className="text-[17px] font-black">{selected.name}</div></div>
                 </div>
-              </div>
-            </motion.button>
-          );
-        })}
-      </div>
+                <div className="p-3">
+                  <p className="text-[11.5px] leading-relaxed text-white/75">{profile.story}</p>
+                  <div className="mt-3 grid grid-cols-2 gap-2">
+                    <div className="rounded-xl border border-white/8 bg-white/[.04] p-2.5"><div className="text-[9px] uppercase tracking-wider text-white/45">Атмосфера</div><div className="mt-1 text-[10.5px] font-semibold">{profile.sounds}</div></div>
+                    <div className="rounded-xl border border-white/8 bg-white/[.04] p-2.5"><div className="text-[9px] uppercase tracking-wider text-white/45">Риск</div><div className="mt-1 text-[11px] font-black">{profile.risk}</div><div className="mt-1 h-1 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-gradient-to-r from-emerald-300 to-rose-400" style={{ width: `${meter(selected.risk, .45)}%` }} /></div></div>
+                  </div>
+                  <div className="mt-3">
+                    <div className="mb-2 flex items-center justify-between"><span className="text-[11px] font-black">Точки интереса</span><span className="text-[9px] text-white/40">{selected.spots.length} мест</span></div>
+                    <div className="grid gap-1.5">
+                      {selected.spots.map((spot, i) => <div key={spot} className="flex items-center gap-2 rounded-lg bg-white/[.035] px-2.5 py-2"><span className="grid h-6 w-6 place-items-center rounded-lg bg-white/[.07] text-[10px] font-black text-ice">{i + 1}</span><span className="text-[10.5px] text-white/75">{spot}</span><span className="ml-auto text-[10px] text-white/25">↗</span></div>)}
+                    </div>
+                  </div>
+                  <div className="mt-3 grid grid-cols-2 gap-2">
+                    <div className="rounded-xl bg-white/[.04] p-2.5"><div className="text-[9px] text-white/45">Шанс находок</div><div className="mt-1 text-[13px] font-black text-emerald-200">{Math.round(selected.finds * 100)}%</div><div className="mt-1 h-1 overflow-hidden rounded-full bg-white/10"><div className="h-full bg-emerald-300" style={{ width: `${meter(selected.finds, 1.5)}%` }} /></div></div>
+                    <div className="rounded-xl bg-white/[.04] p-2.5"><div className="text-[9px] text-white/45">Торговая активность</div><div className="mt-1 text-[13px] font-black text-ice">{selected.lots.toFixed(1)}×</div><div className="mt-1 h-1 overflow-hidden rounded-full bg-white/10"><div className="h-full bg-sky-300" style={{ width: `${meter(selected.lots, 2.5)}%` }} /></div></div>
+                  </div>
+                  {isOpen ? <button onClick={() => search(selected.id)} className="mt-3 w-full rounded-xl bg-gradient-to-r from-sky-300 to-emerald-300 py-3 text-[12px] font-black text-slate-950 shadow-lg shadow-sky-950/30 tap-pop">🚶 Отправиться на поиск · {selected.ap} AP</button> : <div className="mt-3 rounded-xl border border-amber/20 bg-amber/5 p-3 text-center text-[10.5px] font-bold text-amber">🔒 Нужно: день {selected.unlockDay} и репутация {selected.unlockRep}★</div>}
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </section>
+        );
+      })()}
 
       {/* оптовая точка: короб-микс */}
       {(() => {
