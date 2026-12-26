@@ -23,7 +23,12 @@ export type SfxName =
   | 'whoosh'
   | 'multimeter'
   | 'swipe'
-  | 'deal';
+  | 'deal'
+  | 'menu'
+  | 'close'
+  | 'repair'
+  | 'snap'
+  | 'purchase';
 
 class AudioEngine {
   private ctx: AudioContext | null = null;
@@ -171,6 +176,27 @@ class AudioEngine {
       case 'multimeter':
         this.tone(1500, 0.09, 'square', 0.16);
         this.tone(1500, 0.09, 'square', 0.16, undefined, 0.16);
+        break;
+      case 'menu':
+        this.tone(520, 0.075, 'triangle', 0.16);
+        this.tone(780, 0.11, 'sine', 0.13, undefined, 0.045);
+        break;
+      case 'close':
+        this.tone(620, 0.08, 'sine', 0.13, 360);
+        break;
+      case 'repair':
+        this.tone(180, 0.12, 'triangle', 0.2, 260);
+        this.tone(520, 0.1, 'square', 0.12, undefined, 0.1);
+        this.hiss(0.16, 1800, 1.1, 0.08, 0.08);
+        break;
+      case 'snap':
+        this.tone(1250, 0.045, 'square', 0.13, 760);
+        this.tone(210, 0.09, 'triangle', 0.18, 120, 0.025);
+        break;
+      case 'purchase':
+        this.tone(660, 0.09, 'triangle', 0.2);
+        this.tone(880, 0.11, 'triangle', 0.18, undefined, 0.07);
+        this.tone(1320, 0.16, 'sine', 0.16, undefined, 0.14);
         break;
     }
   }
