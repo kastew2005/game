@@ -236,6 +236,30 @@ export function BenchScreen() {
         </motion.section>
       )}
 
+      {/* остатки на складе мастерской */}
+      <section className="mt-3 rounded-[22px] border border-white/10 bg-gradient-to-br from-slate-900/90 to-slate-950/80 p-3">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <div className="text-[9px] font-black uppercase tracking-[.2em] text-ice/55">Материалы и комплектующие</div>
+            <div className="text-[13px] font-black">Склад мастерской</div>
+          </div>
+          <button type="button" onClick={() => useUi.getState().setTab('shop')} className="rounded-xl border border-ice/25 bg-ice/10 px-2.5 py-2 text-[10px] font-black text-ice tap-pop">Пополнить</button>
+        </div>
+        <div className="mt-2 grid grid-cols-3 gap-1.5">
+          {(['liquid', 'coils', 'cells', 'flux', 'wipes', 'shells'] as const).map((id) => {
+            const item = SUPPLY_BY_ID[id];
+            const count = supplies[id] ?? 0;
+            return (
+              <div key={id} className="rounded-xl border border-white/[.06] bg-black/25 px-2 py-2">
+                <div className="flex items-center gap-1"><span className="text-sm">{item?.icon}</span><span className="truncate text-[9px] font-bold text-white/60">{id === 'liquid' ? 'Жидкость' : item?.label.split(' ')[0]}</span></div>
+                <div className={clsx('mt-1 font-mono text-[15px] font-black', count <= 1 ? 'text-amber' : 'text-mint')}>{count}</div>
+                {id === 'liquid' && <div className="text-[8px] text-white/35">флаконы по 30 мл</div>}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
       {/* этапы */}
       <div className="mt-3 grid grid-cols-2 gap-2">
         {STEPS.map((step) => {
