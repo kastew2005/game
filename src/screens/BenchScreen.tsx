@@ -125,7 +125,7 @@ export function BenchScreen() {
             </div>
             <div className="min-w-0 flex-1">
               <div className="text-[14px] font-extrabold leading-tight">
-                {m.brand} {m.name}
+                {m?.brand ?? 'Устройство'} {m?.name ?? ''}
               </div>
               <div className="mt-0.5 text-[11px] opacity-60">{device.serial}</div>
               <div className="mt-2 flex items-center gap-3">
