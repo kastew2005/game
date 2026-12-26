@@ -64,7 +64,6 @@ export function CityScreen() {
       {/* карта района: отдельные места с собственным характером */}
       {(() => {
         const selected = LOCATIONS.find((loc) => loc.id === selectedLocation) ?? LOCATIONS[0];
-        const locked = day < selected.unlockDay || rep < selected.unlockRep;
         const profiles: Record<string, { district: string; mood: string; story: string; sounds: string; risk: string }> = {
           yard: { district: 'ЖИЛОЙ КВАРТАЛ', mood: 'Спокойно, но внимательно', story: 'Обычный панельный двор. Здесь знают друг друга в лицо, а потерянные устройства чаще всего лежат там, где никто не станет долго искать.', sounds: 'Детская площадка, хлопающие двери подъезда, далёкий лай собак.', risk: 'Низкий' },
           'bus-stop': { district: 'ТРАНСПОРТНЫЙ УЗЕЛ', mood: 'Постоянное движение', story: 'Люди торопятся, такси меняются одно за другим. На остановке можно найти забытые вещи, а у водителей — быстро договориться о покупке.', sounds: 'Шум моторов, объявление маршрута, мокрый асфальт.', risk: 'Ниже среднего' },
@@ -75,7 +74,7 @@ export function CityScreen() {
         };
         const profile = profiles[selected.id] ?? profiles.yard;
         const isOpen = day >= selected.unlockDay && rep >= selected.unlockRep;
-        const meter = (value: number, max: number) => Math.max(8, Math.min(100, value / max * 100));
+        const meter = (value: number, max: number) => Math.max(8, Math.min(100, (value / max) * 100));
         return (
           <section className="mt-3">
             <div className="mb-2 flex items-end justify-between">
