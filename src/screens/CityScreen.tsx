@@ -62,6 +62,7 @@ export function CityScreen() {
             </motion.button>
           )}
         </AnimatePresence>
+        </div>
       </div>
 
       {/* карта района: отдельные места с собственным характером */}
