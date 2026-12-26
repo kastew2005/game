@@ -16,6 +16,7 @@ import { BenchScreen } from './screens/BenchScreen';
 import { InventoryScreen } from './screens/InventoryScreen';
 import { SalesScreen } from './screens/SalesScreen';
 import { ShopScreen } from './screens/ShopScreen';
+import { BusinessScreen } from './screens/BusinessScreen';
 import { SLOT_CONFIG, SLOT_ICON, SLOT_LABEL } from './game/data/world';
 import { sfx } from './fx/audio';
 import { haptic, setHaptics } from './fx/haptics';
@@ -33,6 +34,7 @@ const SCREENS = {
   inv: InventoryScreen,
   sales: SalesScreen,
   shop: ShopScreen,
+  business: BusinessScreen,
 } as const;
 
 export default function App() {
