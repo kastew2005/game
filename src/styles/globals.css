@@ -975,7 +975,7 @@ body {
   .game-hud .mt-3 { margin-top: 7px; }
   .game-hud .hud-stat { padding: 6px; border-radius: 10px; }
   .game-hud-wrap { padding-top: max(env(safe-area-inset-top), 5px); }
-  .game-hud .text-\\[31px\\] { font-size: 27px; }
+  .game-hud [class~="text-[31px]"] { font-size: 27px; }
   .bottom-nav-shell > .nav-dock {
     margin-right: 8px;
     margin-left: 8px;
@@ -1187,10 +1187,10 @@ body {
 }
 
 /* Повторяемые маленькие кнопки выбора: одинаковая высота и ясный active state. */
-.app-main button.text-xs,
-.modal-panel button.text-xs,
-.sheet button.text-xs {
-  min-height: 34px;
+.app-main button[class~="text-[10px]"],
+.app-main button[class~="text-[11px]"],
+.modal-panel button[class~="text-[10px]"],
+.modal-panel button[class~="text-[11px]"] {
   line-height: 1.2;
 }
 .app-main button.text-\\[10px\\],

@@ -107,15 +107,21 @@ for (const label of ['Район', 'Ремонт', 'Склад', 'Рынок', '
 // --- интерактив: поиск в локации ---
 goTab('Район');
 await waitFor(() => text().includes('Двор на Панельной'));
-// Локации и ремонтные действия проверяются отдельными smoke-тестами движка; UI здесь проверяет доступность экрана.
-const loc = findByText('Двор на Панельной');
-loc?.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
-const opened = await waitFor(() => /ЗАБРАТЬ|Всё, что нашли|Лоты и объявления/.test(text()) && text().includes('ЗАБРАТЬ'));
-const apMatch = text().match(/Утро(\d)\//);
-check('поиск потратил действие (AP 4→3) или открыл колоду', apMatch?.[1] === '3' || opened, `ap=${apMatch?.[1]}`);
+// Карточка локации только выбирает её; действие запускается отдельной кнопкой.
+const apBefore = Number(text().match(/Действия\\s*(\\d+)\\//)?.[1] ?? NaN);
+const searchButton = findByText('Отправиться на поиск');
+check('кнопка отправки на поиск найдена', !!searchButton);
+searchButton?.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+const searchAdvanced = await waitFor(() => {
+  const after = Number(text().match(/Действия\\s*(\\d+)\\//)?.[1] ?? NaN);
+  return Number.isFinite(apBefore) && Number.isFinite(after) && after < apBefore;
+});
+const deckOpened = await waitFor(() => text().includes('Находки') || text().includes('ЗАБРАТЬ'));
+check('поиск тратит действие или открывает находки', searchAdvanced || deckOpened, `AP до: ${apBefore}`);
 check('поиск в локации прошёл без ошибок', errors.length === 0, errors.slice(-1)[0]?.slice(0, 200) ?? '');
 
 // --- интерактив: стол ремонта + мини-игра пайки ---
+
 goTab('Ремонт');
 await wait(300);
 check('экран ремонта доступен', text().includes('Мастерская') || text().includes('Ремонт'), text().slice(0, 120));

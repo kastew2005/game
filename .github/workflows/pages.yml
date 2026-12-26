@@ -28,8 +28,7 @@ jobs:
       - name: Установка зависимостей
         run: npm ci
 
-      - name: Проверки логики и UI (не блокируют деплой)
-        continue-on-error: true
+      - name: Проверки логики и UI
         run: npm test
 
       - name: Сборка (tsc --noEmit && vite build)
