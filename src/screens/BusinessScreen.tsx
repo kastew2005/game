@@ -181,7 +181,7 @@ export function BusinessScreen() {
   };
 
   const createBrand = () => {
-    const name = brandName.trim().replace(/\\s+/g, ' ');
+    const name = brandName.trim().replace(/\s+/g, ' ');
     if (save.level < 2 || rep < 20 || name.length < 3 || name.length > 20) return;
     setSave((s) => ({ ...s, brand: { name, productClass: brandClass, stage: 0, lastIncomeDay: day } }));
     useUi.getState().toast({ icon: '✨', title: 'Идея собственного бренда', text: `«${name}» теперь в разработке.`, tone: 'good' });
