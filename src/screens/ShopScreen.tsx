@@ -105,9 +105,33 @@ export function ShopScreen() {
             <div className="rounded-xl bg-white/[.04] p-2"><div className="text-[9px] text-white/40">Стоимость закупки</div><div className="font-mono text-[15px] font-black text-mint">{SUPPLIES.reduce((sum, item) => sum + (supplies[item.id] ?? 0) * item.price, 0)} Br</div></div>
           </div>
         </div>
-        <div className="mb-3 rounded-2xl border border-cyan-200/15 bg-cyan-300/[.04] p-3">
-          <div className="mb-2 text-[12px] font-black">🧴 Ассортимент жидкостей</div>
-          <div className="grid gap-2">{LIQUIDS.map((item) => <div key={item.id} className="flex items-center gap-2 rounded-xl border border-white/8 bg-black/25 p-2.5"><span className="h-9 w-9 shrink-0 rounded-xl" style={{ background: item.color }} /><div className="min-w-0 flex-1"><div className="text-[11px] font-black">{item.brand} · {item.name}</div><div className="text-[9px] text-white/50">{item.flavor} · {item.volumeMl} мл · качество {item.quality}%</div><div className="text-[9px] text-mint">На складе: {liquids[item.id] ?? 0} мл</div></div><button type="button" onClick={() => buyLiquid(item.id, supplyPack)} className="rounded-xl bg-cyan-200/10 px-3 py-2 text-[10px] font-black text-cyan-100">{item.price * supplyPack} Br<br/>+{item.volumeMl * supplyPack} мл</button></div>)}</div>
+        <div className="mb-3">
+          <div className="mb-2 flex items-center justify-between"><div className="text-[12px] font-black">🧴 Жидкости для заправки</div><span className="text-[9px] font-bold uppercase tracking-wider text-white/35">каталог</span></div>
+          <div className="grid grid-cols-2 gap-2">
+            {LIQUIDS.map((item) => (
+              <div key={item.id} className="supply-product-card overflow-hidden rounded-[18px] border p-2.5">
+                <div className="liquid-product-art relative mb-2 flex h-[68px] items-center justify-center overflow-hidden rounded-xl" style={{ '--liquid-color': item.color } as React.CSSProperties}>
+                  <span className="absolute bottom-2 h-2 w-10 rounded-full bg-black/50 blur-sm" />
+                  <span className="liquid-bottle relative flex h-12 w-7 items-end justify-center rounded-t-md rounded-b-lg border border-white/25 pb-1" style={{ background: `linear-gradient(90deg, ${item.color}55, ${item.color}dd, ${item.color}66)` }}>
+                    <span className="absolute -top-2 h-3 w-3 rounded-t-sm border border-white/20 bg-slate-500" />
+                    <span className="text-[7px] font-black text-slate-950">ML</span>
+                  </span>
+                  <span className="absolute right-2 top-2 rounded-md border border-white/10 bg-black/35 px-1.5 py-1 text-[7px] font-black text-white/70">{item.quality}%</span>
+                </div>
+                <div className="truncate text-[8px] font-black uppercase tracking-[.15em] text-white/40">{item.brand}</div>
+                <div className="truncate text-[11px] font-black">{item.name}</div>
+                <div className="mt-0.5 min-h-7 text-[9px] leading-snug text-white/45">{item.flavor} · {item.volumeMl} мл</div>
+                <div className="mt-2 flex items-center justify-between gap-1">
+                  <span className="text-[9px] font-bold text-emerald-300">{liquids[item.id] ?? 0} мл</span>
+                  <span className="font-mono text-[9px] text-white/55">в наличии</span>
+                </div>
+                <button type="button" onClick={() => buyLiquid(item.id, supplyPack)} className="mt-2 w-full rounded-xl border border-cyan-200/20 bg-cyan-200/10 px-2 py-2 text-[9px] font-black text-cyan-100 tap-pop">
+                  Купить · {item.price * supplyPack} Br
+                  <span className="mt-0.5 block text-[8px] font-semibold text-cyan-100/60">+{item.volumeMl * supplyPack} мл</span>
+                </button>
+              </div>
+            ))}
+          </div>
         </div>
         <div className="grid grid-cols-2 gap-2">
           {SUPPLIES.map((s) => {
@@ -118,11 +142,11 @@ export function ShopScreen() {
               <button
                 key={s.id}
                 onClick={() => buySupply(s.id, supplyPack)}
-                className="relative overflow-hidden rounded-[18px] border border-white/10 bg-gradient-to-br from-slate-900/90 to-slate-950/80 shadow-[0_10px_26px_-20px_rgba(0,0,0,.95)] flex flex-col gap-2 p-2.5 text-left tap-pop"
+                className="supply-product-card relative flex flex-col gap-2 overflow-hidden rounded-[18px] border p-2.5 text-left tap-pop"
               >
                 <div className="flex w-full items-center gap-2">
-                  <span className="text-xl">{s.icon}</span>
-                  <span className="min-w-0 flex-1 truncate text-[11px] font-bold">{s.label}</span>
+                  <span className="supply-icon grid h-10 w-10 shrink-0 place-items-center rounded-xl text-xl">{s.icon}</span>
+                  <span className="min-w-0 flex-1 truncate text-[11px] font-black">{s.label}</span>
                   <span className={clsx('shrink-0 rounded-full border px-1.5 py-0.5 text-[9px] font-black', low ? 'border-amber/30 bg-amber/10 text-amber' : 'border-mint/25 bg-mint/10 text-mint')}>{low ? 'мало' : 'есть'}</span>
                 </div>
                 <div className="flex items-end justify-between gap-2">
@@ -130,7 +154,7 @@ export function ShopScreen() {
                   <span className="text-right font-mono text-[12px] font-black text-mint">{cost} Br</span>
                 </div>
                 <div className="h-1.5 overflow-hidden rounded-full bg-white/8"><div className={clsx('h-full rounded-full', low ? 'bg-amber' : 'bg-mint')} style={{ width: Math.min(100, stock / 10 * 100) + '%' }} /></div>
-                <div className="text-[9px] font-bold text-ice">+{supplyPack} на склад · {s.price} Br / шт.</div>
+                <div className="text-[9px] font-bold text-amber-100/75">+{supplyPack} на склад · {s.price} Br / шт.</div>
               </button>
             );
           })}
