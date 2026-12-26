@@ -108,12 +108,12 @@ for (const label of ['Район', 'Ремонт', 'Склад', 'Рынок', '
 goTab('Район');
 await waitFor(() => text().includes('Двор на Панельной'));
 // Карточка локации только выбирает её; действие запускается отдельной кнопкой.
-const apBefore = Number(text().match(/Действия\\s*(\\d+)\\//)?.[1] ?? NaN);
+const apBefore = Number(text().match(/Действия\s*(\d+)\//)?.[1] ?? NaN);
 const searchButton = findByText('Отправиться на поиск');
 check('кнопка отправки на поиск найдена', !!searchButton);
 searchButton?.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
 const searchAdvanced = await waitFor(() => {
-  const after = Number(text().match(/Действия\\s*(\\d+)\\//)?.[1] ?? NaN);
+  const after = Number(text().match(/Действия\s*(\d+)\//)?.[1] ?? NaN);
   return Number.isFinite(apBefore) && Number.isFinite(after) && after < apBefore;
 });
 const deckOpened = await waitFor(() => text().includes('Находки') || text().includes('ЗАБРАТЬ'));
