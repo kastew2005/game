@@ -1318,3 +1318,20 @@ button[aria-selected="true"] {
     transform: none;
   }
 }
+
+
+/* PERFORMANCE PASS · mobile GPU and CPU budget */
+.scene-grain {
+  background-image: repeating-linear-gradient(0deg, rgba(255,255,255,.16) 0 1px, transparent 1px 3px);
+  background-size: 3px 3px;
+  pointer-events: none;
+}
+@media (max-width: 768px), (max-device-width: 768px) {
+  .window-grid { animation: none !important; }
+  .scene-bloom { filter: blur(20px); }
+  .scene-grain { display: none; }
+  .scene-atmosphere { contain: paint; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .window-grid { animation: none !important; }
+}
