@@ -82,7 +82,7 @@ export function BenchScreen() {
   };
 
   return (
-    <div className="scroll-y h-full bg-[#05080f] px-3 pb-[110px] pt-2 text-[#e8eefc]">
+    <div className="bench-screen scroll-y h-full bg-[#05080f] px-3 pt-2 text-[#e8eefc]">
       <div className="screen-hero mb-3 p-4">
         <div className="pointer-events-none absolute -right-8 -top-12 h-32 w-32 rounded-full bg-violet-300/10 blur-3xl" />
         <div className="relative flex items-end justify-between gap-2">
@@ -102,7 +102,7 @@ export function BenchScreen() {
               haptic('light');
             }}
             className={clsx(
-              'flex w-[92px] shrink-0 flex-col items-center gap-1 rounded-2xl border p-2 tap-pop',
+              'bench-device-picker-card flex w-[84px] shrink-0 flex-col items-center gap-1 rounded-2xl border p-2 tap-pop',
               device?.uid === d.uid ? 'border-ice/60 bg-ice/12' : 'border-white/10 bg-white/5',
             )}
           >
@@ -119,8 +119,8 @@ export function BenchScreen() {
         <div className="relative overflow-hidden rounded-[26px] border border-white/10 bg-slate-950/80 p-3.5 shadow-[0_20px_44px_-26px_rgba(0,0,0,.98)] backdrop-blur-xl">
           {/* лампа стола */}
           <div className="pointer-events-none absolute -top-16 left-1/2 h-40 w-64 -translate-x-1/2 rounded-full bg-ice/12 blur-2xl" />
-          <div className="relative flex gap-3 rounded-[20px] border border-white/[.06] bg-gradient-to-br from-white/[.045] to-transparent p-2">
-            <div className="relative h-[210px] w-[120px] shrink-0" style={{ perspective: 700 }}>
+          <div className="bench-device-layout relative flex gap-3 rounded-[20px] border border-white/[.06] bg-gradient-to-br from-white/[.045] to-transparent p-2">
+            <div className="bench-device-art relative h-[210px] w-[120px] shrink-0" style={{ perspective: 700 }}>
               <DeviceArt device={device} explode={explode} highlight={focus} className="h-full w-full" steam={game === 'test'} />
             </div>
             <div className="min-w-0 flex-1">
