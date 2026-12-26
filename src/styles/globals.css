@@ -916,3 +916,82 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .bench-screen > .no-scrollbar { scroll-behavior: auto; }
 }
+
+
+/* ============================================================
+   COMPACT UI PASS · меньше визуального шума, больше места игре
+   ============================================================ */
+.game-hud {
+  padding: 10px 12px;
+  border-radius: 19px !important;
+}
+.game-hud .mb-3 { margin-bottom: 8px; }
+.game-hud .mt-3 { margin-top: 9px; }
+.game-hud .hud-stat {
+  padding: 7px 8px;
+  border-radius: 12px;
+}
+.time-advance-row { min-height: 42px; }
+.time-advance-btn {
+  min-height: 36px;
+  padding: 7px 11px;
+  font-size: 10px;
+}
+.bottom-nav-shell > .nav-dock {
+  min-height: 58px;
+  padding: 4px;
+  gap: 2px;
+  border-radius: 18px;
+}
+.bottom-nav-shell .nav-dock button {
+  min-height: 48px;
+  padding: 5px 1px;
+  gap: 3px;
+  border-radius: 13px;
+}
+.bottom-nav-shell .nav-dock button > span:first-child {
+  height: 21px;
+  min-width: 24px;
+  font-size: 17px;
+}
+.bottom-nav-shell .nav-dock button > span:last-of-type {
+  font-size: 9px;
+}
+.section-heading { gap: 7px; font-size: 13px; }
+.section-heading::before { height: 14px; width: 3px; }
+.chip { padding: 2px 7px; font-size: 10px; }
+.modal-panel { border-radius: 19px; }
+.screen-hero { border-radius: 19px; }
+.device-card { border-radius: 17px; }
+.device-spec-chip { padding: 2px 5px; font-size: 7px; }
+
+@media (max-width: 520px) {
+  .game-hud {
+    margin-top: 5px;
+    padding: 8px 10px;
+    border-radius: 17px !important;
+  }
+  .game-hud .mb-3 { margin-bottom: 6px; }
+  .game-hud .mt-3 { margin-top: 7px; }
+  .game-hud .hud-stat { padding: 6px; border-radius: 10px; }
+  .game-hud-wrap { padding-top: max(env(safe-area-inset-top), 5px); }
+  .game-hud .text-\\[31px\\] { font-size: 27px; }
+  .bottom-nav-shell > .nav-dock {
+    margin-right: 8px;
+    margin-left: 8px;
+    margin-bottom: 6px;
+    min-height: 54px;
+    border-radius: 16px;
+  }
+  .bottom-nav-shell .nav-dock button { min-height: 44px; }
+  .bottom-nav-shell .nav-dock button > span:last-of-type { font-size: 8px; }
+  .app-main button {
+    padding-top: .5em;
+    padding-bottom: .5em;
+  }
+  .workbench-tool { min-height: 48px; }
+  .screen-hero { border-radius: 17px; }
+  .business-card, .device-card, .buyer-market-card, .listing-market-card,
+  .supply-product-card { border-radius: 15px; }
+  .sheet-heading { min-height: 38px; }
+}
