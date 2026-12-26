@@ -114,10 +114,10 @@ export function BusinessScreen() {
     if (save.lastTalkDay[id] === day) return;
     const person = CONTACTS.find((p) => p.id === id);
     const nextTrust = Math.min(10, (save.trust[id] ?? 0) + 1);
-    const milestone = nextTrust >= 3 && nextTrust % 3 === 0 ? `${id}-${nextTrust}` : '';
-    const rewardTaken = milestone && (save.relationshipRewards ?? []).includes(milestone);
+    const milestone = nextTrust >= 3 && nextTrust % 3 === 0 ? `${id}-${nextTrust}` : null;
+    const rewardTaken = milestone ? (save.relationshipRewards ?? []).includes(milestone) : false;
     const reward = milestone && !rewardTaken ? 20 + nextTrust * 3 : 0;
-    setSave((s) => ({ ...s, trust: { ...s.trust, [id]: nextTrust }, lastTalkDay: { ...s.lastTalkDay, [id]: day }, relationshipRewards: reward ? [...(s.relationshipRewards ?? []), milestone] : (s.relationshipRewards ?? []) }));
+    setSave((s) => ({ ...s, trust: { ...s.trust, [id]: nextTrust }, lastTalkDay: { ...s.lastTalkDay, [id]: day }, relationshipRewards: reward && milestone ? [...(s.relationshipRewards ?? []), milestone] : (s.relationshipRewards ?? []) }));
     setNotice(person?.chapters[Math.min(3, Math.floor((nextTrust - 1) / 3))] ?? 'На связи.');
     if (reward) useGame.setState((s) => ({ money: s.money + reward, stats: { ...s.stats, earned: s.stats.earned + reward } }));
     useUi.getState().toast({ icon: '💬', title: nextTrust % 3 === 0 ? 'Новый уровень знакомства' : 'Контакт укреплён', text: reward ? `Доверие выросло. За полезное знакомство: +${reward} Br.` : 'Знакомство становится полезнее.', tone: 'info' });
