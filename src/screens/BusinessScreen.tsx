@@ -6,6 +6,7 @@ import { model, MODELS, RARITY_COLOR, RARITY_LABEL } from '../game/data/devices'
 import { useUi } from '../ui/uiStore';
 import { Sheet } from '../components/Sheet';
 import { haptic } from '../fx/haptics';
+import { SUPPLIES } from '../game/data/meta';
 
 type BusinessSave = {
   version: 1;
@@ -18,6 +19,9 @@ type BusinessSave = {
   relationshipRewards?: string[];
   collectionRewards?: string[];
   rooms?: string[];
+  receptionLastDay?: number;
+  labLastDay?: number;
+  showroomUntilDay?: number;
   brand?: { name: string; productClass: 'disposable' | 'pod' | 'mod'; stage: number; lastIncomeDay: number; modelName?: string; shellColor?: string; finish?: 'matte' | 'gloss'; quality?: 'standard' | 'premium'; stock?: number; sold?: number; marketingUntilDay?: number; orders?: BrandOrder[]; lastOrderDay?: number };
 };
 
@@ -112,6 +116,8 @@ export function BusinessScreen() {
   const stats = useGame((s) => s.stats);
   const collection = useGame((s) => s.collection);
   const lots = useGame((s) => s.lots);
+  const supplies = useGame((s) => s.supplies);
+  const diagSkill = useGame((s) => s.skills.diag);
   const [save, setSave] = useState<BusinessSave>(() => readSave(createdAt, day));
   const [notice, setNotice] = useState('');
   const [adminOpen, setAdminOpen] = useState(false);
@@ -138,7 +144,9 @@ export function BusinessScreen() {
   const fulfilledBrandOrders = useRef(new Set<string>());
   const clock = (day - 1) * 4 + slot;
   const roomIncome = WORKSHOP_ROOMS.reduce((total, room) => total + ((save.rooms ?? []).includes(room.id) ? room.income : 0), 0);
-  const dailyBusinessIncome = (UPGRADES[save.level - 1]?.income ?? 0) + roomIncome;
+  const showroomActive = (save.showroomUntilDay ?? 0) >= day;
+  const baseDailyIncome = (UPGRADES[save.level - 1]?.income ?? 0) + roomIncome;
+  const dailyBusinessIncome = Math.round(baseDailyIncome * (showroomActive ? 1.25 : 1));
   const pending = Math.max(0, day - save.lastIncomeDay) * dailyBusinessIncome;
   const next = UPGRADES[save.level];
   const availableLots = lots.filter((lot) => !lot.gone).slice(0, 4);
@@ -309,6 +317,39 @@ export function BusinessScreen() {
     haptic('success');
   };
 
+  const restockFromWarehouse = (supplyId: string) => {
+    if (!(save.rooms ?? []).includes('stockroom')) return;
+    const item = SUPPLIES.find((supply) => supply.id === supplyId);
+    if (!item) return;
+    useGame.getState().buySupply(supplyId, 3);
+  };
+
+  const runReceptionCampaign = () => {
+    if (!(save.rooms ?? []).includes('reception') || save.receptionLastDay === day) return;
+    if (!spend(35)) return;
+    useGame.setState((s) => ({ rep: Math.min(100, s.rep + 2) }));
+    setSave((s) => ({ ...s, receptionLastDay: day }));
+    useUi.getState().toast({ icon: '🛋️', title: 'Клиенты довольны', text: 'Рекомендации сработали: +2 репутации.', tone: 'good' });
+    haptic('success');
+  };
+
+  const trainDiagnostics = () => {
+    if (!(save.rooms ?? []).includes('diagnostics') || save.labLastDay === day || diagSkill >= 6) return;
+    const cost = 70 + diagSkill * 25;
+    if (!spend(cost)) return;
+    useGame.setState((s) => ({ skills: { ...s.skills, diag: Math.min(6, s.skills.diag + 1) } }));
+    setSave((s) => ({ ...s, labLastDay: day }));
+    useUi.getState().toast({ icon: '🔬', title: 'Калибровка завершена', text: `Навык диагностики повышен до ${Math.min(6, diagSkill + 1)} уровня.`, tone: 'good' });
+    haptic('success');
+  };
+
+  const launchShowroomCampaign = () => {
+    if (!(save.rooms ?? []).includes('showroom') || showroomActive || !spend(75)) return;
+    setSave((s) => ({ ...s, showroomUntilDay: day + 3 }));
+    useUi.getState().toast({ icon: '✨', title: 'Витрина привлекает покупателей', text: 'Доход бизнеса увеличен на 25% на 3 игровых дня.', tone: 'good' });
+    haptic('success');
+  };
+
   const upgrade = () => {
     if (!next || !spend(next.cost)) return;
     setSave((s) => ({ ...s, level: s.level + 1, lastIncomeDay: day }));
@@ -392,18 +433,26 @@ export function BusinessScreen() {
           {WORKSHOP_ROOMS.map((room) => {
             const owned = (save.rooms ?? []).includes(room.id);
             const unlocked = save.level >= room.level && rep >= room.rep;
-            return <div key={room.id} className={`business-card flex items-start gap-3 p-3 ${owned ? 'border-emerald-300/25' : ''}`}>
-              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/[.06] text-2xl">{room.icon}</div>
+            const artTone = room.id === 'stockroom' ? 'from-amber-400/15 via-orange-950/25' : room.id === 'reception' ? 'from-sky-400/15 via-blue-950/25' : room.id === 'diagnostics' ? 'from-cyan-300/15 via-indigo-950/25' : 'from-violet-300/15 via-fuchsia-950/25';
+            return <div key={room.id} className={`business-card relative overflow-hidden rounded-[20px] border border-white/10 bg-gradient-to-br ${artTone} to-slate-950/95 p-3 ${owned ? 'border-emerald-300/25' : ''}`}>
+              <div className="pointer-events-none absolute -right-2 -top-4 text-[88px] opacity-[.07]">{room.icon}</div>
+              <div className="relative flex items-start gap-3">
+              <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-white/10 bg-black/20 text-2xl shadow-inner">{room.icon}</div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2"><div className="text-[12px] font-black">{room.title}</div>{owned && <span className="chip border-emerald-300/20 text-emerald-200">Открыто</span>}</div>
                 <p className="mt-1 text-[10px] leading-relaxed text-white/55">{room.desc}</p>
                 <div className="mt-2 flex flex-wrap items-center gap-2 text-[10px]"><span className="text-emerald-200">+{room.income} Br / день</span><span className="text-white/40">Бизнес ур. {room.level} · {room.rep}★</span></div>
               </div>
               {!owned && <button onClick={() => purchaseRoom(room.id)} disabled={!unlocked || money < room.cost} className="shrink-0 rounded-xl border border-white/10 bg-white/[.06] px-3 py-2 text-[10px] font-black text-amber-100 disabled:opacity-35">{unlocked ? `${room.cost} Br` : 'Закрыто'}</button>}
+              </div>
+              {owned && room.id === 'stockroom' && <div className="relative mt-3 rounded-xl border border-amber-200/10 bg-black/20 p-2.5"><div className="mb-2 text-[10px] font-black uppercase tracking-wider text-amber-100/70">Быстрая закупка · по 3 шт.</div><div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">{SUPPLIES.filter((item) => item.id !== 'liquid').map((item) => <button key={item.id} onClick={() => restockFromWarehouse(item.id)} disabled={money < item.price * 3} className="flex items-center justify-between gap-1 rounded-lg border border-white/10 bg-white/[.04] px-2 py-2 text-left text-[9px] disabled:opacity-35"><span>{item.icon} {item.label.split(' ')[0]} <span className="text-white/40">×{supplies[item.id] ?? 0}</span></span><b className="whitespace-nowrap text-amber-100">{item.price * 3} Br</b></button>)}</div></div>}
+              {owned && room.id === 'reception' && <div className="relative mt-3 flex items-center justify-between gap-2 rounded-xl border border-sky-200/10 bg-black/20 p-2.5"><div className="text-[10px] text-sky-100/70">Рекомендации клиентов · +2★</div><button onClick={runReceptionCampaign} disabled={save.receptionLastDay === day || money < 35} className="rounded-lg bg-sky-200/15 px-3 py-2 text-[10px] font-black text-sky-100 disabled:opacity-35">{save.receptionLastDay === day ? 'Сегодня готово' : 'Запустить · 35 Br'}</button></div>}
+              {owned && room.id === 'diagnostics' && <div className="relative mt-3 flex items-center justify-between gap-2 rounded-xl border border-cyan-200/10 bg-black/20 p-2.5"><div className="text-[10px] text-cyan-100/70">Навык диагностики · {diagSkill}/6</div><button onClick={trainDiagnostics} disabled={save.labLastDay === day || diagSkill >= 6 || money < 70 + diagSkill * 25} className="rounded-lg bg-cyan-200/15 px-3 py-2 text-[10px] font-black text-cyan-100 disabled:opacity-35">{diagSkill >= 6 ? 'Максимум' : save.labLastDay === day ? 'Сегодня готово' : `Калибровка · ${70 + diagSkill * 25} Br`}</button></div>}
+              {owned && room.id === 'showroom' && <div className="relative mt-3 flex items-center justify-between gap-2 rounded-xl border border-violet-200/10 bg-black/20 p-2.5"><div className="text-[10px] text-violet-100/70">{showroomActive ? `Реклама активна до дня ${save.showroomUntilDay}` : 'Продвижение витрины · +25% дохода'}</div><button onClick={launchShowroomCampaign} disabled={showroomActive || money < 75} className="rounded-lg bg-violet-200/15 px-3 py-2 text-[10px] font-black text-violet-100 disabled:opacity-35">{showroomActive ? 'Активно' : 'Реклама · 75 Br'}</button></div>}
             </div>;
           })}
         </div>
-        <div className="mt-2 rounded-xl border border-emerald-300/10 bg-emerald-300/[.05] p-3 text-[10px] text-emerald-100/75">Дополнительный доход помещений: <b>+{roomIncome} Br</b> за игровой день. Он прибавляется к выручке бизнеса и забирается общей кнопкой выше.</div>
+        <div className="mt-2 rounded-xl border border-emerald-300/10 bg-emerald-300/[.05] p-3 text-[10px] text-emerald-100/75">Дополнительный доход помещений: <b>+{roomIncome} Br</b> за игровой день. {showroomActive && <span className="font-bold text-violet-200">С рекламой: +25% к доходу.</span>} Выручка забирается общей кнопкой выше.</div>
       </Section>
 
       <Section title="Собственный бренд" icon="🏷️">
