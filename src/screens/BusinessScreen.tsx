@@ -15,7 +15,7 @@ type BusinessSave = {
   lastTalkDay: Record<string, number>;
   relationshipRewards?: string[];
   collectionRewards?: string[];
-  brand?: { name: string; productClass: 'disposable' | 'pod' | 'mod'; stage: number; lastIncomeDay: number };
+  brand?: { name: string; productClass: 'disposable' | 'pod' | 'mod'; stage: number; lastIncomeDay: number; modelName?: string; shellColor?: string; finish?: 'matte' | 'gloss'; quality?: 'standard' | 'premium'; stock?: number; sold?: number; marketingUntilDay?: number };
 };
 
 type AuctionRecord = {
@@ -55,6 +55,7 @@ const BRAND_STAGES = [
   { title: 'Официальный запуск', desc: 'Выход бренда на рынок района и первые постоянные заказы.', cost: 420, rep: 45, level: 3 },
 ];
 const BRAND_CLASS_LABEL = { disposable: 'Компактная серия', pod: 'Pod-системы', mod: 'Премиальные устройства' } as const;
+const BRAND_COLORS = [{ name: 'Графит', value: '#77808f' }, { name: 'Ледяной синий', value: '#62b8e8' }, { name: 'Изумруд', value: '#5fd0a8' }, { name: 'Фиолетовый', value: '#ad8bea' }, { name: 'Янтарь', value: '#e8b45d' }, { name: 'Коралловый', value: '#ef8190' }];
 const CONTACTS = [
   { id: 'dimon', name: 'Димон', avatar: '🧢', role: 'Перекупщик', specialty: 'Редкие лоты и выгодный торг', chapters: ['Слышь, если увидишь нормальный лот — маякни. Я тоже буду держать тебя в курсе.', 'Есть пара знакомых на рынке. Могу подсказать, у кого не стоит брать кота в мешке.', 'Давай работать по-честному: я нахожу варианты, ты проверяешь состояние. Оба в плюсе.', 'Считай, ты теперь свой. Если всплывёт интересный экземпляр — первым узнаешь.'] },
   { id: 'marina', name: 'Марина', avatar: '🧣', role: 'Постоянная клиентка', specialty: 'Постоянные заказы и рекомендации', chapters: ['Мне нравится, что ты не пропадаешь. Будут хорошие варианты — сначала напиши мне.', 'Подруга тоже ищет надёжного мастера. Я могу вас познакомить.', 'Я уже советую тебя знакомым. Главное — не обещай того, чего не можешь сделать.', 'У меня к тебе доверие. Давай договоримся: сначала обсуждаем состояние и цену, потом сделка.'] },
@@ -104,6 +105,10 @@ export function BusinessScreen() {
   const [notice, setNotice] = useState('');
   const [brandName, setBrandName] = useState(() => readSave(createdAt, day).brand?.name ?? '');
   const [brandClass, setBrandClass] = useState<'disposable' | 'pod' | 'mod'>(() => readSave(createdAt, day).brand?.productClass ?? 'pod');
+  const [brandModelName, setBrandModelName] = useState('One');
+  const [brandColor, setBrandColor] = useState('#62b8e8');
+  const [brandFinish, setBrandFinish] = useState<'matte' | 'gloss'>('matte');
+  const [brandQuality, setBrandQuality] = useState<'standard' | 'premium'>('standard');
   const [auctions, setAuctions] = useState<AuctionRecord[]>(() => readAuctions(createdAt));
   const auctionClock = useRef(-1);
   const clock = (day - 1) * 4 + slot;
@@ -112,7 +117,10 @@ export function BusinessScreen() {
   const availableLots = lots.filter((lot) => !lot.gone).slice(0, 4);
   const brand = save.brand;
   const brandStage = brand ? BRAND_STAGES[brand.stage] : undefined;
-  const brandPending = brand && brand.stage >= 4 ? Math.max(0, day - brand.lastIncomeDay) * Math.round((brand.productClass === 'mod' ? 18 : brand.productClass === 'pod' ? 15 : 12) + rep * 0.22) : 0;
+  const brandDailyDemand = brand ? Math.max(1, Math.round(1 + rep / 22 + (brand.marketingUntilDay && brand.marketingUntilDay >= day ? 2 : 0) + (brand.quality === 'premium' ? 1 : 0))) : 0;
+  const brandRetailPrice = brand ? Math.round((brand.productClass === 'mod' ? 42 : brand.productClass === 'pod' ? 30 : 18) * (brand.quality === 'premium' ? 1.45 : 1) * (brand.finish === 'gloss' ? 1.05 : 1)) : 0;
+  const brandSalesUnits = brand && brand.stage >= 4 ? Math.min(brand.stock ?? 0, Math.max(0, day - brand.lastIncomeDay) * brandDailyDemand) : 0;
+  const brandPending = brand ? brandSalesUnits * brandRetailPrice : 0;
 
   useEffect(() => {
     localStorage.setItem(SAVE_KEY, JSON.stringify(save));
@@ -123,6 +131,10 @@ export function BusinessScreen() {
       setSave(freshSave(createdAt, day));
       setBrandName('');
       setBrandClass('pod');
+      setBrandModelName('One');
+      setBrandColor('#62b8e8');
+      setBrandFinish('matte');
+      setBrandQuality('standard');
     }
   }, [createdAt, day, save.createdAt]);
 
@@ -187,7 +199,7 @@ export function BusinessScreen() {
   const createBrand = () => {
     const name = brandName.trim().replace(/\s+/g, ' ');
     if (save.level < 2 || rep < 20 || name.length < 3 || name.length > 20) return;
-    setSave((s) => ({ ...s, brand: { name, productClass: brandClass, stage: 0, lastIncomeDay: day } }));
+    setSave((s) => ({ ...s, brand: { name, productClass: brandClass, stage: 0, lastIncomeDay: day, modelName: 'One', shellColor: '#62b8e8', finish: 'matte', quality: 'standard', stock: 0, sold: 0, marketingUntilDay: 0 } }));
     useUi.getState().toast({ icon: '✨', title: 'Идея собственного бренда', text: `«${name}» теперь в разработке.`, tone: 'good' });
   };
 
@@ -201,8 +213,28 @@ export function BusinessScreen() {
   const collectBrandIncome = () => {
     if (!brand || brandPending <= 0) return;
     useGame.setState((s) => ({ money: s.money + brandPending, stats: { ...s.stats, earned: s.stats.earned + brandPending } }));
-    setSave((s) => ({ ...s, brand: s.brand ? { ...s.brand, lastIncomeDay: day } : undefined }));
-    useUi.getState().toast({ icon: '🏷️', title: 'Выручка бренда', text: `+${brandPending} Br от собственного бренда.`, tone: 'good' });
+    setSave((s) => ({ ...s, brand: s.brand ? { ...s.brand, stock: Math.max(0, (s.brand.stock ?? 0) - brandSalesUnits), sold: (s.brand.sold ?? 0) + brandSalesUnits, lastIncomeDay: day } : undefined }));
+    useUi.getState().toast({ icon: '🏷️', title: 'Продажи бренда', text: brandSalesUnits + ' шт. продано · +' + brandPending + ' Br выручки.', tone: 'good' });
+  };
+
+  const produceBrandBatch = () => {
+    if (!brand || brand.stage < 3) return;
+    const batchCost = brand.quality === 'premium' ? 130 : 80;
+    if (!spend(batchCost)) return;
+    setSave((s) => ({ ...s, brand: s.brand ? { ...s.brand, stock: (s.brand.stock ?? 0) + 10 } : undefined }));
+    useUi.getState().toast({ icon: '📦', title: 'Партия готова', text: 'На склад поступило 10 устройств. Себестоимость: ' + batchCost + ' Br.', tone: 'good' });
+  };
+
+  const promoteBrand = () => {
+    if (!brand || brand.stage < 4 || (brand.marketingUntilDay ?? 0) >= day || !spend(60)) return;
+    setSave((s) => ({ ...s, brand: s.brand ? { ...s.brand, marketingUntilDay: day + 3 } : undefined }));
+    useUi.getState().toast({ icon: '📣', title: 'Реклама запущена', text: 'Три игровых дня спрос будет выше.', tone: 'good' });
+  };
+
+  const saveBrandDesign = () => {
+    if (!brand || brand.stage < 2) return;
+    setSave((s) => ({ ...s, brand: s.brand ? { ...s.brand, modelName: brandModelName.trim().slice(0, 16) || 'One', shellColor: brandColor, finish: brandFinish, quality: brandQuality } : undefined }));
+    useUi.getState().toast({ icon: '🎨', title: 'Дизайн обновлён', text: 'Модель ' + brand.name + ' ' + (brandModelName.trim() || 'One') + ' сохранена.', tone: 'good' });
   };
 
   const upgrade = () => {
@@ -304,6 +336,16 @@ export function BusinessScreen() {
                 <span className="text-[10px] font-black text-emerald-200">{brand.stage >= 4 ? 'В ПРОДАЖЕ' : 'В РАЗРАБОТКЕ'}</span>
               </div>
               <div className="mt-4 grid grid-cols-4 gap-1.5">{BRAND_STAGES.map((stage, index) => <div key={stage.title} className={`h-1.5 rounded-full ${brand.stage > index ? 'bg-violet-300' : 'bg-white/10'}`} />)}</div>
+              {brand.stage >= 2 && <div className="mt-3 rounded-xl border border-white/10 bg-black/20 p-3">
+                <div className="text-[11px] font-black">🎨 Конструктор первой модели</div>
+                <div className="mt-3 flex items-center gap-3"><div className="grid h-16 w-16 place-items-center rounded-2xl border border-white/10" style={{ background: 'linear-gradient(145deg, ' + (brand.shellColor ?? '#62b8e8') + '55, #101827)' }}><div className="h-10 w-5 rounded-lg border border-white/30" style={{ background: brand.shellColor ?? '#62b8e8' }} /></div><div><div className="text-[13px] font-black">{brand.name} {brand.modelName ?? 'One'}</div><div className="text-[9px] text-white/50">{brand.finish === 'gloss' ? 'Глянец' : 'Матовый'} · {brand.quality === 'premium' ? 'Премиум' : 'Стандарт'}</div><div className="text-[10px] text-emerald-200">Цена: {brandRetailPrice} Br</div></div></div>
+                <input value={brandModelName} maxLength={16} onChange={(e) => setBrandModelName(e.target.value)} placeholder="Название модели" className="mt-3 w-full rounded-xl border border-white/10 bg-slate-950 px-3 py-2.5 text-[12px] text-white" />
+                <div className="mt-2 flex flex-wrap gap-2">{BRAND_COLORS.map((color) => <button key={color.value} title={color.name} onClick={() => setBrandColor(color.value)} className={'h-8 w-8 rounded-full border-2 ' + (brandColor === color.value ? 'border-white ring-2 ring-violet-300/50' : 'border-white/15')} style={{ background: color.value }} />)}</div>
+                <div className="mt-2 grid grid-cols-2 gap-2"><select value={brandFinish} onChange={(e) => setBrandFinish(e.target.value as typeof brandFinish)} className="rounded-lg bg-slate-950 p-2 text-[10px] text-white"><option value="matte">Матовый</option><option value="gloss">Глянцевый</option></select><select value={brandQuality} onChange={(e) => setBrandQuality(e.target.value as typeof brandQuality)} className="rounded-lg bg-slate-950 p-2 text-[10px] text-white"><option value="standard">Стандарт</option><option value="premium">Премиум</option></select></div>
+                <button onClick={saveBrandDesign} className="mt-3 w-full rounded-xl bg-violet-300/15 py-2.5 text-[10px] font-black text-violet-100">Сохранить дизайн</button>
+              </div>}
+              {brand.stage >= 3 && <div className="mt-3 rounded-xl border border-white/10 bg-black/20 p-3"><div className="flex justify-between text-[11px] font-black"><span>📦 Производство</span><span>Склад: {brand.stock ?? 0} шт.</span></div><p className="mt-1 text-[9px] text-white/50">Партия из 10 устройств. Стандарт — 80 Br, премиум — 130 Br.</p><button onClick={produceBrandBatch} disabled={money < (brand.quality === 'premium' ? 130 : 80)} className="mt-2 w-full rounded-xl bg-sky-300 py-2.5 text-[10px] font-black text-slate-950 disabled:opacity-30">Произвести 10 шт.</button></div>}
+              {brand.stage >= 4 && <div className="mt-3 rounded-xl border border-emerald-300/15 bg-emerald-300/5 p-3"><div className="flex justify-between text-[10px]"><span>Продано всего</span><b>{brand.sold ?? 0} шт.</b></div><div className="mt-1 flex justify-between text-[10px]"><span>Спрос за день</span><b>{brandDailyDemand} шт.</b></div><button onClick={promoteBrand} disabled={money < 60 || (brand.marketingUntilDay ?? 0) >= day} className="mt-2 w-full rounded-xl bg-violet-300/10 py-2.5 text-[10px] font-black text-violet-100 disabled:opacity-30">{(brand.marketingUntilDay ?? 0) >= day ? 'Реклама активна до дня ' + brand.marketingUntilDay : 'Реклама · 60 Br / 3 дня'}</button></div>}
               {brand.stage < 4 && brandStage ? <div className="mt-3 rounded-xl border border-white/8 bg-black/20 p-3"><div className="text-[12px] font-extrabold">Следующий этап: {brandStage.title}</div><p className="mt-1 text-[10px] leading-relaxed text-white/55">{brandStage.desc}</p><div className="mt-3 grid grid-cols-3 gap-2 text-center"><div className="rounded-lg bg-white/[.04] p-2"><div className="text-[8px] uppercase text-white/40">Стоимость</div><div className="mt-1 text-[12px] font-black text-amber-200">{brandStage.cost} Br</div></div><div className="rounded-lg bg-white/[.04] p-2"><div className="text-[8px] uppercase text-white/40">Репутация</div><div className="mt-1 text-[12px] font-black">{brandStage.rep}★</div></div><div className="rounded-lg bg-white/[.04] p-2"><div className="text-[8px] uppercase text-white/40">Мастерская</div><div className="mt-1 text-[12px] font-black">{brandStage.level}/3</div></div></div><button disabled={money < brandStage.cost || rep < brandStage.rep || save.level < brandStage.level} onClick={developBrand} className="mt-3 w-full rounded-xl bg-gradient-to-r from-violet-300 to-sky-300 py-3 text-[11px] font-black text-slate-950 disabled:opacity-30">Развивать бренд · {brandStage.cost} Br</button></div> : <div className="mt-3 rounded-xl border border-emerald-300/20 bg-emerald-300/5 p-3"><div className="text-[13px] font-black text-emerald-100">🎉 Бренд официально запущен</div><p className="mt-1 text-[10px] text-white/55">Линейка {BRAND_CLASS_LABEL[brand.productClass].toLowerCase()} теперь продаётся в районе. Чем выше репутация, тем больше ежедневный спрос.</p><div className="mt-3 flex items-center justify-between"><span className="text-[10px] text-white/50">Накопленная выручка</span><span className="font-mono text-[16px] font-black text-emerald-200">+{brandPending} Br</span></div>{brandPending > 0 && <button onClick={collectBrandIncome} className="mt-2 w-full rounded-xl bg-emerald-300 py-2.5 text-[11px] font-black text-slate-950">Забрать выручку бренда</button>}</div>}
             </>}
           </div>
