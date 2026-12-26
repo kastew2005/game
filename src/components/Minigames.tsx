@@ -416,7 +416,7 @@ function CaseGame({ onDone, onCancel }: GameProps) {
     done.current = true;
     setFinished(true);
     drag.current = null;
-    sfx.play(quality > 65 ? 'success' : 'error');
+    sfx.play(quality > 65 ? 'snap' : 'error');
     haptic(quality > 65 ? 'success' : 'heavy');
     onDone(quality);
   };
@@ -439,7 +439,7 @@ function CaseGame({ onDone, onCancel }: GameProps) {
           if (done.current) return;
           e.currentTarget.setPointerCapture(e.pointerId);
           drag.current = { x: e.clientX, y: e.clientY };
-          sfx.play('tick');
+          sfx.play('snap');
         }}
       >
         <div className="absolute left-1/2 top-[62%] h-24 w-20 -translate-x-1/2 -translate-y-1/2 rounded-2xl border-2 border-dashed border-ice/40" />
