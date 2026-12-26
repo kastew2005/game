@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import type { ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useGame } from '../game/store';
 import { model } from '../game/data/devices';
@@ -46,7 +47,7 @@ function readSave(createdAt: number, day: number): BusinessSave {
   return freshSave(createdAt, day);
 }
 
-function Section({ title, icon, children }: { title: string; icon: string; children: React.ReactNode }) {
+function Section({ title, icon, children }: { title: string; icon: string; children: ReactNode }) {
   return <section className="mt-4"><div className="mb-2 flex items-center gap-2"><span>{icon}</span><h3 className="text-[14px] font-black">{title}</h3><span className="hairline flex-1" /></div>{children}</section>;
 }
 
