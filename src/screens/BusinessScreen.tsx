@@ -13,6 +13,7 @@ type BusinessSave = {
   createdAt: number;
   level: number;
   lastIncomeDay: number;
+  pendingIncome?: number;
   completed: string[];
   trust: Record<string, number>;
   lastTalkDay: Record<string, number>;
@@ -147,7 +148,7 @@ export function BusinessScreen() {
   const showroomActive = (save.showroomUntilDay ?? 0) >= day;
   const baseDailyIncome = (UPGRADES[save.level - 1]?.income ?? 0) + roomIncome;
   const dailyBusinessIncome = Math.round(baseDailyIncome * (showroomActive ? 1.25 : 1));
-  const pending = Math.max(0, day - save.lastIncomeDay) * dailyBusinessIncome;
+  const pending = Math.max(0, save.pendingIncome ?? Math.max(0, day - save.lastIncomeDay) * baseDailyIncome);
   const next = UPGRADES[save.level];
   const availableLots = lots.filter((lot) => !lot.gone).slice(0, 4);
   const brand = save.brand;
@@ -159,6 +160,33 @@ export function BusinessScreen() {
   useEffect(() => {
     localStorage.setItem(SAVE_KEY, JSON.stringify(save));
   }, [save]);
+
+  // Начисляем доход отдельно за каждый прошедший игровой день. Это не даёт
+  // новым комнатам и временным акциям задним числом менять уже заработанную выручку.
+  useEffect(() => {
+    if (save.createdAt !== createdAt || day <= save.lastIncomeDay) return;
+    setSave((current) => {
+      if (current.createdAt !== createdAt || day <= current.lastIncomeDay) return current;
+      const elapsedDays = day - current.lastIncomeDay;
+      const currentRoomIncome = WORKSHOP_ROOMS.reduce(
+        (total, room) => total + ((current.rooms ?? []).includes(room.id) ? room.income : 0), 0,
+      );
+      const currentBaseIncome = (UPGRADES[current.level - 1]?.income ?? 0) + currentRoomIncome;
+      // Для старых сохранений сохраняем накопленную базовую выручку без
+      // ретроактивного применения рекламного бонуса.
+      const accrued = current.pendingIncome == null
+        ? elapsedDays * currentBaseIncome
+        : Array.from({ length: elapsedDays }, (_, index) => {
+            const incomeDay = current.lastIncomeDay + index + 1;
+            return Math.round(currentBaseIncome * ((current.showroomUntilDay ?? 0) >= incomeDay ? 1.25 : 1));
+          }).reduce((total, amount) => total + amount, 0);
+      return {
+        ...current,
+        lastIncomeDay: day,
+        pendingIncome: Math.max(0, (current.pendingIncome ?? 0) + accrued),
+      };
+    });
+  }, [createdAt, day, save.createdAt, save.lastIncomeDay]);
 
   useEffect(() => {
     if (!brand) return;
@@ -312,7 +340,12 @@ export function BusinessScreen() {
       return;
     }
     if (!spend(room.cost)) return;
-    setSave((current) => ({ ...current, rooms: [...(current.rooms ?? []), roomId] }));
+    setSave((current) => ({
+      ...current,
+      rooms: [...(current.rooms ?? []), roomId],
+      lastIncomeDay: day,
+      pendingIncome: current.pendingIncome ?? pending,
+    }));
     useUi.getState().toast({ icon: room.icon, title: 'Новое помещение открыто', text: `${room.title}: +${room.income} Br за игровой день.`, tone: 'good' });
     haptic('success');
   };
@@ -345,21 +378,26 @@ export function BusinessScreen() {
 
   const launchShowroomCampaign = () => {
     if (!(save.rooms ?? []).includes('showroom') || showroomActive || !spend(75)) return;
-    setSave((s) => ({ ...s, showroomUntilDay: day + 3 }));
+    setSave((s) => ({
+      ...s,
+      showroomUntilDay: day + 3,
+      lastIncomeDay: day,
+      pendingIncome: s.pendingIncome ?? pending,
+    }));
     useUi.getState().toast({ icon: '✨', title: 'Витрина привлекает покупателей', text: 'Доход бизнеса увеличен на 25% на 3 игровых дня.', tone: 'good' });
     haptic('success');
   };
 
   const upgrade = () => {
     if (!next || !spend(next.cost)) return;
-    setSave((s) => ({ ...s, level: s.level + 1, lastIncomeDay: day }));
+    setSave((s) => ({ ...s, level: s.level + 1, lastIncomeDay: day, pendingIncome: s.pendingIncome ?? pending }));
     useUi.getState().toast({ icon: '🏪', title: 'Бизнес расширен', text: next.title + ' теперь твой.', tone: 'good' });
   };
 
   const collectIncome = () => {
     if (pending <= 0) return;
     useGame.setState((s) => ({ money: s.money + pending, stats: { ...s.stats, earned: s.stats.earned + pending } }));
-    setSave((s) => ({ ...s, lastIncomeDay: day }));
+    setSave((s) => ({ ...s, lastIncomeDay: day, pendingIncome: 0 }));
     useUi.getState().toast({ icon: '💰', title: 'Выручка получена', text: `+${pending} Br от бизнеса.`, tone: 'good' });
   };
 
