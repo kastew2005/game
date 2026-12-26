@@ -9,7 +9,6 @@ export const SUPPLIES: Supply[] = [
   { id: 'coils', label: 'Испарители / картриджи', icon: '🌀', price: 6, desc: 'Замена испарителя', step: 'coil' },
   { id: 'cells', label: 'Аккумуляторы 18650 / Li-Po', icon: '🔋', price: 9, desc: 'Перепайка батареи', step: 'battery' },
   { id: 'flux', label: 'Флюс и припой', icon: '🧪', price: 4, desc: 'Ремонт платы и контактов', step: 'board' },
-  { id: 'liquid', label: 'Жидкость (30 мл)', icon: '💧', price: 7, desc: 'Заправка бака', step: 'fill' },
   { id: 'shells', label: 'Корпуса-доноры', icon: '🧊', price: 8, desc: 'Восстановление корпуса', step: 'case' },
   { id: 'seals', label: 'Уплотнители', icon: '⭕', price: 3, desc: 'Лечит течь, дешевле ремонта' },
 ];
@@ -85,3 +84,13 @@ export const ACHIEVEMENTS: Achievement[] = [
 export const START_MONEY = 40;
 export const BASE_CAPACITY = 6;
 export const CAPACITY_PER_SHELF = 6;
+
+export interface LiquidProduct { id: string; brand: string; name: string; flavor: string; volumeMl: number; price: number; quality: number; color: string; desc: string; }
+export const LIQUIDS: LiquidProduct[] = [
+{ id: 'classic', brand: 'North Lab', name: 'Классик', flavor: 'Нейтральный', volumeMl: 30, price: 7, quality: 55, color: '#8bb8c9', desc: 'Базовая линейка.' },
+{ id: 'berry', brand: 'Cloud District', name: 'Лесные ягоды', flavor: 'Ягодный микс', volumeMl: 30, price: 11, quality: 72, color: '#bd78c9', desc: 'Насыщенный ягодный профиль.' },
+{ id: 'citrus', brand: 'North Lab', name: 'Цитрусовый заряд', flavor: 'Цитрус', volumeMl: 60, price: 18, quality: 78, color: '#d8b65b', desc: 'Большой флакон.' },
+{ id: 'ice', brand: 'Polar Works', name: 'Ледяная мята', flavor: 'Мята', volumeMl: 30, price: 15, quality: 88, color: '#65c9c4', desc: 'Премиальная линейка.' },
+{ id: 'dessert', brand: 'Cloud District', name: 'Ванильный крем', flavor: 'Десертный', volumeMl: 60, price: 24, quality: 94, color: '#d5a77c', desc: 'Премиальный микс.' }
+];
+export const LIQUID_BY_ID: Record<string, LiquidProduct> = Object.fromEntries(LIQUIDS.map((item) => [item.id, item]));
