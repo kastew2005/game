@@ -214,7 +214,6 @@ export interface GameState {
   bench: string[];
   supplies: Record<string, number>;
   liquids?: Record<string, number>;
-  liquidStockVersion?: number;
   selectedLiquidId?: string;
   inventory: Device[];
   donors: Device[];
