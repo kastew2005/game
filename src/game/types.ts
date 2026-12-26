@@ -213,6 +213,8 @@ export interface GameState {
   rank: number;
   bench: string[];
   supplies: Record<string, number>;
+  liquids?: Record<string, number>;
+  selectedLiquidId?: string;
   inventory: Device[];
   donors: Device[];
   listings: Listing[];
