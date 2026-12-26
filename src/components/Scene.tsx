@@ -169,14 +169,7 @@ function SceneBase({ slot, weather, day, locationId }: Props) {
 
       {/* виньетка + зерно */}
       <div className="absolute inset-0" style={{ boxShadow: 'inset 0 -140px 120px -60px rgba(0,0,0,.75), inset 0 80px 90px -60px rgba(0,0,0,.5)' }} />
-      <div
-        className="absolute inset-0 opacity-[0.05] mix-blend-overlay"
-        style={{
-          backgroundImage:
-            'url("data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'120\' height=\'120\'><filter id=\'n\'><feTurbulence baseFrequency=\'0.85\' numOctaves=\'3\'/></filter><rect width=\'120\' height=\'120\' filter=\'url(%23n)\'/></svg>")',
-        }}
-      />
-      {locationId && <div className="absolute left-0 right-0 top-[18%] h-px bg-white/5" />}
+      <div className="scene-grain absolute inset-0 opacity-[0.035]" />      {locationId && <div className="absolute left-0 right-0 top-[18%] h-px bg-white/5" />}
     </div>
   );
 }
