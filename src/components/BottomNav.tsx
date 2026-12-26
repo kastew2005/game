@@ -27,7 +27,7 @@ export function BottomNav() {
   };
 
   return (
-    <nav className="pb-safe fixed inset-x-0 bottom-0 z-40" aria-label="Основная навигация">
+    <nav className="bottom-nav-shell pb-safe fixed inset-x-0 bottom-0 z-40" aria-label="Основная навигация">
       <div className="nav-dock mx-2 mb-2 flex items-stretch justify-between gap-1 rounded-[22px] p-1.5 backdrop-blur-2xl" style={{ background: 'rgba(10,15,28,.86)' }}>
         {TABS.map((t) => {
           const active = tab === t.id;
