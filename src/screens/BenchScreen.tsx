@@ -202,6 +202,23 @@ export function BenchScreen() {
             </div>
             <span className="rounded-full border border-mint/20 bg-mint/10 px-2.5 py-1 text-[9px] font-bold text-mint">● СТЕНД ГОТОВ</span>
           </div>
+          {/* Устройство остаётся прямо в зоне осмотра: выбранная деталь и подсветка всегда рядом с органами управления. */}
+          <div className="mt-3 grid grid-cols-[minmax(116px, .82fr)_minmax(0,1.18fr)] items-center gap-3 rounded-2xl border border-white/[.08] bg-black/25 p-2.5">
+            <div className="relative mx-auto h-[220px] w-full max-w-[132px] rounded-xl bg-[radial-gradient(ellipse_at_50%_48%,rgba(76,194,255,.16),transparent_72%)]">
+              <DeviceArt device={device} explode={explode} highlight={focus} className="h-full w-full" steam={game === 'test'} />
+              {focus && <div className="absolute inset-x-1 bottom-1 rounded-lg border border-ice/30 bg-slate-950/85 px-2 py-1 text-center text-[9px] font-black text-ice">{({ case: 'Корпус', coil: 'Испаритель', battery: 'Батарея', board: 'Плата', liquid: 'Канал жидкости' } as Record<PartKey, string>)[focus]}</div>}
+            </div>
+            <div className="min-w-0">
+              <div className="text-[9px] font-black uppercase tracking-[.16em] text-white/40">Объект осмотра</div>
+              <div className="mt-1 text-[13px] font-black leading-tight">{m.brand} {m.name}</div>
+              <div className="mt-1 text-[9px] text-white/45">Подсветка выбранного узла отображается непосредственно на модели.</div>
+              <div className="mt-3 rounded-xl border border-white/[.07] bg-white/[.035] p-2">
+                <div className="text-[8px] uppercase tracking-wider text-white/40">Выбранный узел</div>
+                <div className="mt-1 text-[11px] font-bold text-ice">{focus ? ({ case: 'Корпус', coil: 'Испаритель', battery: 'Батарея', board: 'Плата', liquid: 'Канал жидкости' } as Record<PartKey, string>)[focus] : 'Не выбран'}</div>
+              </div>
+              <button type="button" onClick={() => { setExplode((value) => value >= .85 ? 0 : .5); sfx.play('snap'); haptic('light'); }} className="mt-2 w-full rounded-lg border border-white/10 bg-white/[.05] px-2 py-2 text-[9px] font-bold text-white/70 tap-pop">{explode >= .85 ? 'Собрать устройство' : 'Изменить разборку'}</button>
+            </div>
+          </div>
           <div className="workbench-grid mt-3 grid grid-cols-5 gap-1.5 rounded-2xl border border-white/[.07] p-2">
             {([
               { part: 'case' as PartKey, icon: '▱', label: 'Корпус', hint: 'Осмотр оболочки' },
