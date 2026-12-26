@@ -102,21 +102,21 @@ export function SalesScreen() {
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: 22, scale: 0.95 }}
                 transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-                className="overflow-hidden rounded-[22px] border border-white/10 bg-gradient-to-br from-slate-900/95 to-slate-950/85 p-3.5 shadow-[0_14px_32px_-24px_rgba(0,0,0,.95)]"
+                className="buyer-market-card overflow-hidden rounded-[22px] border p-3.5"
               >
                 <div className="flex items-center gap-2">
-                  <span className="text-2xl">{b.avatar}</span>
+                  <span className="buyer-avatar grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-2xl">{b.avatar}</span>
                   <div className="min-w-0 flex-1">
-                    <div className="text-[13px] font-extrabold">{b.name}</div>
-                    <div className="text-[11px] italic opacity-65 truncate">«{b.text}»</div>
+                    <div className="text-[13px] font-black tracking-tight">{b.name}</div>
+                    <div className="mt-0.5 truncate text-[10px] italic text-white/55">«{b.text}»</div>
                   </div>
                   <span className="chip">{CHANNEL_LABEL[b.channel]}</span>
                 </div>
                 <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]">
-                  <span className="chip">бюджет <b className="font-mono text-mint">{b.budget} Br</b></span>
-                  {b.want.class && <span className="chip">хочет {CLASS_LABEL[b.want.class]}</span>}
-                  <span className="chip">не ниже {b.want.minCondition}%</span>
-                  {b.want.tag && <span className="chip">тег: {b.want.tag}</span>}
+                  <span className="buyer-budget rounded-lg px-2 py-1 text-[9px] font-bold">Бюджет <b className="ml-1 font-mono text-emerald-300">{b.budget} Br</b></span>
+                  {b.want.class && <span className="market-tag">Ищет: {CLASS_LABEL[b.want.class]}</span>}
+                  <span className="market-tag">Состояние от {b.want.minCondition}%</span>
+                  {b.want.tag && <span className="market-tag">Интерес: {b.want.tag}</span>}
                   <button
                     onClick={() => {
                       if (!fit.length) {
@@ -148,18 +148,19 @@ export function SalesScreen() {
             const m = model(d.modelId);
             const fair = fairPrice(d, gstate);
             return (
-              <motion.div key={l.id} layout initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.94 }} className="overflow-hidden rounded-[22px] border border-white/10 bg-gradient-to-br from-slate-900/95 to-slate-950/85 p-3.5 shadow-[0_14px_32px_-24px_rgba(0,0,0,.95)]">
+              <motion.div key={l.id} layout initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.94 }} className="listing-market-card overflow-hidden rounded-[22px] border p-3.5">
                 <div className="flex items-center gap-2">
-                  <div className="h-14 w-10 shrink-0">
-                    <DeviceArt device={d} className="h-full w-full" />
+                  <div className="device-listing-visual relative grid h-[76px] w-[62px] shrink-0 place-items-center overflow-hidden rounded-xl border border-white/10" style={{ '--listing-glow': RARITY_COLOR[m.rarity] } as React.CSSProperties}>
+                    <div className="h-[68px] w-[40px]"><DeviceArt device={d} className="h-full w-full" /></div>
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-[13px] font-extrabold">
                       {m.brand} {m.name}
                     </div>
-                    <div className="text-[11px] opacity-60">
-                      {CHANNEL_INFO[l.channel].icon} {CHANNEL_LABEL[l.channel]} · 👁 {l.views} · оценка рынка {Math.round(fair)} Br
+                    <div className="mt-1 flex flex-wrap items-center gap-1 text-[9px] text-white/50">
+                      <span className="market-tag">{CHANNEL_INFO[l.channel].icon} {CHANNEL_LABEL[l.channel]}</span><span>· {l.views} просмотров</span>
                     </div>
+                    <div className="mt-1 text-[9px] text-white/45">Состояние {d.condition}% · оценка {Math.round(fair)} Br</div>
                     <div className="mt-1 flex items-center gap-1.5">
                       <span className="font-mono text-[16px] font-black">{Math.round(l.price)} Br</span>
                       <span className="chip" style={{ color: RARITY_COLOR[m.rarity] }}>
@@ -176,7 +177,7 @@ export function SalesScreen() {
                       layout
                       initial={{ opacity: 0, x: 14 }}
                       animate={{ opacity: 1, x: 0 }}
-                      className="flex items-center gap-2 rounded-xl bg-white/6 px-2.5 py-2"
+                      className="offer-row flex items-center gap-2 rounded-xl px-2.5 py-2"
                     >
                       <span>{o.avatar}</span>
                       <span className="text-[12px] font-bold">{o.name}</span>
@@ -243,10 +244,10 @@ function PickRow({ device, buyerId, onDone, serve }: { device: Device; buyerId: 
         serve(buyerId, device.uid, price);
         onDone();
       }}
-      className={clsx('flex w-full items-center gap-2 rounded-2xl border p-2 text-left tap-pop', match ? 'border-mint/40 bg-mint/8' : 'border-white/10 bg-white/5 opacity-70')}
+      className={clsx('pick-device-row flex w-full items-center gap-2 rounded-2xl border p-2.5 text-left tap-pop', match ? 'border-mint/40 bg-mint/8' : 'border-white/10 bg-white/5 opacity-70')}
     >
-      <div className="h-14 w-10 shrink-0">
-        <DeviceArt device={device} className="h-full w-full" />
+      <div className="device-listing-visual grid h-[62px] w-[50px] shrink-0 place-items-center overflow-hidden rounded-xl border border-white/10" style={{ '--listing-glow': RARITY_COLOR[m.rarity] } as React.CSSProperties}>
+        <div className="h-[56px] w-[34px]"><DeviceArt device={device} className="h-full w-full" /></div>
       </div>
       <div className="min-w-0 flex-1">
         <div className="truncate text-[12.5px] font-extrabold">
