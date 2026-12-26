@@ -26,6 +26,7 @@ export function BottomNav() {
     inv: 0,
     sales: buyers + listings,
     shop: 0,
+    business: 0,
   };
 
   return (

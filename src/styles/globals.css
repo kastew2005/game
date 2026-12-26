@@ -415,3 +415,24 @@ body {
     display: none !important;
   }
 }
+
+
+/* ---------- Phase 1: business hub ---------- */
+.business-hero {
+  background:
+    radial-gradient(ellipse at 82% 10%, rgb(95 208 168 / .22), transparent 42%),
+    radial-gradient(ellipse at 8% 90%, rgb(76 194 255 / .15), transparent 45%),
+    linear-gradient(145deg, #1a3040 0%, #111a2b 54%, #090e19 100%);
+  border: 1px solid rgb(150 220 210 / .18);
+  box-shadow: 0 22px 48px -28px rgb(0 0 0 / .95), inset 0 1px 0 rgb(255 255 255 / .08);
+}
+.business-card {
+  background: linear-gradient(155deg, rgb(29 42 61 / .94), rgb(11 17 29 / .96));
+  border: 1px solid rgb(255 255 255 / .075);
+  border-radius: 20px;
+  box-shadow: 0 14px 28px -22px #000, inset 0 1px 0 rgb(255 255 255 / .055);
+}
+.business-grid {
+  background-image: linear-gradient(rgb(255 255 255 / .025) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / .025) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
