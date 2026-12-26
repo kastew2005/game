@@ -39,13 +39,15 @@ export function BottomNav() {
               key={t.id}
               onClick={() => {
                 if (!active) {
-                  sfx.play('back');
+                  sfx.play('menu');
                   haptic('light');
                 }
                 setTab(t.id);
               }}
+              aria-label={`${t.label}: ${t.hint}`}
+              title={t.hint}
               className="relative flex flex-1 flex-col items-center gap-0.5 rounded-2xl px-1 py-2 tap-pop"
-              whileTap={{ scale: 0.9 }}
+              whileTap={{ scale: 0.92 }}
               transition={{ type: 'spring', stiffness: 500, damping: 28 }}
             >
               {active && (
@@ -56,7 +58,11 @@ export function BottomNav() {
                   transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                 />
               )}
-              <span className={clsx('relative text-[19px] leading-none transition-transform', active && 'scale-110')}>
+              <motion.span
+                className={clsx('relative grid h-6 min-w-7 place-items-center text-[19px] leading-none', active && 'text-ice')}
+                animate={active ? { y: [0, -2, 0], scale: [1, 1.13, 1] } : { y: 0, scale: 1, opacity: 0.78 }}
+                transition={{ duration: 0.28, type: 'spring', stiffness: 440, damping: 22 }}
+              >
                 {t.icon}
                 {badge[t.id] > 0 && (
                   <motion.span
@@ -67,8 +73,9 @@ export function BottomNav() {
                     {badge[t.id]}
                   </motion.span>
                 )}
-              </span>
-              <span className={clsx('relative text-[10px] font-bold tracking-tight', active ? 'text-ice' : 'opacity-55')}>{t.label}</span>
+              </motion.span>
+              <span className={clsx('relative text-[10px] font-bold tracking-tight transition-colors', active ? 'text-ice' : 'opacity-55')}>{t.label}</span>
+              {active && <motion.span layoutId="nav-active-dot" className="relative -mt-0.5 h-1 w-3 rounded-full bg-ice shadow-[0_0_10px_rgba(76,194,255,.9)]" transition={{ type: 'spring', stiffness: 500, damping: 34 }} />}
             </motion.button>
           );
         })}
