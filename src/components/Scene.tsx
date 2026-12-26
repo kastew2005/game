@@ -61,7 +61,7 @@ function BuildingLayer({ depth, shift, seed }: { depth: number; shift: string; s
             left: `${b.x}%`,
             width: `${b.w}%`,
             height: `${b.h}%`,
-            filter: depth === 2 ? 'none' : `blur(${(2 - depth) * 0.8}px)`,
+            filter: 'none',
           }}
         >
           <div className="window-grid" style={{ opacity: 0.18 + b.w5 * 0.14, animationDelay: `${i * 0.6}s` }} />
@@ -79,6 +79,7 @@ function SceneBase({ slot, weather, day, locationId }: Props) {
   const sky = SKY[slot];
   const sun = SUN[slot];
   const night = slot === 3;
+  const lowPower = useMemo(() => window.innerWidth <= 768 || (navigator.hardwareConcurrency || 8) <= 4, []);
   const rain = WEATHER_INFO[weather]?.rain ?? 0;
 
   useEffect(() => {
@@ -120,7 +121,7 @@ function SceneBase({ slot, weather, day, locationId }: Props) {
       <div className="scene-atmosphere">
         <div className="scene-bloom scene-bloom-left" />
         <div className="scene-bloom scene-bloom-right" />
-        {!reduced && (
+        {!reduced && !lowPower && (
           <>
             <motion.div
               className="scene-light-beam scene-light-beam-a"
@@ -149,7 +150,7 @@ function SceneBase({ slot, weather, day, locationId }: Props) {
       <BuildingLayer depth={1} shift="0%" seed={day * 11 + 17} />
       <BuildingLayer depth={2} shift="2%" seed={day * 13 + 29} />
       {/* движущиеся огни машин на переднем плане ночной улицы */}
-      {night && !reduced && (
+      {night && !reduced && !lowPower && (
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <motion.div className="scene-headlight scene-headlight-a" animate={{ x: ['-20vw', '115vw'], opacity: [0, .8, 0] }} transition={{ duration: 8, repeat: Infinity, repeatDelay: 3, ease: 'linear' }} />
           <motion.div className="scene-headlight scene-headlight-b" animate={{ x: ['110vw', '-20vw'], opacity: [0, .65, 0] }} transition={{ duration: 11, repeat: Infinity, repeatDelay: 5, ease: 'linear', delay: 2 }} />
