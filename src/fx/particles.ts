@@ -45,14 +45,16 @@ class ParticleField {
   quality = 1; // 0 = выключено (reduced-motion), 0.55 = «слабые эффекты»
   private running = false;
   private scratch = 0;
+  private frameInterval = 1000 / 30;
 
   init(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d', { alpha: true });
     this.resize();
     this.running = true;
+    this.frameInterval = window.innerWidth <= 768 || (navigator.hardwareConcurrency || 8) <= 4 ? 1000 / 30 : 1000 / 45;
     this.last = performance.now();
-    this.loop();
+    this.ensureLoop();
     document.addEventListener('visibilitychange', this.onVisibility);
     window.addEventListener('resize', this.resize);
   }
@@ -67,15 +69,17 @@ class ParticleField {
   private onVisibility = () => {
     if (document.hidden) {
       cancelAnimationFrame(this.raf);
+      this.raf = 0;
     } else if (this.running && !this.raf) {
       this.last = performance.now();
-      this.loop();
+      this.ensureLoop();
     }
   };
 
   resize = () => {
     if (!this.canvas) return;
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const lowPower = window.innerWidth <= 768 || (navigator.hardwareConcurrency || 8) <= 4;
+    this.dpr = Math.min(window.devicePixelRatio || 1, lowPower ? 1.25 : 1.75);
     this.w = window.innerWidth;
     this.h = window.innerHeight;
     this.canvas.width = Math.floor(this.w * this.dpr);
@@ -86,13 +90,28 @@ class ParticleField {
   };
 
   setQuality(q: number) {
-    this.quality = q;
-    if (q === 0) this.pool.forEach((p) => (p.alive = false));
-    if (q === 0) this.rainDrops.length = 0;
+    this.quality = Math.max(0, Math.min(1, q));
+    if (this.quality === 0) {
+      this.pool.forEach((p) => (p.alive = false));
+      this.rainDrops.length = 0;
+      if (this.raf) cancelAnimationFrame(this.raf);
+      this.raf = 0;
+      this.ctx?.clearRect(0, 0, this.w, this.h);
+      return;
+    }
+    this.ensureLoop();
   }
 
   setRain(amount: number) {
     this.rain = this.quality > 0 ? amount : 0;
+    if (this.rain > 0) this.ensureLoop();
+  }
+
+  private ensureLoop() {
+    if (this.running && !document.hidden && this.quality > 0 && !this.raf) {
+      this.last = performance.now();
+      this.raf = requestAnimationFrame(this.loop);
+    }
   }
 
   private obtain(): P {
@@ -163,6 +182,7 @@ class ParticleField {
           break;
       }
     }
+    this.ensureLoop();
   }
 
   /** вспышка из центра элемента (координаты берём из getBoundingClientRect) */
@@ -196,8 +216,12 @@ class ParticleField {
 
   private loop = () => {
     if (!this.running || !this.ctx || !this.canvas) return;
-    this.raf = requestAnimationFrame(this.loop);
+    this.raf = 0;
     const now = performance.now();
+    if (now - this.last < this.frameInterval - 1) {
+      this.raf = requestAnimationFrame(this.loop);
+      return;
+    }
     const dt = Math.min(0.05, (now - this.last) / 1000);
     this.last = now;
     const ctx = this.ctx;
@@ -280,6 +304,12 @@ class ParticleField {
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
     this.scratch += dt;
+    const hasParticles = this.pool.some((p) => p.alive);
+    if (this.running && this.quality > 0 && (this.rain > 0 || hasParticles) && !document.hidden) {
+      this.raf = requestAnimationFrame(this.loop);
+    } else {
+      ctx.clearRect(0, 0, this.w, this.h);
+    }
   };
 }
 
