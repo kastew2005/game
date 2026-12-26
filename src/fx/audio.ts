@@ -28,7 +28,7 @@ export type SfxName =
   | 'close'
   | 'repair'
   | 'snap'
-  | 'purchase';
+  | 'purchase'\n  | 'confirm'\n  | 'cancel'\n  | 'notification'\n  | 'cash';
 
 class AudioEngine {
   private ctx: AudioContext | null = null;
