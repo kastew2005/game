@@ -113,35 +113,37 @@ export function BusinessScreen() {
   useEffect(() => {
     if (auctionClock.current === clock) return;
     auctionClock.current = clock;
-    setAuctions((current) => {
-      let changed = false;
-      const nextAuctions = current.map((auction) => {
-        if (auction.status !== 'active') return auction;
-        const lot = useGame.getState().lots.find((item) => item.id === auction.lotId);
-        if (!lot || lot.gone) {
-          changed = true;
-          return { ...auction, status: 'cancelled' as const, resultText: 'Лот исчез с барахолки. Торги отменены.' };
-        }
-        if (clock >= auction.endsAt) {
-          changed = true;
-          if (auction.leader === 'Ты') {
-            useGame.getState().buyLot(auction.lotId, auction.currentBid);
-            return { ...auction, status: 'won' as const, resultText: `Ты выиграл торги за ${Math.round(auction.currentBid)} Br.` };
+    let changed = false;
+    const nextAuctions = auctions.map((auction) => {
+      if (auction.status !== 'active') return auction;
+      const state = useGame.getState();
+      const lot = state.lots.find((item) => item.id === auction.lotId);
+      if (!lot || lot.gone) {
+        changed = true;
+        return { ...auction, status: 'cancelled' as const, resultText: 'Лот исчез с барахолки. Торги отменены.' };
+      }
+      if (clock >= auction.endsAt) {
+        changed = true;
+        if (auction.leader === 'Ты') {
+          if (state.money < auction.currentBid || state.inventory.length >= state.capacity()) {
+            return { ...auction, status: 'cancelled' as const, resultText: state.money < auction.currentBid ? 'Торги завершены, но денег на оплату уже не хватает. Лот остался у продавца.' : 'Торги завершены, но инвентарь заполнен. Лот остался у продавца.' };
           }
-          useGame.setState((state) => ({ lots: state.lots.map((item) => item.id === auction.lotId ? { ...item, gone: true } : item) }));
-          return { ...auction, status: 'lost' as const, resultText: `Лот забрал участник «${auction.leader}» за ${Math.round(auction.currentBid)} Br.` };
+          state.buyLot(auction.lotId, auction.currentBid);
+          return { ...auction, status: 'won' as const, resultText: `Ты выиграл торги за ${Math.round(auction.currentBid)} Br.` };
         }
-        if (Math.random() < 0.42) {
-          const candidates = NPC_BIDDERS.filter((name) => name !== auction.leader);
-          const bidder = candidates[Math.floor(Math.random() * candidates.length)] ?? 'Участник района';
-          const increment = Math.max(3, Math.ceil(auction.currentBid * (0.05 + Math.random() * 0.08)));
-          changed = true;
-          return { ...auction, currentBid: auction.currentBid + increment, leader: bidder, bids: auction.bids + 1 };
-        }
-        return auction;
-      });
-      return changed ? nextAuctions : current;
+        useGame.setState((current) => ({ lots: current.lots.map((item) => item.id === auction.lotId ? { ...item, gone: true } : item) }));
+        return { ...auction, status: 'lost' as const, resultText: `Лот забрал участник «${auction.leader}» за ${Math.round(auction.currentBid)} Br.` };
+      }
+      if (Math.random() < 0.42) {
+        const candidates = NPC_BIDDERS.filter((name) => name !== auction.leader);
+        const bidder = candidates[Math.floor(Math.random() * candidates.length)] ?? 'Участник района';
+        const increment = Math.max(3, Math.ceil(auction.currentBid * (0.05 + Math.random() * 0.08)));
+        changed = true;
+        return { ...auction, currentBid: auction.currentBid + increment, leader: bidder, bids: auction.bids + 1 };
+      }
+      return auction;
     });
+    if (changed) setAuctions(nextAuctions);
   }, [clock]);
 
   const quests = useMemo(() => QUESTS.map((q) => ({
