@@ -35,6 +35,7 @@ export function ShopScreen() {
   const [importOpen, setImportOpen] = useState(false);
   const [code, setCode] = useState('');
   const [gyroOn, setGyroOn] = useState(false);
+  const [supplyPack, setSupplyPack] = useState(1);
   const pwa = usePwa();
 
   return (
@@ -80,23 +81,53 @@ export function ShopScreen() {
         </div>
       </Section>
 
-      {/* расходники */}
-      <Section title="🧰 Расходники">
+      {/* склад и закупка расходников */}
+      <Section title="📦 Склад расходников">
+        <div className="mb-2 rounded-2xl border border-white/[.07] bg-black/25 p-3">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <div className="text-[11px] font-extrabold">Размер закупки</div>
+              <div className="text-[9.5px] text-white/45">Выбери, сколько единиц добавить на склад</div>
+            </div>
+            <div className="flex gap-1">
+              {[1, 5, 10].map((qty) => (
+                <button key={qty} type="button" onClick={() => setSupplyPack(qty)} className={clsx('min-w-9 rounded-lg border px-2.5 py-2 text-[10px] font-black tap-pop', supplyPack === qty ? 'border-ice/50 bg-ice/15 text-ice' : 'border-white/10 bg-white/[.04] text-white/55')}>
+                  ×{qty}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="mt-2 grid grid-cols-3 gap-2">
+            <div className="rounded-xl bg-white/[.04] p-2"><div className="text-[9px] text-white/40">Позиций</div><div className="font-mono text-[15px] font-black">{SUPPLIES.length}</div></div>
+            <div className="rounded-xl bg-white/[.04] p-2"><div className="text-[9px] text-white/40">Единиц на складе</div><div className="font-mono text-[15px] font-black">{SUPPLIES.reduce((sum, item) => sum + (supplies[item.id] ?? 0), 0)}</div></div>
+            <div className="rounded-xl bg-white/[.04] p-2"><div className="text-[9px] text-white/40">Стоимость закупки</div><div className="font-mono text-[15px] font-black text-mint">{SUPPLIES.reduce((sum, item) => sum + (supplies[item.id] ?? 0) * item.price, 0)} Br</div></div>
+          </div>
+        </div>
         <div className="grid grid-cols-2 gap-2">
-          {SUPPLIES.map((s) => (
-            <button
-              key={s.id}
-              onClick={() => buySupply(s.id, 1)}
-              className="relative overflow-hidden rounded-[18px] border border-white/10 bg-gradient-to-br from-slate-900/90 to-slate-950/80 shadow-[0_10px_26px_-20px_rgba(0,0,0,.95)] flex items-center gap-2 p-2.5 text-left tap-pop"
-            >
-              <span className="text-xl">{s.icon}</span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-[12px] font-bold">{s.label}</span>
-                <span className="block text-[10.5px] opacity-60">в наличии: {supplies[s.id] ?? 0}</span>
-              </span>
-              <span className="font-mono text-[13px] font-black text-mint">{s.price} Br</span>
-            </button>
-          ))}
+          {SUPPLIES.map((s) => {
+            const stock = supplies[s.id] ?? 0;
+            const low = stock <= 1;
+            const cost = s.price * supplyPack;
+            return (
+              <button
+                key={s.id}
+                onClick={() => buySupply(s.id, supplyPack)}
+                className="relative overflow-hidden rounded-[18px] border border-white/10 bg-gradient-to-br from-slate-900/90 to-slate-950/80 shadow-[0_10px_26px_-20px_rgba(0,0,0,.95)] flex flex-col gap-2 p-2.5 text-left tap-pop"
+              >
+                <div className="flex w-full items-center gap-2">
+                  <span className="text-xl">{s.icon}</span>
+                  <span className="min-w-0 flex-1 truncate text-[11px] font-bold">{s.label}</span>
+                  <span className={clsx('shrink-0 rounded-full border px-1.5 py-0.5 text-[9px] font-black', low ? 'border-amber/30 bg-amber/10 text-amber' : 'border-mint/25 bg-mint/10 text-mint')}>{low ? 'мало' : 'есть'}</span>
+                </div>
+                <div className="flex items-end justify-between gap-2">
+                  <span className="text-[10px] text-white/55">Остаток <b className="font-mono text-white">{stock}</b></span>
+                  <span className="text-right font-mono text-[12px] font-black text-mint">{cost} Br</span>
+                </div>
+                <div className="h-1.5 overflow-hidden rounded-full bg-white/8"><div className={clsx('h-full rounded-full', low ? 'bg-amber' : 'bg-mint')} style={{ width: Math.min(100, stock / 10 * 100) + '%' }} /></div>
+                <div className="text-[9px] font-bold text-ice">+{supplyPack} на склад · {s.price} Br / шт.</div>
+              </button>
+            );
+          })}
         </div>
       </Section>
 
