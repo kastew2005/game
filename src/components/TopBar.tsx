@@ -33,7 +33,7 @@ export function TopBar() {
         <div className="relative">
           <div className="mb-3 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <span className="grid h-9 w-9 place-items-center rounded-xl border border-amber-200/20 bg-amber-200/10 text-lg text-amber-100">₽</span>
+              <span className="grid h-9 w-9 place-items-center rounded-xl border border-amber-200/20 bg-amber-200/10 text-lg text-amber-100">⚒</span>
               <div>
                 <div className="text-[10px] font-black uppercase tracking-[.25em] text-amber-100/80">ПЕРЕКУП</div>
                 <div className="text-[9px] font-semibold tracking-[.13em] text-white/40">МАСТЕРСКАЯ НА РАЙОНЕ</div>
