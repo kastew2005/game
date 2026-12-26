@@ -17,6 +17,7 @@ type BusinessSave = {
   lastTalkDay: Record<string, number>;
   relationshipRewards?: string[];
   collectionRewards?: string[];
+  rooms?: string[];
   brand?: { name: string; productClass: 'disposable' | 'pod' | 'mod'; stage: number; lastIncomeDay: number; modelName?: string; shellColor?: string; finish?: 'matte' | 'gloss'; quality?: 'standard' | 'premium'; stock?: number; sold?: number; marketingUntilDay?: number; orders?: BrandOrder[]; lastOrderDay?: number };
 };
 
@@ -52,6 +53,12 @@ const UPGRADES = [
   { title: 'Своя мастерская', cost: 250, income: 20, desc: 'Отдельное помещение и поток постоянных клиентов.' },
   { title: 'Магазин у остановки', cost: 500, income: 45, desc: 'Вывеска, витрина и стабильный поток района.' },
 ];
+const WORKSHOP_ROOMS = [
+  { id: 'stockroom', title: 'Склад запчастей', icon: '📦', desc: 'Отдельное место для деталей и расходников. Дополнительный доход от порядка на складе.', cost: 180, rep: 10, level: 1, income: 5 },
+  { id: 'reception', title: 'Приёмная клиентов', icon: '🛋️', desc: 'Удобная зона ожидания повышает доверие и привлекает больше заказов.', cost: 320, rep: 20, level: 2, income: 8 },
+  { id: 'diagnostics', title: 'Диагностическая лаборатория', icon: '🔬', desc: 'Отдельная зона для сложных проверок и платной диагностики.', cost: 550, rep: 35, level: 2, income: 12 },
+  { id: 'showroom', title: 'Выставочный зал', icon: '✨', desc: 'Витрины и презентация восстановленной техники для покупателей.', cost: 900, rep: 50, level: 3, income: 18 },
+] as const;
 const BRAND_STAGES = [
   { title: 'Фирменный стиль', desc: 'Логотип, упаковка и узнаваемый внешний вид.', cost: 80, rep: 20, level: 2 },
   { title: 'Разработка прототипа', desc: 'Первая собственная модель и проверка конструкции.', cost: 160, rep: 25, level: 2 },
@@ -130,7 +137,9 @@ export function BusinessScreen() {
   const auctionClock = useRef(-1);
   const fulfilledBrandOrders = useRef(new Set<string>());
   const clock = (day - 1) * 4 + slot;
-  const pending = Math.max(0, day - save.lastIncomeDay) * (UPGRADES[save.level - 1]?.income ?? 0);
+  const roomIncome = WORKSHOP_ROOMS.reduce((total, room) => total + (save.rooms ?? []).includes(room.id) ? total + room.income : total, 0);
+  const dailyBusinessIncome = (UPGRADES[save.level - 1]?.income ?? 0) + roomIncome;
+  const pending = Math.max(0, day - save.lastIncomeDay) * dailyBusinessIncome;
   const next = UPGRADES[save.level];
   const availableLots = lots.filter((lot) => !lot.gone).slice(0, 4);
   const brand = save.brand;
@@ -287,6 +296,19 @@ export function BusinessScreen() {
     useUi.getState().toast({ icon: '🎨', title: 'Дизайн обновлён', text: 'Модель ' + brand.name + ' ' + (brandModelName.trim() || 'One') + ' сохранена.', tone: 'good' });
   };
 
+  const purchaseRoom = (roomId: string) => {
+    const room = WORKSHOP_ROOMS.find((item) => item.id === roomId);
+    if (!room || (save.rooms ?? []).includes(roomId)) return;
+    if (save.level < room.level || rep < room.rep) {
+      useUi.getState().toast({ icon: '🔒', title: 'Помещение пока закрыто', text: `Нужен уровень бизнеса ${room.level} и репутация ${room.rep}★.`, tone: 'bad' });
+      return;
+    }
+    if (!spend(room.cost)) return;
+    setSave((current) => ({ ...current, rooms: [...(current.rooms ?? []), roomId] }));
+    useUi.getState().toast({ icon: room.icon, title: 'Новое помещение открыто', text: `${room.title}: +${room.income} Br за игровой день.`, tone: 'good' });
+    haptic('success');
+  };
+
   const upgrade = () => {
     if (!next || !spend(next.cost)) return;
     setSave((s) => ({ ...s, level: s.level + 1, lastIncomeDay: day }));
@@ -363,6 +385,25 @@ export function BusinessScreen() {
           {pending > 0 && <button onClick={collectIncome} className="mt-3 w-full rounded-xl bg-emerald-300 py-3 text-[12px] font-black text-slate-950">Забрать выручку · +{pending} Br</button>}
           {next ? <button onClick={upgrade} disabled={money < next.cost} className="mt-3 flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/5 p-3 text-left disabled:opacity-40"><span><span className="block text-[12px] font-black">Открыть: {next.title}</span><span className="block text-[10px] opacity-55">{next.desc}</span></span><span className="font-mono text-[13px] font-black text-amber">{next.cost} Br</span></button> : <div className="mt-3 rounded-xl bg-emerald-300/10 p-3 text-center text-[12px] font-bold text-emerald-200">Максимальный уровень бизнеса открыт</div>}
         </div>
+      </Section>
+
+      <Section title="Расширение помещений" icon="🧱">
+        <div className="grid grid-cols-1 gap-2">
+          {WORKSHOP_ROOMS.map((room) => {
+            const owned = (save.rooms ?? []).includes(room.id);
+            const unlocked = save.level >= room.level && rep >= room.rep;
+            return <div key={room.id} className={`business-card flex items-start gap-3 p-3 ${owned ? 'border-emerald-300/25' : ''}`}>
+              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/[.06] text-2xl">{room.icon}</div>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2"><div className="text-[12px] font-black">{room.title}</div>{owned && <span className="chip border-emerald-300/20 text-emerald-200">Открыто</span>}</div>
+                <p className="mt-1 text-[10px] leading-relaxed text-white/55">{room.desc}</p>
+                <div className="mt-2 flex flex-wrap items-center gap-2 text-[10px]"><span className="text-emerald-200">+{room.income} Br / день</span><span className="text-white/40">Бизнес ур. {room.level} · {room.rep}★</span></div>
+              </div>
+              {!owned && <button onClick={() => purchaseRoom(room.id)} disabled={!unlocked || money < room.cost} className="shrink-0 rounded-xl border border-white/10 bg-white/[.06] px-3 py-2 text-[10px] font-black text-amber-100 disabled:opacity-35">{unlocked ? `${room.cost} Br` : 'Закрыто'}</button>}
+            </div>;
+          })}
+        </div>
+        <div className="mt-2 rounded-xl border border-emerald-300/10 bg-emerald-300/[.05] p-3 text-[10px] text-emerald-100/75">Дополнительный доход помещений: <b>+{roomIncome} Br</b> за игровой день. Он прибавляется к выручке бизнеса и забирается общей кнопкой выше.</div>
       </Section>
 
       <Section title="Собственный бренд" icon="🏷️">
