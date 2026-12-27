@@ -27,7 +27,8 @@ export function SalesScreen() {
   const inventory = useGame((s) => s.inventory);
   const listings = useGame((s) => s.listings);
   const buyers = useGame((s) => s.buyers);
-  const regularCustomers = useGame((s) => s.regularCustomers ?? []);
+  const regularCustomersState = useGame((s) => s.regularCustomers);
+  const regularCustomers = regularCustomersState ?? [];
   const cancel = useGame((s) => s.cancelListing);
   const pull = useGame((s) => s.pullOffers);
   const accept = useGame((s) => s.acceptOffer);

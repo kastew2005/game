@@ -55,7 +55,7 @@ export const SKILLS: SkillDef[] = [
 ];
 
 /** стоимость следующего уровня навыка */
-export const skillCost = (level: number) => Math.round(30 + level * level * 26);
+export const skillCost = (level: number) => Math.round(25 + level * level * 12);
 
 export const MAX_SKILL = 6;
 
