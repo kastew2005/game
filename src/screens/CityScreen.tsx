@@ -23,6 +23,8 @@ export function CityScreen() {
   const inventory = useGame((s) => s.inventory);
   const buyers = useGame((s) => s.buyers);
   const listings = useGame((s) => s.listings);
+  const offersCount = useGame((s) => s.listings.reduce((n, listing) => n + listing.offers.length, 0));
+  const damagedCount = useGame((s) => s.inventory.filter((device) => device.condition < 70).length);
   const setTab = useUi((s) => s.setTab);
   const lots = useGame((s) => s.lots);
   const finds = useGame((s) => s.finds);
@@ -108,6 +110,24 @@ export function CityScreen() {
             {events.length > 0 && <button onClick={() => setEventOpen(true)} className="flex items-center gap-2 text-left"><span>⚡</span><span className="flex-1">Есть события, требующие решения</span><b className="text-amber-200">{events.length}</b><span>›</span></button>}
             {listings.length > 0 && <button onClick={() => setTab('sales')} className="flex items-center gap-2 text-left"><span>💬</span><span className="flex-1">Проверь предложения по объявлениям</span><b className="text-sky-200">{listings.length}</b><span>›</span></button>}
             {!finds.length && !events.length && !listings.length && <div className="flex items-center gap-2"><span>✓</span><span>Срочных дел нет. Можно отправляться на поиски.</span></div>}
+          </div>
+        </div>
+        <div className="mt-2 rounded-2xl border border-white/10 bg-black/20 p-3">
+          <div className="mb-2 flex items-center justify-between">
+            <span className="text-[9px] font-black uppercase tracking-[.18em] text-white/45">Что стоит сделать</span>
+            <span className="text-[8px] text-white/30">подсказки по ситуации</span>
+          </div>
+          <div className="grid gap-1.5">
+            {damagedCount > 0 && <button onClick={() => setTab('bench')} className="flex items-center gap-2 rounded-xl bg-rose-300/[.06] px-2.5 py-2 text-left">
+              <span className="grid h-7 w-7 place-items-center rounded-lg bg-rose-300/10">🛠️</span><span className="min-w-0 flex-1"><span className="block text-[10px] font-bold">Проверить состояние устройств</span><span className="block text-[8.5px] text-white/40">Есть аппараты с состоянием ниже 70%</span></span><b className="text-[11px] text-rose-200">{damagedCount}</b><span className="text-white/30">›</span>
+            </button>}
+            {offersCount > 0 && <button onClick={() => setTab('sales')} className="flex items-center gap-2 rounded-xl bg-emerald-300/[.06] px-2.5 py-2 text-left">
+              <span className="grid h-7 w-7 place-items-center rounded-lg bg-emerald-300/10">💬</span><span className="min-w-0 flex-1"><span className="block text-[10px] font-bold">Ответить на предложения</span><span className="block text-[8.5px] text-white/40">Покупатели уже прислали оферты</span></span><b className="text-[11px] text-emerald-200">{offersCount}</b><span className="text-white/30">›</span>
+            </button>}
+            {ap <= 1 && <div className="flex items-center gap-2 rounded-xl bg-amber-200/[.05] px-2.5 py-2">
+              <span className="grid h-7 w-7 place-items-center rounded-lg bg-amber-200/10">⏳</span><span className="min-w-0 flex-1"><span className="block text-[10px] font-bold">Действий почти не осталось</span><span className="block text-[8.5px] text-white/40">Можно завершить период и перейти дальше</span></span><b className="text-[11px] text-amber-100">{ap} AP</b>
+            </div>}
+            {damagedCount === 0 && offersCount === 0 && ap > 1 && <div className="flex items-center gap-2 rounded-xl bg-sky-300/[.05] px-2.5 py-2 text-[10px] text-white/65"><span>✨</span><span>Всё спокойно — можно заняться поиском или развитием мастерской.</span></div>}
           </div>
         </div>
       </section>
