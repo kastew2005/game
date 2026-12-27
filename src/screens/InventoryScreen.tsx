@@ -27,6 +27,7 @@ export function InventoryScreen() {
   const capacity = useGame((s) => s.capacity());
   const scrap = useGame((s) => s.scrapDevice);
   const toDonor = useGame((s) => s.toDonor);
+  const cancelListing = useGame((s) => s.cancelListing);
   const setInspect = useUi((s) => s.setInspect);
   const setBench = useUi((s) => s.setBench);
   const setTab = useUi((s) => s.setTab);
@@ -57,19 +58,48 @@ export function InventoryScreen() {
     });
 
   const total = inventory.reduce((s, d) => s + fairPrice(d, gstate), 0);
+  const occupied = Math.min(100, Math.round((inventory.length / Math.max(1, capacity)) * 100));
+  const listedDevices = listings.map((listing) => ({ listing, device: inventory.find((d) => d.uid === listing.uid) })).filter((item): item is { listing: typeof listings[number]; device: NonNullable<typeof item.device> } => Boolean(item.device));
+  const listedValue = listedDevices.reduce((sum, item) => sum + item.listing.price, 0);
 
   return (
     <div className="scroll-y h-full px-3 pb-[110px] pt-2">
-      <div className="screen-hero mb-3 flex items-end justify-between gap-3 p-4">
-        <div>
-          <h2 className="text-[21px] font-black leading-none">Инвентарь</h2>
-          <p className="mt-1 text-[12px] opacity-60">
-            {inventory.filter((d) => !listed.has(d.uid)).length} в сумке · {listed.size} в объявлениях · {capacity} мест · заморожено ≈ <span className="font-mono text-mint">{Math.round(total)} Br</span>
-          </p>
+      <div className="screen-hero mb-3 p-4">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h2 className="text-[21px] font-black leading-none">Склад мастерской</h2>
+            <p className="mt-1 text-[11px] text-white/55">Устройства, запасы и активные объявления</p>
+          </div>
+          <span className={clsx('chip shrink-0', inventory.length >= capacity && 'border-rose-300/30 text-rose-200')}>
+            {inventory.length >= capacity ? 'Нет места' : `Свободно ${Math.max(0, capacity - inventory.length)}`}
+          </span>
         </div>
-        <span className={clsx('chip', inventory.length >= capacity && 'text-blood glow-blood')}>
-          {inventory.length >= capacity ? 'битком' : 'место есть'}
-        </span>
+        <div className="mt-4 grid grid-cols-3 gap-2">
+          <div className="rounded-xl border border-white/10 bg-black/25 p-2">
+            <div className="text-[9px] font-bold text-white/45">УСТРОЙСТВА</div>
+            <div className="mt-0.5 font-mono text-[17px] font-black">{inventory.length}<span className="text-[10px] text-white/40">/{capacity}</span></div>
+          </div>
+          <div className="rounded-xl border border-white/10 bg-black/25 p-2">
+            <div className="text-[9px] font-bold text-white/45">ОБЪЯВЛЕНИЯ</div>
+            <div className="mt-0.5 font-mono text-[17px] font-black">{listedDevices.length}</div>
+          </div>
+          <div className="rounded-xl border border-white/10 bg-black/25 p-2">
+            <div className="text-[9px] font-bold text-white/45">ДОНОРЫ</div>
+            <div className="mt-0.5 font-mono text-[17px] font-black">{donors.length}<span className="text-[10px] text-white/40">/10</span></div>
+          </div>
+        </div>
+        <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10">
+          <motion.div
+            initial={false}
+            animate={{ width: `${occupied}%` }}
+            transition={{ type: 'spring', stiffness: 120, damping: 22 }}
+            className={clsx('h-full rounded-full', occupied >= 100 ? 'bg-rose-400' : occupied >= 80 ? 'bg-amber-300' : 'bg-emerald-300')}
+          />
+        </div>
+        <div className="mt-2 flex items-center justify-between gap-2 text-[10px]">
+          <span className="text-white/50">Оценка всех устройств: <b className="font-mono text-emerald-200">{Math.round(total)} Br</b></span>
+          <span className="text-white/45">В объявлениях: <b className="font-mono text-white/75">{Math.round(listedValue)} Br</b></span>
+        </div>
       </div>
 
       <div className="mb-3 flex items-center gap-2 rounded-xl border border-white/10 bg-black/25 px-3 py-2.5">
@@ -175,7 +205,7 @@ export function InventoryScreen() {
       )}
 
       {/* расходники */}
-      <h3 className="mb-1.5 mt-4 text-[14px] font-black">Расходники</h3>
+      <div className="mb-1.5 mt-4 flex items-center justify-between"><h3 className="text-[14px] font-black">Расходники</h3><span className="text-[10px] text-white/40">Запасы мастерской</span></div>
       <div className="grid grid-cols-3 gap-2">
         {SUPPLIES.map((s) => (
           <div key={s.id} className={clsx('panel-flat p-2 text-center', (supplies[s.id] ?? 0) === 0 && 'opacity-45')}>
@@ -186,10 +216,47 @@ export function InventoryScreen() {
         ))}
       </div>
 
+      {/* активные объявления */}
+      {listedDevices.length > 0 && (
+        <section className="mt-4">
+          <div className="mb-2 flex items-end justify-between gap-2">
+            <div>
+              <h3 className="text-[14px] font-black">На продаже</h3>
+              <p className="text-[10px] text-white/45">Снятие объявления вернёт устройство в обычный список склада</p>
+            </div>
+            <span className="font-mono text-[11px] font-bold text-emerald-200">{Math.round(listedValue)} Br</span>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {listedDevices.map(({ listing, device }) => (
+              <DeviceCard
+                key={listing.id}
+                device={device}
+                price={listing.price}
+                cost={device.acquiredPrice}
+                onClick={() => setInspect(device.uid)}
+                footer={
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      cancelListing(listing.id);
+                      sfx.play('tap');
+                    }}
+                    className="chip whitespace-nowrap text-[9px]"
+                    aria-label={`Снять объявление ${model(device.modelId).name}`}
+                  >
+                    Снять
+                  </button>
+                }
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* доноры */}
       {donors.length > 0 && (
         <>
-          <h3 className="mb-1.5 mt-4 text-[14px] font-black">Доноры</h3>
+          <div className="mb-1.5 flex items-center justify-between"><h3 className="text-[14px] font-black">Донорский резерв</h3><span className="text-[10px] text-white/40">{donors.length}/10 мест</span></div>
           <div className="flex gap-2 overflow-x-auto no-scrollbar">
             {donors.map((d) => (
               <div key={d.uid} className="panel-flat w-[96px] shrink-0 p-2 text-center">
