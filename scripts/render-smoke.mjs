@@ -77,8 +77,12 @@ const findByText = (needle, root = window.document) =>
   [...root.querySelectorAll('button')].find((b) => (b.textContent || '').includes(needle));
 const nav = () => window.document.querySelector('nav');
 const goTab = (label) => {
-  const b = findByText(label, nav() || window.document);
+  // Ищем именно кнопку нижней навигации: на других экранах могут быть
+  // одноимённые действия и заголовки, которые нельзя принимать за вкладку.
+  const root = nav() || window.document;
+  const b = findByText(label, root);
   b?.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+  return Boolean(b);
 };
 
 let failures = 0;
