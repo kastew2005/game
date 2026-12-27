@@ -81,7 +81,7 @@ export function DeviceCard({ device, price, cost, onClick, footer, className, sm
             ? <span className="shrink-0 rounded-md border border-amber-200/20 bg-amber-200/[.08] px-1.5 py-1 text-[7px] font-black tracking-wider text-amber-100">ВИНТАЖ</span>
             : device.frankenstein
               ? <span className="shrink-0 rounded-md border border-violet-200/20 bg-violet-300/10 px-1.5 py-1 text-[8px] font-black text-violet-100">СБОРКА</span>
-              : <span className="text-[8px] font-bold uppercase tracking-wider text-white/35">{CLASS_LABEL[m.class]}</span>}
+              : <span className="text-[8px] font-bold uppercase tracking-wider text-white/60">{CLASS_LABEL[m.class]}</span>}
         </div>
 
         <div className={clsx('device-art-stage relative mx-auto flex w-full items-center justify-center overflow-hidden rounded-[18px] border border-white/[.07]', small ? 'h-[88px]' : 'h-[118px]')} style={{ '--device-glow': `${m.color}30` } as React.CSSProperties}>
@@ -99,14 +99,14 @@ export function DeviceCard({ device, price, cost, onClick, footer, className, sm
         </div>
 
         <div className="mt-2.5 min-w-0">
-          <div className="truncate text-[8px] font-black uppercase tracking-[.2em] text-white/40">{m.brand}</div>
+          <div className="truncate text-[8px] font-black uppercase tracking-[.2em] text-white/60">{m.brand}</div>
           <div className="mt-0.5 truncate text-[13px] font-black leading-tight text-white">{m.name}</div>
           <div className="mt-1 flex flex-wrap gap-1">
             {specs.map((spec) => <span key={spec} className="device-spec-chip">{spec}</span>)}
           </div>
         </div>
 
-        <div className="mt-2.5 rounded-xl border border-white/[.07] bg-black/20 p-2">
+        <div className="mt-2.5 rounded-xl border border-white/[.09] bg-black/30 p-2">
           <div className="mb-1.5 flex items-center justify-between gap-1.5">
             <span className={clsx('truncate text-[9px] font-extrabold', toneClass[conditionInfo.tone])}>{conditionInfo.label}</span>
             <span className="font-mono text-[10px] font-black tabular-nums text-white/80">{condition}%</span>
