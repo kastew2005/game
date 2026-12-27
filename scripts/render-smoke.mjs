@@ -96,7 +96,7 @@ go?.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
 await wait(300);
 check('игровой шелл отрисован', text().includes('Наличные') && text().includes('Следующий период'), text().slice(0, 100));
 
-for (const label of ['Район', 'Ремонт', 'Склад', 'Рынок', 'Магазин', 'Бизнес']) {
+for (const label of ['Район', 'Ремонт', 'Склад', 'Торговля', 'Бизнес']) {
   const btn = findByText(label, nav() || window.document);
   btn?.dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true }));
   btn?.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
@@ -128,11 +128,13 @@ await wait(300);
 check('экран ремонта доступен', text().includes('Мастерская') || text().includes('Ремонт'), text().slice(0, 120));
 check('ремонт рендерится без ошибок', errors.length === 0, errors.slice(-1)[0]?.slice(0, 200) ?? '');
 
-// --- интерактив: магазин ---
-goTab('Магазин');
+// --- интерактив: магазин внутри единого торгового раздела ---
+goTab('Торговля');
 await wait(260);
-await wait(250);
-check('экран магазина доступен', text().includes('Магазин') || text().includes('расходники') || text().includes('Расходники'), text().slice(0, 120));
+const shopTab = findByText('🛒 Магазин') || findByText('Магазин');
+shopTab?.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+await wait(320);
+check('экран магазина доступен внутри торговли', text().includes('Снабжение') || text().includes('расходники') || text().includes('Расходники') || text().includes('Инструменты'), text().slice(0, 180));
 goTab('Бизнес');
 await wait(250);
 check('экран бизнеса доступен', text().includes('Бизнес') || text().includes('мастерская'), text().slice(0, 120));
