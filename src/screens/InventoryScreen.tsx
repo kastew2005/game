@@ -59,7 +59,10 @@ export function InventoryScreen() {
 
   const total = inventory.reduce((s, d) => s + fairPrice(d, gstate), 0);
   const occupied = Math.min(100, Math.round((inventory.length / Math.max(1, capacity)) * 100));
-  const listedDevices = listings.map((listing) => ({ listing, device: inventory.find((d) => d.uid === listing.uid) })).filter((item): item is { listing: typeof listings[number]; device: NonNullable<typeof item.device> } => Boolean(item.device));
+  const listedDevices = listings.flatMap((listing) => {
+    const device = inventory.find((d) => d.uid === listing.uid);
+    return device ? [{ listing, device }] : [];
+  });
   const listedValue = listedDevices.reduce((sum, item) => sum + item.listing.price, 0);
 
   return (
