@@ -17,6 +17,13 @@ import type { Lot } from '../game/types';
 export function CityScreen() {
   const day = useGame((s) => s.day);
   const rep = useGame((s) => s.rep);
+  const money = useGame((s) => s.money);
+  const ap = useGame((s) => s.ap);
+  const slot = useGame((s) => s.slot);
+  const inventory = useGame((s) => s.inventory);
+  const buyers = useGame((s) => s.buyers);
+  const listings = useGame((s) => s.listings);
+  const setTab = useUi((s) => s.setTab);
   const lots = useGame((s) => s.lots);
   const finds = useGame((s) => s.finds);
   const events = useGame((s) => s.eventQueue);
@@ -64,6 +71,46 @@ export function CityScreen() {
         </AnimatePresence>
         </div>
       </div>
+
+      <section className="mb-4 overflow-hidden rounded-[24px] border border-sky-200/15 bg-gradient-to-br from-slate-900 via-slate-950 to-sky-950/60 p-3.5 shadow-[0_18px_40px_-25px_rgba(56,189,248,.45)]">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <div className="text-[9px] font-black uppercase tracking-[.22em] text-sky-200/55">ЦЕНТР УПРАВЛЕНИЯ · ДЕНЬ {day}</div>
+            <h3 className="mt-1 text-[19px] font-black leading-tight">Смена под контролем</h3>
+            <p className="mt-1 text-[10.5px] text-white/55">Выбирай следующее дело — всё важное теперь под рукой.</p>
+          </div>
+          <div className="rounded-2xl border border-emerald-300/15 bg-emerald-300/[.07] px-3 py-2 text-right">
+            <div className="text-[8px] uppercase tracking-wider text-emerald-100/55">Баланс</div>
+            <div className="mt-0.5 font-mono text-[16px] font-black text-emerald-200">{Math.round(money).toLocaleString('ru-RU')} Br</div>
+          </div>
+        </div>
+        <div className="mt-3 grid grid-cols-3 gap-1.5">
+          <div className="rounded-xl border border-white/8 bg-white/[.04] p-2"><div className="text-[8px] text-white/40">Энергия</div><div className="mt-0.5 text-[14px] font-black">{ap} AP</div><div className="text-[8px] text-white/35">Период {slot + 1}/4</div></div>
+          <div className="rounded-xl border border-white/8 bg-white/[.04] p-2"><div className="text-[8px] text-white/40">Устройства</div><div className="mt-0.5 text-[14px] font-black">{inventory.length}</div><div className="text-[8px] text-white/35">На складе</div></div>
+          <div className="rounded-xl border border-white/8 bg-white/[.04] p-2"><div className="text-[8px] text-white/40">Покупатели</div><div className="mt-0.5 text-[14px] font-black">{buyers.length}</div><div className="text-[8px] text-white/35">Активные</div></div>
+        </div>
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          {[
+            { id: 'bench' as const, icon: '🧰', title: 'К ремонту', hint: 'Диагностика и пайка' },
+            { id: 'inv' as const, icon: '📦', title: 'Открыть склад', hint: 'Устройства и детали' },
+            { id: 'sales' as const, icon: '🤝', title: 'На торговлю', hint: 'Покупатели и магазин' },
+            { id: 'business' as const, icon: '🏪', title: 'Развивать бизнес', hint: 'Мастерская и развитие' },
+          ].map((item) => <button key={item.id} onClick={() => setTab(item.id)} className="flex min-w-0 items-center gap-2 rounded-xl border border-white/10 bg-white/[.045] p-2.5 text-left transition-colors active:bg-sky-300/10">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-sky-300/10 text-lg">{item.icon}</span>
+            <span className="min-w-0"><span className="block truncate text-[10.5px] font-black">{item.title}</span><span className="mt-0.5 block truncate text-[8.5px] text-white/40">{item.hint}</span></span>
+            <span className="ml-auto text-[12px] text-white/25">›</span>
+          </button>)}
+        </div>
+        <div className="mt-3 rounded-xl border border-amber-200/10 bg-amber-200/[.045] p-2.5">
+          <div className="mb-1.5 flex items-center justify-between"><span className="text-[9px] font-black uppercase tracking-[.16em] text-amber-100/65">Сводка смены</span><span className="text-[8px] text-white/35">живые данные</span></div>
+          <div className="grid gap-1.5 text-[10px] text-white/70">
+            {finds.length > 0 && <button onClick={() => setDeck(true)} className="flex items-center gap-2 text-left"><span>👀</span><span className="flex-1">Новые находки ждут осмотра</span><b className="text-amber-200">{finds.length}</b><span>›</span></button>}
+            {events.length > 0 && <button onClick={() => setEventOpen(true)} className="flex items-center gap-2 text-left"><span>⚡</span><span className="flex-1">Есть события, требующие решения</span><b className="text-amber-200">{events.length}</b><span>›</span></button>}
+            {listings.length > 0 && <button onClick={() => setTab('sales')} className="flex items-center gap-2 text-left"><span>💬</span><span className="flex-1">Проверь предложения по объявлениям</span><b className="text-sky-200">{listings.length}</b><span>›</span></button>}
+            {!finds.length && !events.length && !listings.length && <div className="flex items-center gap-2"><span>✓</span><span>Срочных дел нет. Можно отправляться на поиски.</span></div>}
+          </div>
+        </div>
+      </section>
 
       {/* карта района: отдельные места с собственным характером */}
       {(() => {
