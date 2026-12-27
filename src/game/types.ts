@@ -194,6 +194,16 @@ export interface Settings {
   motion: boolean;
 }
 
+export interface RegularCustomer {
+  id: string;
+  name: string;
+  avatar: string;
+  visits: number;
+  trust: number;
+  lastSeenDay: number;
+  preferredClass?: DeviceClass;
+}
+
 export interface GameState {
   version: number;
   createdAt: number;
@@ -220,6 +230,8 @@ export interface GameState {
   donors: Device[];
   listings: Listing[];
   buyers: Buyer[];
+  /** постоянные клиенты и история отношений */
+  regularCustomers?: RegularCustomer[];
   lots: Lot[];
   finds: FindCard[];
   eventQueue: GameEvent[];
