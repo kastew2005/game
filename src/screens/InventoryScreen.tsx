@@ -11,6 +11,7 @@ import { DeviceArt } from '../components/DeviceArt';
 import { sfx } from '../fx/audio';
 
 type Filter = 'all' | 'fix' | 'clean' | 'rare';
+type SortMode = 'newest' | 'value' | 'condition' | 'rarity';
 
 const FILTERS: { id: Filter; label: string }[] = [
   { id: 'all', label: 'Всё' },
@@ -30,18 +31,30 @@ export function InventoryScreen() {
   const setBench = useUi((s) => s.setBench);
   const setTab = useUi((s) => s.setTab);
   const [filter, setFilter] = useState<Filter>('all');
+  const [sort, setSort] = useState<SortMode>('newest');
+  const [query, setQuery] = useState('');
   const listings = useGame((s) => s.listings);
   const gstate = useGame.getState();
   const listed = new Set(listings.map((l) => l.uid));
 
-  const list = inventory.filter((d) => {
-    if (listed.has(d.uid)) return false;
-    const m = model(d.modelId);
-    if (filter === 'fix') return d.condition < 70;
-    if (filter === 'clean') return d.condition >= 70;
-    if (filter === 'rare') return m.rarity === 'rare' || m.rarity === 'epic' || m.rarity === 'legend';
-    return true;
-  });
+  const rarityOrder = { trash: 0, common: 1, rare: 2, epic: 3, legend: 4 } as const;
+  const normalizedQuery = query.trim().toLocaleLowerCase('ru-RU');
+  const list = inventory
+    .filter((d) => {
+      if (listed.has(d.uid)) return false;
+      const m = model(d.modelId);
+      if (filter === 'fix' && d.condition >= 70) return false;
+      if (filter === 'clean' && d.condition < 70) return false;
+      if (filter === 'rare' && !(['rare', 'epic', 'legend'] as const).includes(m.rarity as 'rare' | 'epic' | 'legend')) return false;
+      if (normalizedQuery && !`${m.brand} ${m.name} ${d.serial}`.toLocaleLowerCase('ru-RU').includes(normalizedQuery)) return false;
+      return true;
+    })
+    .sort((a, b) => {
+      if (sort === 'value') return fairPrice(b, gstate) - fairPrice(a, gstate);
+      if (sort === 'condition') return b.condition - a.condition;
+      if (sort === 'rarity') return rarityOrder[model(b.modelId).rarity] - rarityOrder[model(a.modelId).rarity];
+      return b.acquiredDay - a.acquiredDay;
+    });
 
   const total = inventory.reduce((s, d) => s + fairPrice(d, gstate), 0);
 
@@ -57,6 +70,36 @@ export function InventoryScreen() {
         <span className={clsx('chip', inventory.length >= capacity && 'text-blood glow-blood')}>
           {inventory.length >= capacity ? 'битком' : 'место есть'}
         </span>
+      </div>
+
+      <div className="mb-3 flex items-center gap-2 rounded-xl border border-white/10 bg-black/25 px-3 py-2.5">
+        <span className="text-sm opacity-60">⌕</span>
+        <input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Найти модель, бренд или серийник…"
+          aria-label="Поиск устройств на складе"
+          className="min-w-0 flex-1 bg-transparent text-[12px] font-medium text-white outline-none placeholder:text-white/35"
+        />
+        {query && <button onClick={() => setQuery('')} className="rounded-md px-1.5 py-0.5 text-[11px] text-white/60">Сбросить</button>}
+      </div>
+
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <span className="text-[11px] font-bold text-white/55">Показано: {list.length}</span>
+        <div className="flex items-center gap-1">
+          <span className="text-[10px] text-white/40">Сортировка</span>
+          <select
+            value={sort}
+            onChange={(e) => setSort(e.target.value as SortMode)}
+            aria-label="Сортировка склада"
+            className="max-w-[132px] rounded-lg border border-white/10 bg-slate-900 px-2 py-1.5 text-[10px] font-bold text-white outline-none"
+          >
+            <option value="newest">Сначала новые</option>
+            <option value="value">По цене ↓</option>
+            <option value="condition">По состоянию</option>
+            <option value="rarity">По редкости</option>
+          </select>
+        </div>
       </div>
 
       <div className="no-scrollbar -mx-3 mb-3 flex gap-2 overflow-x-auto px-3">
