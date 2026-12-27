@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { model } from './data/devices';
+import { model, MODELS } from './data/devices';
 import { FAULT_BY_ID, STEP_COST } from './data/faults';
 import { ACHIEVEMENTS, BASE_CAPACITY, CAPACITY_PER_SHELF, MAX_SKILL, skillCost, START_MONEY } from './data/meta';
 import { BENCH, SUPPLY_BY_ID, LIQUID_BY_ID } from './data/meta';
@@ -240,7 +240,13 @@ export const useGame = create<GameStore>((zustandSet, zustandGet) => {
           name: returning.name,
           avatar: returning.avatar,
           channel: 'regular',
-          want: { class: returning.preferredClass, minCondition: clamp(42 + Math.round(returning.trust * 0.25), 40, 75) },
+          want: {
+            class: returning.preferredClass,
+            modelId: returning.trust >= 30
+              ? (MODELS.filter((m) => !returning.preferredClass || m.class === returning.preferredClass)[randInt(rng, 0, Math.max(0, MODELS.filter((m) => !returning.preferredClass || m.class === returning.preferredClass).length - 1))]?.id)
+              : undefined,
+            minCondition: clamp(42 + Math.round(returning.trust * 0.25), 40, 75),
+          },
           budget: Math.round(55 + returning.trust * 1.15 + next.rep * 0.35),
           patience: 2,
           picky: clamp(0.55 - returning.trust / 220, 0.12, 0.55),
@@ -810,6 +816,7 @@ export const useGame = create<GameStore>((zustandSet, zustandGet) => {
       const cond = conditionOf(d);
       const wantOk =
         (!b.want.class || b.want.class === m.class) &&
+        (!b.want.modelId || b.want.modelId === m.id) &&
         cond >= b.want.minCondition &&
         (!b.want.tag || m.tags.includes(b.want.tag));
       const hidden = d.faults.filter((f) => !d.known.includes(f)).length;

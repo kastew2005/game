@@ -27,6 +27,7 @@ export function SalesScreen() {
   const inventory = useGame((s) => s.inventory);
   const listings = useGame((s) => s.listings);
   const buyers = useGame((s) => s.buyers);
+  const regularCustomers = useGame((s) => s.regularCustomers ?? []);
   const cancel = useGame((s) => s.cancelListing);
   const pull = useGame((s) => s.pullOffers);
   const accept = useGame((s) => s.acceptOffer);
@@ -90,31 +91,27 @@ export function SalesScreen() {
       </div>
 
       {/* постоянные клиенты */}
-      {(() => {
-        const regulars = useGame.getState().regularCustomers ?? [];
-        if (!regulars.length) return null;
-        return (
-          <section className="mb-4 rounded-[20px] border border-amber/20 bg-amber/[.06] p-3">
-            <div className="mb-2 flex items-center justify-between">
-              <h3 className="text-[13px] font-black">⭐ Постоянные клиенты</h3>
-              <span className="text-[10px] text-white/45">{regulars.length} знакомых</span>
-            </div>
-            <div className="space-y-2">
-              {regulars.slice(0, 4).map((customer) => (
-                <div key={customer.id} className="flex items-center gap-2">
-                  <span className="grid h-9 w-9 place-items-center rounded-xl bg-white/[.06] text-xl">{customer.avatar}</span>
-                  <div className="min-w-0 flex-1">
-                    <div className="text-[11px] font-bold">{customer.name} <span className="font-normal text-white/40">· {customer.visits} {customer.visits === 1 ? 'визит' : 'визита'}</span></div>
-                    <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-amber" style={{ width: customer.trust + '%' }} /></div>
-                  </div>
-                  <span className="font-mono text-[10px] text-amber">{customer.trust}/100</span>
+      {regularCustomers.length > 0 && (
+        <section className="mb-4 rounded-[20px] border border-amber/20 bg-amber/[.06] p-3">
+          <div className="mb-2 flex items-center justify-between">
+            <h3 className="text-[13px] font-black">⭐ Постоянные клиенты</h3>
+            <span className="text-[10px] text-white/45">{regularCustomers.length} знакомых</span>
+          </div>
+          <div className="space-y-2">
+            {regularCustomers.slice(0, 4).map((customer) => (
+              <div key={customer.id} className="flex items-center gap-2">
+                <span className="grid h-9 w-9 place-items-center rounded-xl bg-white/[.06] text-xl">{customer.avatar}</span>
+                <div className="min-w-0 flex-1">
+                  <div className="text-[11px] font-bold">{customer.name} <span className="font-normal text-white/40">· {customer.visits} {customer.visits === 1 ? 'визит' : customer.visits < 5 ? 'визита' : 'визитов'}</span></div>
+                  <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-amber" style={{ width: customer.trust + '%' }} /></div>
                 </div>
-              ))}
-            </div>
-            <p className="mt-2 text-[10px] text-white/45">Довольные клиенты возвращаются с новыми заказами.</p>
-          </section>
-        );
-      })()}
+                <span className="font-mono text-[10px] text-amber">{customer.trust}/100</span>
+              </div>
+            ))}
+          </div>
+          <p className="mt-2 text-[10px] text-white/45">Чем выше доверие, тем требовательнее и выгоднее поручения.</p>
+        </section>
+      )}
 
       {/* живые клиенты */}
       <h3 className="mb-2 flex items-center gap-2 text-[14px] font-black">Покупатели рядом ({buyers.length})</h3>
@@ -142,7 +139,7 @@ export function SalesScreen() {
                 </div>
                 <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]">
                   <span className="buyer-budget rounded-lg px-2 py-1 text-[9px] font-bold">Бюджет <b className="ml-1 font-mono text-emerald-300">{b.budget} Br</b></span>
-                  {b.want.class && <span className="market-tag">Ищет: {CLASS_LABEL[b.want.class]}</span>}
+                  {b.want.modelId ? <span className="market-tag">🎯 Модель: {model(b.want.modelId).brand} {model(b.want.modelId).name}</span> : b.want.class && <span className="market-tag">Ищет: {CLASS_LABEL[b.want.class]}</span>}
                   <span className="market-tag">Состояние от {b.want.minCondition}%</span>
                   {b.want.tag && <span className="market-tag">Интерес: {b.want.tag}</span>}
                   <button
@@ -265,7 +262,7 @@ function PickRow({ device, buyerId, onDone, serve }: { device: Device; buyerId: 
   const m = model(device.modelId);
   const fair = fairPrice(device, gstate);
   const price = Math.min(b?.budget ?? Math.round(fair), Math.round(fair * 1.06));
-  const match = b && (!b.want.class || b.want.class === m.class) && device.condition >= b.want.minCondition;
+  const match = b && (!b.want.class || b.want.class === m.class) && (!b.want.modelId || b.want.modelId === m.id) && device.condition >= b.want.minCondition;
   return (
     <button
       onClick={() => {
