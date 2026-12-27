@@ -59,7 +59,7 @@ export function CityScreen() {
             { id: 'inv' as const, icon: '📦', title: 'Склад', hint: 'Устройства и детали' },
             { id: 'sales' as const, icon: '🤝', title: 'Торговля', hint: 'Покупатели и сделки' },
             { id: 'business' as const, icon: '🏪', title: 'Бизнес', hint: 'Мастерская и развитие' },
-          ].map((item) => <button key={item.id} onClick={() => setTab(item.id)} className="flex min-w-0 items-center gap-2.5 rounded-2xl border border-white/10 bg-white/[.045] p-3 text-left transition-colors active:bg-sky-300/10">
+          ].map((item) => <button key={item.id} onClick={() => setTab(item.id)} className="flex min-w-0 items-center gap-2.5 rounded-2xl border border-white/15 bg-slate-950/90 p-3 text-left text-white shadow-lg shadow-black/20 transition-colors active:bg-slate-900">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-sky-300/10 text-xl">{item.icon}</span>
             <span className="min-w-0 flex-1"><span className="block text-[12px] font-black">{item.title}</span><span className="mt-0.5 block truncate text-[9px] text-white/40">{item.hint}</span></span>
             <span className="text-[13px] text-white/25">›</span>
