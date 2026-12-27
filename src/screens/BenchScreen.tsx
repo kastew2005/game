@@ -117,9 +117,8 @@ export function BenchScreen() {
           ))}
         </div>
       )}
-      <div className="mb-2 flex items-center justify-between rounded-xl border border-white/[.07] bg-black/20 px-3 py-2">
+      <div className="mb-2 rounded-xl border border-white/[.07] bg-black/20 px-3 py-2">
         <span className="text-[10px] font-bold text-white/65">{({ repair: '🔧 Этапы ремонта', diagnostics: '🔍 Диагностика', disassembly: '🧩 Разборка устройства', stand: '🛠️ Зона осмотра', supplies: '📦 Материалы и жидкость', donors: '🧟 Сборка из доноров' } as const)[activeSection]}</span>
-        <button type="button" onClick={() => setMenuOpen((v) => !v)} className="text-[9px] font-black text-ice">{menuOpen ? 'Закрыть' : 'МЕНЮ ☰'}</button>
       </div>
 
       {/* выбор устройства */}
