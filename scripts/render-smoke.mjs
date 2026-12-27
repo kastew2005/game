@@ -134,11 +134,12 @@ check('ремонт рендерится без ошибок', errors.length ===
 
 // --- интерактив: магазин внутри единого торгового раздела ---
 goTab('Торговля');
-await wait(260);
-const shopTab = findByText('🛒 Магазин') || findByText('Магазин');
-shopTab?.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
-await wait(320);
-check('экран магазина доступен внутри торговли', text().includes('Снабжение') || text().includes('расходники') || text().includes('Расходники') || text().includes('Инструменты'), text().slice(0, 180));
+await waitFor(() => [...window.document.querySelectorAll('button[aria-pressed]')].some((b) => (b.textContent || '').includes('Магазин')));
+const shopTab = [...window.document.querySelectorAll('button[aria-pressed]')].find((b) => (b.textContent || '').includes('Магазин'));
+check('внутренняя вкладка магазина найдена', !!shopTab, text().slice(-180));
+shopTab?.click();
+const shopOpened = await waitFor(() => text().includes('СНАБЖЕНИЕ') || text().includes('Склад расходников') || text().includes('Жидкости для заправки'));
+check('экран магазина доступен внутри торговли', shopOpened, text().slice(-260));
 goTab('Бизнес');
 await wait(250);
 check('экран бизнеса доступен', text().includes('Бизнес') || text().includes('мастерская'), text().slice(0, 120));
