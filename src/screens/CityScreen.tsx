@@ -33,6 +33,7 @@ export function CityScreen() {
   const search = useGame((s) => s.search);
   const [deck, setDeck] = useState(false);
   const [selectedLocation, setSelectedLocation] = useState(LOCATIONS[0].id);
+  const [locationDetailsOpen, setLocationDetailsOpen] = useState(false);
   const prevFinds = useRef(finds.length);
   const [haggle, setHaggle] = useState<Lot | null>(null);
   const eventOpen = useUi((s) => s.eventOpen);
@@ -108,7 +109,7 @@ export function CityScreen() {
                     key={loc.id}
                     layout
                     whileTap={{ scale: 0.97 }}
-                    onClick={() => { setSelectedLocation(loc.id); if (isLocked) sfx.play('error'); else { sfx.play('back'); haptic('light'); } }}
+                    onClick={() => { setSelectedLocation(loc.id); setLocationDetailsOpen(false); if (isLocked) sfx.play('error'); else { sfx.play('back'); haptic('light'); } }}
                     className={clsx('relative min-h-[124px] overflow-hidden rounded-[20px] border p-3 text-left shadow-[0_12px_26px_-20px_rgba(0,0,0,.95)] transition-all', active ? 'border-sky-200/65 ring-1 ring-sky-200/15 shadow-[0_0_26px_-12px_rgba(125,211,252,.85)]' : 'border-white/10', isLocked && 'opacity-55 grayscale-[.2]')}
                     style={{ background: `linear-gradient(145deg, ${loc.scene[0]}, ${loc.scene[1]})` }}
                   >
@@ -138,22 +139,22 @@ export function CityScreen() {
                   <div className="absolute bottom-3 right-4 text-right"><div className="text-[10px] font-bold text-white/65">{profile.mood}</div><div className="text-[17px] font-black">{selected.name}</div></div>
                 </div>
                 <div className="p-3.5">
-                  <div className="mb-2 flex items-center justify-between gap-2"><span className="text-[9px] font-black uppercase tracking-[.2em] text-sky-200/55">Паспорт локации</span><span className="rounded-full border border-white/10 bg-white/[.04] px-2 py-1 text-[9px] font-bold text-white/55">ДОСТУП {isOpen ? 'ОТКРЫТ' : 'ЗАКРЫТ'}</span></div>
-                  <p className="text-[11.5px] leading-relaxed text-white/75">{profile.story}</p>
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <span className="text-[9px] font-black uppercase tracking-[.2em] text-sky-200/55">Локация · {profile.risk.toLowerCase()} риск</span>
+                    <span className="rounded-full border border-white/10 bg-white/[.04] px-2 py-1 text-[9px] font-bold text-white/55">{isOpen ? 'ДОСТУП ОТКРЫТ' : 'ЗАКРЫТО'}</span>
+                  </div>
+                  <p className="text-[11px] leading-relaxed text-white/65">{profile.story}</p>
                   <div className="mt-3 grid grid-cols-2 gap-2">
-                    <div className="rounded-xl border border-white/8 bg-white/[.04] p-2.5"><div className="text-[9px] uppercase tracking-wider text-white/45">Атмосфера</div><div className="mt-1 text-[10.5px] font-semibold">{profile.sounds}</div></div>
-                    <div className="rounded-xl border border-white/8 bg-white/[.04] p-2.5"><div className="text-[9px] uppercase tracking-wider text-white/45">Риск</div><div className="mt-1 text-[11px] font-black">{profile.risk}</div><div className="mt-1 h-1 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-gradient-to-r from-emerald-300 to-rose-400" style={{ width: `${meter(selected.risk, .45)}%` }} /></div></div>
+                    <div className="rounded-xl bg-white/[.04] p-2.5"><div className="text-[9px] text-white/45">Находки</div><div className="mt-1 text-[13px] font-black text-emerald-200">{Math.round(selected.finds * 100)}%</div></div>
+                    <div className="rounded-xl bg-white/[.04] p-2.5"><div className="text-[9px] text-white/45">Торговля</div><div className="mt-1 text-[13px] font-black text-ice">{selected.lots.toFixed(1)}×</div></div>
                   </div>
-                  <div className="mt-3">
-                    <div className="mb-2 flex items-center justify-between"><span className="text-[11px] font-black">Точки интереса</span><span className="text-[9px] text-white/40">{selected.spots.length} мест</span></div>
-                    <div className="grid gap-1.5">
-                      {selected.spots.map((spot, i) => <div key={spot} className="flex items-center gap-2 rounded-lg bg-white/[.035] px-2.5 py-2"><span className="grid h-6 w-6 place-items-center rounded-lg bg-white/[.07] text-[10px] font-black text-ice">{i + 1}</span><span className="text-[10.5px] text-white/75">{spot}</span><span className="ml-auto text-[10px] text-white/25">↗</span></div>)}
-                    </div>
-                  </div>
-                  <div className="mt-3 grid grid-cols-2 gap-2">
-                    <div className="rounded-xl bg-white/[.04] p-2.5"><div className="text-[9px] text-white/45">Индекс находок</div><div className="mt-1 text-[13px] font-black text-emerald-200">{Math.round(selected.finds * 100)}%</div><div className="mt-1 h-1 overflow-hidden rounded-full bg-white/10"><div className="h-full bg-emerald-300" style={{ width: `${meter(selected.finds, 1.5)}%` }} /></div></div>
-                    <div className="rounded-xl bg-white/[.04] p-2.5"><div className="text-[9px] text-white/45">Торговая активность</div><div className="mt-1 text-[13px] font-black text-ice">{selected.lots.toFixed(1)}×</div><div className="mt-1 h-1 overflow-hidden rounded-full bg-white/10"><div className="h-full bg-sky-300" style={{ width: `${meter(selected.lots, 2.5)}%` }} /></div></div>
-                  </div>
+                  <button onClick={() => setLocationDetailsOpen((value) => !value)} className="mt-3 flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/[.04] px-3 py-2.5 text-left text-[10px] font-bold text-white/75">
+                    <span>{locationDetailsOpen ? 'Скрыть подробности' : 'Подробнее о месте'}</span><span>{locationDetailsOpen ? '⌃' : '⌄'}</span>
+                  </button>
+                  {locationDetailsOpen && <div className="mt-2 grid gap-2">
+                    <div className="rounded-xl border border-white/8 bg-white/[.035] p-2.5"><div className="text-[9px] uppercase tracking-wider text-white/45">Атмосфера</div><div className="mt-1 text-[10.5px] font-semibold">{profile.sounds}</div></div>
+                    <div className="rounded-xl border border-white/8 bg-white/[.035] p-2.5"><div className="mb-1 text-[10px] font-black">Точки интереса · {selected.spots.length}</div>{selected.spots.map((spot, i) => <div key={spot} className="flex items-center gap-2 border-t border-white/5 py-1.5 text-[10px] text-white/70"><span className="text-ice">{i + 1}.</span>{spot}</div>)}</div>
+                  </div>}
                   {isOpen ? <button onClick={() => search(selected.id)} className="mt-3 w-full rounded-xl bg-gradient-to-r from-sky-300 to-emerald-300 py-3 text-[12px] font-black text-slate-950 shadow-lg shadow-sky-950/30 tap-pop">🚶 Отправиться на поиск · {selected.ap} AP</button> : <div className="mt-3 rounded-xl border border-amber/20 bg-amber/5 p-3 text-center text-[10.5px] font-bold text-amber">🔒 Нужно: день {selected.unlockDay} и репутация {selected.unlockRep}★</div>}
                 </div>
               </motion.div>
