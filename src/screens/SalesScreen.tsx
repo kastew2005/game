@@ -89,6 +89,33 @@ export function SalesScreen() {
         </div>
       </div>
 
+      {/* постоянные клиенты */}
+      {(() => {
+        const regulars = useGame.getState().regularCustomers ?? [];
+        if (!regulars.length) return null;
+        return (
+          <section className="mb-4 rounded-[20px] border border-amber/20 bg-amber/[.06] p-3">
+            <div className="mb-2 flex items-center justify-between">
+              <h3 className="text-[13px] font-black">⭐ Постоянные клиенты</h3>
+              <span className="text-[10px] text-white/45">{regulars.length} знакомых</span>
+            </div>
+            <div className="space-y-2">
+              {regulars.slice(0, 4).map((customer) => (
+                <div key={customer.id} className="flex items-center gap-2">
+                  <span className="grid h-9 w-9 place-items-center rounded-xl bg-white/[.06] text-xl">{customer.avatar}</span>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[11px] font-bold">{customer.name} <span className="font-normal text-white/40">· {customer.visits} {customer.visits === 1 ? 'визит' : 'визита'}</span></div>
+                    <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-amber" style={{ width: customer.trust + '%' }} /></div>
+                  </div>
+                  <span className="font-mono text-[10px] text-amber">{customer.trust}/100</span>
+                </div>
+              ))}
+            </div>
+            <p className="mt-2 text-[10px] text-white/45">Довольные клиенты возвращаются с новыми заказами.</p>
+          </section>
+        );
+      })()}
+
       {/* живые клиенты */}
       <h3 className="mb-2 flex items-center gap-2 text-[14px] font-black">Покупатели рядом ({buyers.length})</h3>
       <div className="space-y-2">
