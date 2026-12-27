@@ -37,6 +37,8 @@ export function BenchScreen() {
   const [focus, setFocus] = useState<PartKey | null>(null);
   const [pair, setPair] = useState<string[]>([]);
   const [removedParts, setRemovedParts] = useState<PartKey[]>([]);
+  const [activeSection, setActiveSection] = useState<'repair' | 'diagnostics' | 'disassembly' | 'stand' | 'supplies' | 'donors'>('repair');
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const listings = useGame((s) => s.listings);
   const device = useGame((s) => {
@@ -84,12 +86,40 @@ export function BenchScreen() {
 
   return (
     <div className="bench-screen scroll-y h-full bg-[#05080f] px-3 pt-2 text-[#e8eefc]">
-      <div className="screen-hero mb-3 p-4">
+      <div className="screen-hero mb-2 p-3">
         <div className="pointer-events-none absolute -right-8 -top-12 h-32 w-32 rounded-full bg-violet-300/10 blur-3xl" />
-        <div className="relative flex items-end justify-between gap-2">
-          <div><div className="mb-1 text-[9px] font-black uppercase tracking-[.24em] text-violet-200/55">МАСТЕРСКАЯ · ДИАГНОСТИКА И РЕМОНТ</div><h2 className="text-[22px] font-black leading-none tracking-tight">Мастерская</h2><p className="mt-1 text-[11px] text-white/50">Осмотри устройство, найди неисправности и восстанови его перед продажей.</p></div>
-          <span className="rounded-xl border border-sky-200/20 bg-sky-200/[.07] px-2.5 py-2 text-[10px] font-black text-sky-100">⚡ {ap} хода</span>
+        <div className="relative flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <div className="mb-1 text-[9px] font-black uppercase tracking-[.2em] text-violet-200/55">МАСТЕРСКАЯ</div>
+            <h2 className="text-[20px] font-black leading-none tracking-tight">Ремонт и диагностика</h2>
+            <p className="mt-1 truncate text-[10px] text-white/45">Рабочее место · {device ? model(device.modelId).name : 'выбери устройство'}</p>
+          </div>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <span className="rounded-xl border border-sky-200/20 bg-sky-200/[.07] px-2 py-2 text-[10px] font-black text-sky-100">⚡ {ap}</span>
+            <button type="button" aria-label="Открыть меню мастерской" aria-expanded={menuOpen} onClick={() => setMenuOpen((v) => !v)} className="grid h-10 w-10 place-items-center rounded-xl border border-white/15 bg-white/[.07] text-lg font-black text-white tap-pop">{menuOpen ? '×' : '☰'}</button>
+          </div>
         </div>
+      </div>
+      {menuOpen && (
+        <div className="mb-3 grid grid-cols-2 gap-1.5 rounded-2xl border border-white/10 bg-slate-950/95 p-2 shadow-xl">
+          {([
+            { id: 'repair', icon: '🔧', label: 'Ремонт', hint: 'Этапы восстановления' },
+            { id: 'diagnostics', icon: '🔍', label: 'Диагностика', hint: 'Поломки и состояние' },
+            { id: 'disassembly', icon: '🧩', label: 'Разборка', hint: 'Детали и порядок' },
+            { id: 'stand', icon: '🛠️', label: 'Стенд', hint: 'Осмотр узлов' },
+            { id: 'supplies', icon: '📦', label: 'Материалы', hint: 'Запасы и жидкость' },
+            { id: 'donors', icon: '🧟', label: 'Сборка из доноров', hint: `${donors.length} в резерве` },
+          ] as const).map((item) => (
+            <button key={item.id} type="button" onClick={() => { setActiveSection(item.id); setMenuOpen(false); sfx.play('tap'); }} className={clsx('flex min-w-0 items-center gap-2 rounded-xl border p-2.5 text-left tap-pop', activeSection === item.id ? 'border-ice/40 bg-ice/10' : 'border-white/[.07] bg-white/[.025]')}>
+              <span className="text-lg">{item.icon}</span>
+              <span className="min-w-0"><b className="block truncate text-[11px]">{item.label}</b><span className="block truncate text-[8px] text-white/40">{item.hint}</span></span>
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="mb-2 flex items-center justify-between rounded-xl border border-white/[.07] bg-black/20 px-3 py-2">
+        <span className="text-[10px] font-bold text-white/65">{({ repair: '🔧 Этапы ремонта', diagnostics: '🔍 Диагностика', disassembly: '🧩 Разборка устройства', stand: '🛠️ Зона осмотра', supplies: '📦 Материалы и жидкость', donors: '🧟 Сборка из доноров' } as const)[activeSection]}</span>
+        <button type="button" onClick={() => setMenuOpen((v) => !v)} className="text-[9px] font-black text-ice">{menuOpen ? 'Закрыть' : 'МЕНЮ ☰'}</button>
       </div>
 
       {/* выбор устройства */}
@@ -139,6 +169,7 @@ export function BenchScreen() {
                   <div>скрытых косяков: <b className="text-amber">{device.faults.filter((f) => !device.known.includes(f)).length}</b></div>
                 </div>
               </div>
+              {activeSection === 'disassembly' && (
               <div className="mt-2 rounded-xl border border-white/[.07] bg-black/20 p-2">
                 <div className="mb-2 flex items-center justify-between text-[10px] uppercase tracking-wide text-white/55">
                   <span>Разборка устройства</span>
@@ -245,6 +276,7 @@ export function BenchScreen() {
                   </div>
                 </div>
               </div>
+              )}
             </div>
           </div>
 
@@ -254,6 +286,7 @@ export function BenchScreen() {
             ))}
           </div>
 
+          {activeSection === 'diagnostics' && (<>
           {!device.diagnosed && (
             <button onClick={() => diagnose(device.uid)} className="mt-2 w-full rounded-2xl border border-ice/50 bg-ice/12 py-2.5 text-[13px] font-black text-ice tap-pop">
               🔍 Прогнать диагностику
@@ -297,11 +330,12 @@ export function BenchScreen() {
               </div>
             )}
           </div>
+          </>)}
         </div>
       )}
 
       {/* интерактивная рабочая зона */}
-      {device && (
+      {device && activeSection === 'stand' && (
         <motion.section
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
@@ -370,6 +404,7 @@ export function BenchScreen() {
       )}
 
       {/* остатки на складе мастерской */}
+      {activeSection === 'supplies' && (<>
       <section className="mt-3 rounded-[22px] border border-white/10 bg-gradient-to-br from-slate-900/90 to-slate-950/80 p-3">
         <div className="flex items-center justify-between gap-2">
           <div>
@@ -394,8 +429,10 @@ export function BenchScreen() {
 
       <section className="mt-3 rounded-[22px] border border-cyan-200/15 bg-slate-950/80 p-3"><div className="mb-2 text-[13px] font-black">🧴 Жидкость для следующей заправки</div><div className="grid gap-1.5">{LIQUIDS.map((item) => { const count = liquids[item.id] ?? 0; const active = selectedLiquidId === item.id; return <button key={item.id} type="button" disabled={count < (m?.liquidMl ?? 1)} onClick={() => selectLiquid(item.id)} className={clsx('flex items-center gap-2 rounded-xl border p-2 text-left disabled:opacity-35', active ? 'border-cyan-200/50 bg-cyan-200/10' : 'border-white/10 bg-black/20')}><span className="h-8 w-8 rounded-lg" style={{ background: item.color }} /><span className="min-w-0 flex-1"><b className="block text-[10px]">{item.brand} · {item.name}</b><span className="text-[9px] text-white/45">{item.volumeMl} мл / флакон · качество {item.quality}%</span></span><span className="text-right"><b className="block font-mono text-[12px]">{count} мл</b><span className="text-[8px] text-white/40">≈{(count / item.volumeMl).toFixed(1)} фл.</span></span>{active && <span>✓</span>}</button>; })}</div><div className="mt-2 text-[9px] text-white/45">Заправка списывает объём резервуара устройства ({m?.liquidMl ?? 0} мл), остаток флакона сохраняется.</div></section>
 
+      </>)}
+
       {/* этапы */}
-      <div className="mt-3 grid grid-cols-2 gap-2">
+      {activeSection === 'repair' && (<div className="mt-3 grid grid-cols-2 gap-2">
         {STEPS.map((step) => {
           const cfg = STEP_COST[step];
           const have = step === 'fill' ? (liquids[selectedLiquidId] ?? 0) >= (m?.liquidMl ?? 1) : cfg.supply ? supplies[cfg.supply] ?? 0 : 1;
@@ -439,10 +476,10 @@ export function BenchScreen() {
             </motion.button>
           );
         })}
-      </div>
+      </div>)}
 
       {/* франкенштейн */}
-      {donors.length >= 2 && (
+      {activeSection === 'donors' && donors.length >= 2 && (
         <div className="panel mt-3 p-3">
           <div className="flex items-center gap-2">
             <span className="text-lg">🧟</span>
@@ -481,6 +518,10 @@ export function BenchScreen() {
             Собрать ({pair.length}/2) · ⌛2
           </button>
         </div>
+      )}
+
+      {activeSection === 'donors' && donors.length < 2 && (
+        <div className="panel mt-3 p-4 text-center"><div className="text-2xl">🧟</div><div className="mt-1 text-[12px] font-black">Недостаточно доноров</div><p className="mt-1 text-[10px] text-white/45">Для сборки гибрида нужны два устройства в донорском резерве.</p></div>
       )}
 
       {/* мини-игра */}
