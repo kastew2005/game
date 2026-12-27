@@ -229,6 +229,26 @@ export const useGame = create<GameStore>((zustandSet, zustandGet) => {
     const buyers = next.buyers.filter((b) => b.expiresDay >= day);
     const wantBuyers = 1 + Math.floor(next.rep / 30) + (next.slot === 2 ? 1 : 0);
     while (buyers.length < Math.min(4, wantBuyers)) buyers.push(makeBuyer(rng, next));
+    // Постоянный клиент может вернуться на следующий игровой день.
+    if (day !== s.day && buyers.length < 4) {
+      const returning = [...(s.regularCustomers ?? [])]
+        .filter((c) => c.trust >= 8 && c.lastSeenDay < day - 1 && !buyers.some((b) => b.name === c.name))
+        .sort((a, b) => b.trust - a.trust)[0];
+      if (returning && rng() < Math.min(0.9, 0.35 + returning.trust / 180)) {
+        buyers.push({
+          id: uid('b'),
+          name: returning.name,
+          avatar: returning.avatar,
+          channel: 'regular',
+          want: { class: returning.preferredClass, minCondition: clamp(42 + Math.round(returning.trust * 0.25), 40, 75) },
+          budget: Math.round(55 + returning.trust * 1.15 + next.rep * 0.35),
+          patience: 2,
+          picky: clamp(0.55 - returning.trust / 220, 0.12, 0.55),
+          text: returning.trust >= 55 ? 'Снова к тебе. В прошлый раз всё было чётко.' : 'Слышал, ты нормально работаешь. Есть что-нибудь?',
+          expiresDay: day + 2,
+        });
+      }
+    }
 
     // оферты по объявлениям
     const listings = next.listings.map((l) => {
@@ -793,6 +813,24 @@ export const useGame = create<GameStore>((zustandSet, zustandGet) => {
         cond >= b.want.minCondition &&
         (!b.want.tag || m.tags.includes(b.want.tag));
       const hidden = d.faults.filter((f) => !d.known.includes(f)).length;
+      const perfectMatch = wantOk && hidden === 0;
+      const previous = (s.regularCustomers ?? []).find((c) => c.name === b.name && c.avatar === b.avatar);
+      const trustGain = perfectMatch ? 18 : wantOk ? 8 : -8;
+      const updatedCustomer = {
+        id: previous?.id ?? uid('customer'),
+        name: b.name,
+        avatar: b.avatar,
+        visits: (previous?.visits ?? 0) + 1,
+        trust: clamp((previous?.trust ?? 0) + trustGain, 0, 100),
+        lastSeenDay: s.day,
+        preferredClass: m.class,
+      };
+      set((st) => ({
+        regularCustomers: [
+          updatedCustomer,
+          ...(st.regularCustomers ?? []).filter((c) => c.id !== updatedCustomer.id),
+        ].sort((a, b) => b.trust - a.trust).slice(0, 12),
+      }));
       removeDevice(d.uid);
       set((st) => ({ buyers: st.buyers.filter((x) => x.id !== buyerId) }));
 
@@ -801,13 +839,13 @@ export const useGame = create<GameStore>((zustandSet, zustandGet) => {
         set((st) => ({ stats: { ...st.stats, sold: st.stats.sold + 1, best: Math.max(st.stats.best, price) } }));
         sfx.play('coin');
         ui.burst('coin');
-        ui.toast({ icon: '🌟', title: 'Точно в запрос', text: `${b.name}: «Ты лучший, скажу всем».`, tone: 'gold' });
+        ui.toast({ icon: '🌟', title: 'Точно в запрос', text: `${b.name}: «Ты лучший, скажу всем». Доверие: ${updatedCustomer.trust}/100.`, tone: 'gold' });
       } else if (wantOk) {
         bump(price, 0.8);
         set((st) => ({ stats: { ...st.stats, sold: st.stats.sold + 1, best: Math.max(st.stats.best, price) } }));
         sfx.play('coin');
         ui.burst('coin');
-        ui.toast({ icon: '🤝', title: 'Продал', text: `${b.name} ушёл доволен. Пока.`, tone: 'good' });
+        ui.toast({ icon: '🤝', title: 'Продал', text: `${b.name} ушёл доволен. Доверие: ${updatedCustomer.trust}/100.`, tone: 'good' });
       } else {
         bump(price * 0.72, -3.5);
         ui.toast({ icon: '😕', title: 'Не то, что просили', text: `${b.name} кривит нос: «ну ладно, возьму за ${Math.round(price * 0.72)}»`, tone: 'bad' });
